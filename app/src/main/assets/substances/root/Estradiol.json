@@ -1,0 +1,100 @@
+{
+  "name": "Estradiol",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=59a4b68d-a507-4809-a0c8-fd9799986d12",
+  "commonNames": [
+    "E2"
+  ],
+  "isApproved": false,
+  "categories": [
+    "hrt"
+  ],
+  "roas": [
+    {
+      "name": "oral",
+      "dose": {
+        "units": "mg"
+      },
+      "kinetics": [
+        {
+          "source": "https://mahiro.uk/articles/estrogen-model-summary",
+          "labelKey": "pk_cadence_oral",
+          "curve": {
+            "type": "firstOrder",
+            "absorption": 0.32,
+            "elimination": 0.41
+          }
+        },
+        {
+          "source": "https://pubmed.ncbi.nlm.nih.gov/8240460/",
+          "labelKey": "roa_reference_study"
+        }
+      ],
+      "doseLabels": [
+        {
+          "product": "Estradiol tablets",
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c4936878-1643-4e7f-9b0d-e4957935aef2",
+          "unitKey": "dose_label_tablet",
+          "strengths": [
+            0.5,
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "transdermal",
+      "dose": {
+        "units": "mg"
+      },
+      "kinetics": [
+        {
+          "source": "https://mahiro.uk/articles/estrogen-model-summary",
+          "labelKey": "pk_cadence_gel",
+          "curve": {
+            "type": "firstOrder",
+            "absorption": 0.0193,
+            "elimination": 0.41
+          }
+        },
+        {
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=762ac371-bb8b-47e7-b48f-e80d452c9dd4",
+          "labelKey": "roa_reference_estrogel",
+          "halfLife": {
+            "min": 36,
+            "max": 36,
+            "units": "hours"
+          }
+        }
+      ],
+      "doseLabels": [
+        {
+          "product": "EstroGel",
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=762ac371-bb8b-47e7-b48f-e80d452c9dd4",
+          "unitKey": "dose_label_pump",
+          "strengths": [
+            0.75
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sublingual",
+      "dose": {
+        "units": "mg"
+      }
+    },
+    {
+      "name": "intramuscular",
+      "dose": {
+        "units": "mg"
+      }
+    },
+    {
+      "name": "subcutaneous",
+      "dose": {
+        "units": "mg"
+      }
+    }
+  ]
+}

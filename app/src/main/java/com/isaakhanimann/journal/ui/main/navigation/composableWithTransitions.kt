@@ -1,0 +1,84 @@
+/*
+ * Copyright (c) 2022-2023. Isaak Hanimann.
+ * This file is part of PsychonautWiki Journal.
+ *
+ * PsychonautWiki Journal is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or (at
+ * your option) any later version.
+ *
+ * PsychonautWiki Journal is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with PsychonautWiki Journal.  If not, see https://www.gnu.org/licenses/gpl-3.0.en.html.
+ */
+
+package com.isaakhanimann.journal.ui.main.navigation
+
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.unit.IntOffset
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.scene.Scene
+
+private fun AnimatedContentTransitionScope<Scene<NavKey>>.directionalTransition(
+    direction: Int,
+): ContentTransform {
+    val horizontalDirection = if (direction < 0) -1 else 1
+    val enterMotion = spring(dampingRatio = .92f, stiffness = 540f, visibilityThreshold = IntOffset(1, 1))
+    val exitMotion = spring(dampingRatio = 1f, stiffness = 650f, visibilityThreshold = IntOffset(1, 1))
+    val settle = spring<Float>(dampingRatio = .94f, stiffness = 580f)
+    return (slideInHorizontally(
+        enterMotion,
+        initialOffsetX = { width -> width * 14 / 100 * horizontalDirection }
+    ) + scaleIn(initialScale = .985f, animationSpec = settle) + fadeIn(tween(DIRECTIONAL_NAVIGATION_FADE_MS, easing = LinearEasing))) togetherWith
+        (slideOutHorizontally(
+            exitMotion,
+            targetOffsetX = { width -> -width * 8 / 100 * horizontalDirection }
+        ) + scaleOut(targetScale = .99f, animationSpec = settle) + fadeOut(tween(DIRECTIONAL_NAVIGATION_FADE_MS, easing = LinearEasing)))
+}
+
+fun navTransitionSpecForDirection(
+    direction: Int,
+    agoraStyle: Boolean = true
+): AnimatedContentTransitionScope<Scene<NavKey>>.() -> ContentTransform = {
+    if (agoraStyle) {
+        directionalTransition(direction)
+    } else {
+        EnterTransition.None togetherWith ExitTransition.None
+    }
+}
+
+/** Directional navigation for pushing a destination onto the current tab stack. */
+val minimalNavTransitionSpec = navTransitionSpecForDirection(1)
+
+fun popNavTransitionSpecForDirection(
+    direction: Int,
+    agoraStyle: Boolean = true,
+): AnimatedContentTransitionScope<Scene<NavKey>>.() -> ContentTransform = {
+    if (agoraStyle) directionalTransition(direction)
+    else EnterTransition.None togetherWith ExitTransition.None
+}
+
+fun predictivePopTransitionSpecForDirection(
+    direction: Int,
+    agoraStyle: Boolean = true,
+): AnimatedContentTransitionScope<Scene<NavKey>>.(Int) -> ContentTransform = {
+    if (agoraStyle) directionalTransition(direction)
+    else EnterTransition.None togetherWith ExitTransition.None
+}

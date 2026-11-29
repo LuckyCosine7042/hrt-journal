@@ -1,0 +1,93 @@
+{
+  "name": "Progesterone",
+  "commonNames": [],
+  "url": "https://psychonautwiki.org/wiki/Progesterone",
+  "isApproved": true,
+  "crossTolerances": [],
+  "toxicities": [],
+  "categories": [
+    "hrt",
+    "depressant"
+  ],
+  "roas": [
+    {
+      "name": "oral",
+      "dose": {
+        "units": "mg",
+        "lightMin": 100,
+        "commonMin": 200,
+        "strongMin": 400,
+        "heavyMin": 600
+      },
+      "duration": {
+        "onset": {
+          "min": 30,
+          "max": 60,
+          "units": "minutes"
+        },
+        "total": {
+          "min": 2,
+          "max": 4,
+          "units": "hours"
+        },
+        "afterglow": {
+          "min": 4,
+          "max": 6,
+          "units": "hours"
+        }
+      },
+      "kinetics": [
+        {
+          "source": "https://www.medicines.org.uk/emc/product/352/smpc",
+          "labelKey": "pk_oral_micronized",
+          "halfLife": {
+            "min": 16.8,
+            "max": 16.8,
+            "units": "hours"
+          },
+          "timeToPeak": {
+            "min": 2.2,
+            "max": 2.2,
+            "units": "hours"
+          },
+          "curve": {
+            "type": "timing"
+          }
+        }
+      ],
+      "doseLabels": [
+        {
+          "product": "Prometrium",
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1cf237ff-c4f8-4faa-a7aa-77599c856889",
+          "unitKey": "dose_label_capsule",
+          "strengths": [
+            100,
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rectal",
+      "dose": {
+        "units": "mg",
+        "lightMin": 100,
+        "commonMin": 200,
+        "strongMin": 400,
+        "heavyMin": 600
+      },
+      "duration": {
+        "total": {
+          "min": 8,
+          "max": 12,
+          "units": "hours"
+        },
+        "afterglow": {
+          "min": 6,
+          "max": 12,
+          "units": "hours"
+        }
+      }
+    }
+  ]
+}

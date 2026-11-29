@@ -1,0 +1,22 @@
+{
+  "name": "Testosterone enanthate",
+  "url": "https://github.com/xunxunProjects/Oyama-s-HRT-Tracker#hormone-levels",
+  "isApproved": false,
+  "categories": [
+    "hrt"
+  ],
+  "roas": [
+    {
+      "name": "intramuscular",
+      "dose": {
+        "units": "mg"
+      }
+    },
+    {
+      "name": "subcutaneous",
+      "dose": {
+        "units": "mg"
+      }
+    }
+  ]
+}

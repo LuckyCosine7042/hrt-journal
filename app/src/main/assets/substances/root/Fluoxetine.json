@@ -1,0 +1,77 @@
+{
+  "name": "Fluoxetine",
+  "url": "https://en.wikipedia.org/wiki/Fluoxetine",
+  "commonNames": [
+    "Fluoxetine",
+    "prozac",
+    "sarafem"
+  ],
+  "categories": [
+    "antidepressant",
+    "ssri"
+  ],
+  "isApproved": false,
+  "metabolism": "Hepatic demethylation, involving CYP2D6 and other pathways, produces active norfluoxetine. Both persist for a long time and undergo further metabolism before predominantly renal elimination of metabolites.",
+  "metabolismSources": [
+    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=23899405-007b-48d9-82a9-a530b8e90784"
+  ],
+  "roas": [
+    {
+      "name": "oral",
+      "dose": {
+        "units": "mg"
+      },
+      "kinetics": [
+        {
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c88f33ed-6dfb-4c5e-bc01-d8e36dd97299",
+          "labelKey": "pk_fluoxetine_acute",
+          "halfLife": {
+            "min": 1,
+            "max": 3,
+            "units": "days"
+          },
+          "timeToPeak": {
+            "min": 6,
+            "max": 8,
+            "units": "hours"
+          },
+          "curve": {
+            "type": "timing"
+          }
+        },
+        {
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c88f33ed-6dfb-4c5e-bc01-d8e36dd97299",
+          "labelKey": "pk_fluoxetine_chronic",
+          "halfLife": {
+            "min": 4,
+            "max": 6,
+            "units": "days"
+          }
+        },
+        {
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c88f33ed-6dfb-4c5e-bc01-d8e36dd97299",
+          "labelKey": "pk_norfluoxetine",
+          "halfLife": {
+            "min": 4,
+            "max": 16,
+            "units": "days"
+          }
+        }
+      ],
+      "doseLabels": [
+        {
+          "product": "Prozac",
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c88f33ed-6dfb-4c5e-bc01-d8e36dd97299",
+          "unitKey": "dose_label_capsule",
+          "strengths": [
+            10,
+            20,
+            40
+          ],
+          "adultMddInitialMgPerDay": 20,
+          "adultMddUpperMgPerDay": 80
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "name": "Estradiol benzoate",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/7389356/",
+  "commonNames": [
+    "EB"
+  ],
+  "isApproved": false,
+  "categories": [
+    "hrt"
+  ],
+  "roas": [
+    {
+      "name": "intramuscular",
+      "dose": {
+        "units": "mg"
+      },
+      "kinetics": [
+        {
+          "source": "https://mahiro.uk/articles/estrogen-model-summary",
+          "labelKey": "pk_cadence_depot",
+          "curve": {
+            "type": "twoDepots",
+            "fastFraction": 0.9,
+            "fast": 0.144,
+            "slow": 0.114,
+            "conversion": 0.09,
+            "elimination": 0.041
+          }
+        },
+        {
+          "source": "https://www.sciencedirect.com/science/article/pii/S0010782480800187",
+          "labelKey": "roa_reference_ester_study",
+          "timeToPeak": {
+            "min": 2,
+            "max": 2,
+            "units": "days"
+          }
+        }
+      ],
+      "doseLabels": [
+        {
+          "product": "Tafong Estradiol Inj.",
+          "source": "https://www.tfp.com.tw/en/products-detail/EstradiolInj/",
+          "unitKey": "dose_label_ml",
+          "strengths": [
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "name": "subcutaneous",
+      "dose": {
+        "units": "mg"
+      }
+    }
+  ]
+}

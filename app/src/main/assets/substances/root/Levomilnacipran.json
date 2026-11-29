@@ -1,0 +1,54 @@
+{
+  "name": "Levomilnacipran",
+  "url": "https://en.wikipedia.org/wiki/Levomilnacipran",
+  "isApproved": false,
+  "categories": [
+    "antidepressant"
+  ],
+  "metabolism": "Much is eliminated unchanged in urine. The metabolized fraction undergoes mainly CYP3A4 desethylation and hydroxylation, followed by glucuronidation and renal elimination.",
+  "metabolismSources": [
+    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f371258d-91b3-4b6a-ac99-434a1964c3af"
+  ],
+  "roas": [
+    {
+      "name": "oral",
+      "dose": {
+        "units": "mg"
+      },
+      "kinetics": [
+        {
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f371258d-91b3-4b6a-ac99-434a1964c3af",
+          "timeToPeak": {
+            "min": 6,
+            "max": 8,
+            "units": "hours"
+          },
+          "halfLife": {
+            "min": 12,
+            "max": 12,
+            "units": "hours"
+          },
+          "curve": {
+            "type": "timing"
+          },
+          "labelKey": "pk_oral_xr"
+        }
+      ],
+      "doseLabels": [
+        {
+          "product": "Fetzima",
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f371258d-91b3-4b6a-ac99-434a1964c3af",
+          "unitKey": "dose_label_capsule",
+          "strengths": [
+            20,
+            40,
+            80,
+            120
+          ],
+          "adultMddInitialMgPerDay": 20,
+          "adultMddUpperMgPerDay": 120
+        }
+      ]
+    }
+  ]
+}

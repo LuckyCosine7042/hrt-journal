@@ -1,0 +1,57 @@
+{
+  "name": "Fluvoxamine",
+  "url": "https://en.wikipedia.org/wiki/Fluvoxamine",
+  "commonNames": [
+    "Fluvoxamine",
+    "luvox",
+    "faverin"
+  ],
+  "categories": [
+    "antidepressant",
+    "ssri"
+  ],
+  "isApproved": false,
+  "metabolism": "Extensive hepatic oxidative demethylation produces multiple metabolites, which are cleared through the kidneys. Its inhibition of other drugs' CYP metabolism must not be confused with its own clearance pathways.",
+  "metabolismSources": [
+    "https://www.medicines.org.uk/emc/product/1169/smpc"
+  ],
+  "roas": [
+    {
+      "name": "oral",
+      "dose": {
+        "units": "mg"
+      },
+      "kinetics": [
+        {
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8594fde6-1665-4f41-aa94-79dc788e8ac8",
+          "timeToPeak": {
+            "min": 3,
+            "max": 8,
+            "units": "hours"
+          },
+          "halfLife": {
+            "min": 15.6,
+            "max": 15.6,
+            "units": "hours"
+          },
+          "curve": {
+            "type": "timing"
+          },
+          "labelKey": "roa_reference_repeated_tablets"
+        }
+      ],
+      "doseLabels": [
+        {
+          "product": "Fluvoxamine tablets",
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8594fde6-1665-4f41-aa94-79dc788e8ac8",
+          "unitKey": "dose_label_tablet",
+          "strengths": [
+            25,
+            50,
+            100
+          ]
+        }
+      ]
+    }
+  ]
+}

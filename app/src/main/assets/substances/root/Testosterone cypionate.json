@@ -1,0 +1,58 @@
+{
+  "name": "Testosterone cypionate",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cfbb53d4-b868-4a28-8436-f9112eb01c39",
+  "commonNames": [
+    "Depo-Testosterone"
+  ],
+  "isApproved": false,
+  "categories": [
+    "hrt"
+  ],
+  "roas": [
+    {
+      "name": "intramuscular",
+      "dose": {
+        "units": "mg"
+      },
+      "kinetics": [
+        {
+          "source": "https://mahiro.uk/articles/estrogen-model-summary",
+          "labelKey": "pk_cadence_depot",
+          "curve": {
+            "type": "twoDepots",
+            "fastFraction": 0.35,
+            "fast": 0.025,
+            "slow": 0.005,
+            "conversion": 0.2,
+            "elimination": 0.035
+          }
+        },
+        {
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cfbb53d4-b868-4a28-8436-f9112eb01c39",
+          "halfLife": {
+            "min": 8,
+            "max": 8,
+            "units": "days"
+          }
+        }
+      ],
+      "doseLabels": [
+        {
+          "product": "Depo-Testosterone",
+          "source": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/085635s028lbl.pdf",
+          "unitKey": "dose_label_ml",
+          "strengths": [
+            100,
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "name": "subcutaneous",
+      "dose": {
+        "units": "mg"
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "name": "Estradiol cypionate",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9a4229fd-fecd-4ac1-9c4f-6d442533457f",
+  "commonNames": [
+    "EC",
+    "Depo-Estradiol"
+  ],
+  "isApproved": false,
+  "categories": [
+    "hrt"
+  ],
+  "roas": [
+    {
+      "name": "intramuscular",
+      "dose": {
+        "units": "mg"
+      },
+      "kinetics": [
+        {
+          "source": "https://mahiro.uk/articles/estrogen-model-summary",
+          "labelKey": "pk_cadence_depot",
+          "curve": {
+            "type": "twoDepots",
+            "fastFraction": 0.229164549,
+            "fast": 0.005035046,
+            "slow": 0.004510574,
+            "conversion": 0.045,
+            "elimination": 0.041
+          }
+        },
+        {
+          "source": "https://www.sciencedirect.com/science/article/pii/S0010782480800187",
+          "labelKey": "roa_reference_ester_study",
+          "timeToPeak": {
+            "min": 4,
+            "max": 4,
+            "units": "days"
+          }
+        }
+      ],
+      "doseLabels": [
+        {
+          "product": "Depo-Estradiol",
+          "source": "https://www.pfizermedical.com/depo-estradiol/description",
+          "unitKey": "dose_label_ml",
+          "strengths": [
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "name": "subcutaneous",
+      "dose": {
+        "units": "mg"
+      }
+    }
+  ]
+}

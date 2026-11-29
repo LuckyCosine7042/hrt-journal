@@ -1,0 +1,28 @@
+{
+  "name": "Medroxyprogesterone acetate",
+  "url": "https://github.com/xunxunProjects/Oyama-s-HRT-Tracker#hormone-levels",
+  "isApproved": false,
+  "categories": [
+    "hrt"
+  ],
+  "roas": [
+    {
+      "name": "oral",
+      "dose": {
+        "units": "mg"
+      }
+    },
+    {
+      "name": "intramuscular",
+      "dose": {
+        "units": "mg"
+      }
+    },
+    {
+      "name": "subcutaneous",
+      "dose": {
+        "units": "mg"
+      }
+    }
+  ]
+}

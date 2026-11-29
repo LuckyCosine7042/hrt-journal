@@ -1,0 +1,64 @@
+{
+  "name": "Spironolactone",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0fed2822-3a03-4b64-9857-c682fcd462bc",
+  "commonNames": [
+    "Aldactone"
+  ],
+  "isApproved": false,
+  "categories": [
+    "hrt"
+  ],
+  "roas": [
+    {
+      "name": "oral",
+      "dose": {
+        "units": "mg"
+      },
+      "kinetics": [
+        {
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0fed2822-3a03-4b64-9857-c682fcd462bc",
+          "labelKey": "pk_parent_mean",
+          "halfLife": {
+            "min": 1.4,
+            "max": 1.4,
+            "units": "hours"
+          },
+          "timeToPeak": {
+            "min": 2.6,
+            "max": 2.6,
+            "units": "hours"
+          },
+          "curve": {
+            "type": "peakTail"
+          }
+        },
+        {
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0fed2822-3a03-4b64-9857-c682fcd462bc",
+          "labelKey": "pk_canrenone_mean",
+          "halfLife": {
+            "min": 16.5,
+            "max": 16.5,
+            "units": "hours"
+          },
+          "timeToPeak": {
+            "min": 4.3,
+            "max": 4.3,
+            "units": "hours"
+          }
+        }
+      ],
+      "doseLabels": [
+        {
+          "product": "Aldactone",
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0fed2822-3a03-4b64-9857-c682fcd462bc",
+          "unitKey": "dose_label_tablet",
+          "strengths": [
+            25,
+            50,
+            100
+          ]
+        }
+      ]
+    }
+  ]
+}

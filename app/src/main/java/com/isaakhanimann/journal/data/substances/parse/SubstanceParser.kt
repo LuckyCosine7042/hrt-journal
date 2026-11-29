@@ -1,0 +1,417 @@
+/*
+ * Copyright (c) 2022. Isaak Hanimann.
+ * This file is part of PsychonautWiki Journal.
+ *
+ * PsychonautWiki Journal is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or (at
+ * your option) any later version.
+ *
+ * PsychonautWiki Journal is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with PsychonautWiki Journal.  If not, see https://www.gnu.org/licenses/gpl-3.0.en.html.
+ */
+
+package com.isaakhanimann.journal.data.substances.parse
+
+import androidx.compose.ui.graphics.Color
+import com.isaakhanimann.journal.data.substances.AdministrationRoute
+import com.isaakhanimann.journal.data.substances.ReleaseForm
+import com.isaakhanimann.journal.data.substances.classes.*
+import com.isaakhanimann.journal.data.substances.classes.roa.*
+import javax.inject.Inject
+import javax.inject.Singleton
+import org.json.JSONArray
+import org.json.JSONObject
+
+@Singleton
+class SubstanceParser @Inject constructor() : SubstanceParserInterface {
+
+    override fun parseSubstanceFile(string: String): SubstanceFile = try {
+        val wholeFile = JSONObject(string)
+        SubstanceFile(
+            categories = parseCategoriesArray(wholeFile.getOptionalJSONArray("categories")),
+            substances = parseSubstancesArray(wholeFile.getOptionalJSONArray("substances"))
+        )
+    } catch (e: Exception) {
+        SubstanceFile(emptyList(), emptyList())
+    }
+
+    override fun extractSubstanceString(string: String): String? = try {
+        val wholeFile = JSONObject(string)
+        val data = wholeFile.getJSONObject("data")
+        val substances = data.getJSONArray("substances")
+        substances.toString()
+    } catch (e: Exception) {
+        null
+    }
+
+    override fun parseCategories(string: String): List<Category> = try {
+        val trimmed = string.trim()
+        val jsonCategories = if (trimmed.startsWith("[")) {
+            JSONArray(trimmed)
+        } else {
+            JSONObject(trimmed).getOptionalJSONArray("categories")
+        }
+        parseCategoriesArray(jsonCategories)
+    } catch (e: Exception) {
+        emptyList()
+    }
+
+    override fun parseSubstance(string: String): Substance? = try {
+        val jsonSubstance = JSONObject(string)
+        parseSubstance(jsonSubstance)
+    } catch (e: Exception) {
+        null
+    }
+
+    override fun parseSubstance(json: JSONObject): Substance? = try {
+        parseSubstanceInternal(json)
+    } catch (e: Exception) {
+        null
+    }
+
+    private fun parseCategoriesArray(jsonCategories: JSONArray?): List<Category> {
+        if (jsonCategories == null) return emptyList()
+        val categories: MutableList<Category> = mutableListOf()
+        for (i in 0 until jsonCategories.length()) {
+            val jsonCategory = jsonCategories.getOptionalJSONObject(i) ?: continue
+            val newCategory = parseCategory(jsonCategory) ?: continue
+            categories.add(newCategory)
+        }
+        return categories
+    }
+
+    private fun parseSubstancesArray(jsonSubstances: JSONArray?): List<Substance> {
+        if (jsonSubstances == null) return emptyList()
+        val substances: MutableList<Substance> = mutableListOf()
+        for (i in 0 until jsonSubstances.length()) {
+            val jsonCategory = jsonSubstances.getOptionalJSONObject(i) ?: continue
+            val newSubstance = parseSubstance(jsonCategory) ?: continue
+            substances.add(newSubstance)
+        }
+        return substances
+    }
+
+    private fun parseCategory(jsonCategory: JSONObject): Category? {
+        val name = jsonCategory.getOptionalString("name") ?: return null
+        val description = jsonCategory.getOptionalString("description") ?: return null
+        val url = jsonCategory.getOptionalString("url")
+        val colorDecimal = jsonCategory.getOptionalLong("color") ?: 4278876927
+        val color = Color(colorDecimal)
+        return Category(name, description, url, color)
+    }
+
+    private fun parseSubstanceInternal(jsonSubstance: JSONObject): Substance {
+        val name = jsonSubstance.getOptionalString("name")?.takeIf { it.isNotBlank() }
+            ?: throw org.json.JSONException("Missing or blank substance name")
+        val localizedName = jsonSubstance.getOptionalString("localizedName")
+        val jsonCommonNames = jsonSubstance.getOptionalJSONArray("commonNames")
+        val commonNames = parseCommonNames(jsonCommonNames, removeName = name)
+        val url = jsonSubstance.getOptionalString("url") ?: ""
+        val isApproved = jsonSubstance.getOptionalBoolean("isApproved") ?: false
+        val jsonTolerance = jsonSubstance.getOptionalJSONObject("tolerance")
+        val tolerance = parseTolerance(jsonTolerance)
+        val jsonTolerances = jsonSubstance.getOptionalJSONArray("crossTolerances")
+        val crossTolerances = parseCrossTolerances(jsonTolerances)
+        val addictionPotential = jsonSubstance.getOptionalString("addictionPotential")
+        val jsonToxicities = jsonSubstance.getOptionalJSONArray("toxicities")
+        val toxicities = parseJsonArrayToStringArray(jsonToxicities)
+        val jsonCategory = jsonSubstance.getOptionalJSONArray("categories")
+        val categories = parseJsonArrayToStringArray(jsonCategory)
+        val summary = jsonSubstance.getOptionalString("summary")
+        val effectsSummary = jsonSubstance.getOptionalString("effectsSummary")
+        val dosageRemark = jsonSubstance.getOptionalString("dosageRemark")
+        val generalRisks = jsonSubstance.getOptionalString("generalRisks")
+        val longtermRisks = jsonSubstance.getOptionalString("longtermRisks")
+        val jsonSaferUse = jsonSubstance.getOptionalJSONArray("saferUse")
+        val saferUse = parseJsonArrayToStringArray(jsonSaferUse)
+        val jsonInteractions = jsonSubstance.getOptionalJSONObject("interactions")
+        val interactions = parseInteractions(jsonInteractions)
+        val jsonRoas = jsonSubstance.getOptionalJSONArray("roas")
+        val roas = parseRoas(jsonRoas)
+        return Substance(
+            name = name,
+            localizedName = localizedName,
+            commonNames = commonNames,
+            url = url,
+            isApproved = isApproved,
+            tolerance = tolerance,
+            crossTolerances = crossTolerances,
+            addictionPotential = addictionPotential,
+            toxicities = toxicities,
+            categories = categories,
+            summary = summary,
+            effectsSummary = effectsSummary,
+            dosageRemark = dosageRemark,
+            generalRisks = generalRisks,
+            longtermRisks = longtermRisks,
+            saferUse = saferUse,
+            interactions = interactions,
+            roas = roas,
+            metabolism = jsonSubstance.getOptionalString("metabolism"),
+            metabolismSources = parseJsonArrayToStringArray(
+                jsonSubstance.getOptionalJSONArray("metabolismSources")
+            ),
+            oralReleaseForms = parseJsonArrayToStringArray(
+                jsonSubstance.getOptionalJSONArray("oralReleaseForms")
+            ).mapNotNull(ReleaseForm::fromName).distinct()
+        )
+    }
+
+    private fun parseInteractions(jsonInteractions: JSONObject?): Interactions? {
+        if (jsonInteractions == null) return null
+        val jsonUncertain = jsonInteractions.getOptionalJSONArray("uncertain")
+        val uncertainInteractions = parseJsonArrayToStringArray(jsonUncertain)
+        val jsonUnsafe = jsonInteractions.getOptionalJSONArray("unsafe")
+        val unsafeInteractions = parseJsonArrayToStringArray(jsonUnsafe)
+        val jsonDangerous = jsonInteractions.getOptionalJSONArray("dangerous")
+        val dangerousInteractions = parseJsonArrayToStringArray(jsonDangerous)
+        return Interactions(
+            dangerous = dangerousInteractions,
+            unsafe = unsafeInteractions,
+            uncertain = uncertainInteractions
+        )
+    }
+
+    private fun parseCommonNames(jsonNames: JSONArray?, removeName: String): List<String> {
+        if (jsonNames == null) return emptyList()
+        val commonNames: MutableList<String> = mutableListOf()
+        for (i in 0 until jsonNames.length()) {
+            val commonName = jsonNames.getOptionalString(i) ?: continue
+            if (commonName != removeName) {
+                commonNames.add(commonName)
+            }
+        }
+        return commonNames
+    }
+
+    private fun parseJsonArrayToStringArray(jsonArray: JSONArray?): List<String> {
+        if (jsonArray == null) return emptyList()
+        val result: MutableList<String> = mutableListOf()
+        for (i in 0 until jsonArray.length()) {
+            val item = jsonArray.getOptionalString(i) ?: continue
+            result.add(item)
+        }
+        return result
+    }
+
+    private fun parseTolerance(jsonTolerance: JSONObject?): Tolerance? {
+        if (jsonTolerance == null) return null
+        val full = jsonTolerance.getOptionalString("full")
+        val half = jsonTolerance.getOptionalString("half")
+        val zero = jsonTolerance.getOptionalString("zero")
+        return if (full == null && half == null && zero == null) {
+            null
+        } else {
+            Tolerance(full, half, zero)
+        }
+    }
+
+    private fun parseRoas(jsonRoas: JSONArray?): List<Roa> {
+        if (jsonRoas == null) return emptyList()
+        val roas: MutableList<Roa> = mutableListOf()
+        for (i in 0 until jsonRoas.length()) {
+            val oneJsonRoa = jsonRoas.getOptionalJSONObject(i) ?: continue
+            val roa = parseRoa(oneJsonRoa)
+            if (roa != null) {
+                roas.add(roa)
+            }
+        }
+        return roas
+    }
+
+    private fun parseRoa(oneJsonRoa: JSONObject): Roa? {
+        val routeName = oneJsonRoa.getOptionalString("name")?.uppercase() ?: return null
+        val route = when (routeName) {
+            AdministrationRoute.ORAL.name -> AdministrationRoute.ORAL
+            AdministrationRoute.SUBLINGUAL.name -> AdministrationRoute.SUBLINGUAL
+            AdministrationRoute.BUCCAL.name -> AdministrationRoute.BUCCAL
+            AdministrationRoute.INSUFFLATED.name -> AdministrationRoute.INSUFFLATED
+            AdministrationRoute.RECTAL.name -> AdministrationRoute.RECTAL
+            AdministrationRoute.TRANSDERMAL.name -> AdministrationRoute.TRANSDERMAL
+            AdministrationRoute.SUBCUTANEOUS.name -> AdministrationRoute.SUBCUTANEOUS
+            AdministrationRoute.INTRAMUSCULAR.name -> AdministrationRoute.INTRAMUSCULAR
+            AdministrationRoute.INTRAVENOUS.name -> AdministrationRoute.INTRAVENOUS
+            AdministrationRoute.SMOKED.name -> AdministrationRoute.SMOKED
+            AdministrationRoute.INHALED.name -> AdministrationRoute.INHALED
+            else -> return null
+        }
+        val jsonRoaDose = oneJsonRoa.getOptionalJSONObject("dose")
+        val roaDose = parseRoaDose(jsonRoaDose)
+        val jsonRoaDuration = oneJsonRoa.getOptionalJSONObject("duration")
+        val roaDuration = parseRoaDuration(jsonRoaDuration)
+        val jsonBio = oneJsonRoa.getOptionalJSONObject("bioavailability")
+        val bioavailability = parseBioavailability(jsonBio)
+        return Roa(
+            route = route,
+            roaDose = roaDose,
+            roaDuration = roaDuration,
+            bioavailability = bioavailability,
+            kinetics = parseKinetics(oneJsonRoa.getOptionalJSONArray("kinetics")),
+            doseLabels = parseDoseLabels(oneJsonRoa.getOptionalJSONArray("doseLabels"))
+        )
+    }
+
+    private fun parseDoseLabels(values: JSONArray?): List<RoaDoseLabel> {
+        if (values == null) return emptyList()
+        return (0 until values.length()).mapNotNull { index ->
+            val item = values.getOptionalJSONObject(index) ?: return@mapNotNull null
+            val product = item.getOptionalString("product")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val source = item.getOptionalString("source")?.takeIf { it.startsWith("https://") } ?: return@mapNotNull null
+            val unit = item.getOptionalString("unitKey")?.takeIf {
+                it in setOf("dose_label_tablet", "dose_label_capsule", "dose_label_ml", "dose_label_pump")
+            } ?: return@mapNotNull null
+            val amounts = item.getOptionalJSONArray("strengths") ?: return@mapNotNull null
+            val strengths = (0 until amounts.length()).map { amounts.optDouble(it) }
+                .filter { it.isFinite() && it > 0.0 }.distinct().sorted()
+            if (strengths.isEmpty()) return@mapNotNull null
+            val initial = item.getOptionalDouble("adultMddInitialMgPerDay")?.takeIf { it.isFinite() && it > 0.0 }
+            val initialUpper = item.getOptionalDouble("adultMddInitialUpperMgPerDay")?.takeIf {
+                it.isFinite() && initial != null && it >= initial
+            }
+            val upper = item.getOptionalDouble("adultMddUpperMgPerDay")?.takeIf {
+                it.isFinite() && initial != null && it >= (initialUpper ?: initial)
+            }
+            RoaDoseLabel(product, source, unit, strengths, initial, initialUpper, upper)
+        }
+    }
+
+    private fun parseKinetics(values: JSONArray?): List<RoaKineticReference> {
+        if (values == null) return emptyList()
+        return (0 until values.length()).mapNotNull { index ->
+            val item = values.getOptionalJSONObject(index) ?: return@mapNotNull null
+            val source = item.getOptionalString("source")?.takeIf { it.startsWith("https://") }
+                ?: return@mapNotNull null
+            fun range(key: String) = parseDurationRange(item.getOptionalJSONObject(key))?.takeIf {
+                val min = it.min
+                val max = it.max
+                it.units != null && min != null && max != null &&
+                    min.isFinite() && max.isFinite() && min > 0 && max >= min
+            }
+            val peak = range("timeToPeak")
+            val halfLife = range("halfLife")
+            val releaseName = item.getOptionalString("releaseForm")
+            val releaseForm = ReleaseForm.fromName(releaseName)
+            if (releaseName != null && releaseForm == null) return@mapNotNull null
+            val curve = item.getOptionalJSONObject("curve")?.let { model ->
+                fun number(key: String) = model.optDouble(key, Double.NaN)
+                when (model.getOptionalString("type")) {
+                    "timing" -> RoaKineticCurve.fromTiming(
+                        peak?.interpolateAtValueInSeconds(0.5f)?.toDouble()?.div(3600.0) ?: Double.NaN,
+                        halfLife?.interpolateAtValueInSeconds(0.5f)?.toDouble()?.div(3600.0) ?: Double.NaN,
+                        model.optDouble("lagHours", 0.0)
+                    )
+                    "peakTail" -> RoaKineticCurve.fromPeakAndTail(
+                        peak?.interpolateAtValueInSeconds(0.5f)?.toDouble()?.div(3600.0) ?: Double.NaN,
+                        halfLife?.interpolateAtValueInSeconds(0.5f)?.toDouble()?.div(3600.0) ?: Double.NaN
+                    )
+                    "firstOrder" -> RoaKineticCurve.fromRates(number("absorption"), number("elimination"))
+                    "twoDepots" -> RoaKineticCurve.fromDepot(
+                        number("fastFraction"), number("fast"), number("slow"),
+                        number("conversion"), number("elimination")
+                    )
+                    else -> null
+                }
+            }
+            RoaKineticReference(item.getOptionalString("labelKey"), source, peak, halfLife, curve, releaseForm)
+        }
+    }
+
+    private fun parseRoaDose(jsonDose: JSONObject?): RoaDose? {
+        if (jsonDose == null) return null
+        val units = jsonDose.getOptionalString("units")?.takeIf { it.isNotBlank() } ?: return null
+        val lightMin = jsonDose.getOptionalDouble("lightMin")
+        val commonMin = jsonDose.getOptionalDouble("commonMin")
+        val strongMin = jsonDose.getOptionalDouble("strongMin")
+        val heavyMin = jsonDose.getOptionalDouble("heavyMin")
+        return RoaDose(
+            units = units,
+            lightMin = lightMin,
+            commonMin = commonMin,
+            strongMin = strongMin,
+            heavyMin = heavyMin
+        )
+    }
+
+    private fun parseRoaDuration(jsonRoaDuration: JSONObject?): RoaDuration? {
+        if (jsonRoaDuration == null) return null
+        val jsonOnset = jsonRoaDuration.getOptionalJSONObject("onset")
+        val onset = parseDurationRange(jsonOnset)
+        val jsonComeup = jsonRoaDuration.getOptionalJSONObject("comeup")
+        val comeup = parseDurationRange(jsonComeup)
+        val jsonPeak = jsonRoaDuration.getOptionalJSONObject("peak")
+        val peak = parseDurationRange(jsonPeak)
+        val jsonOffset = jsonRoaDuration.getOptionalJSONObject("offset")
+        val offset = parseDurationRange(jsonOffset)
+        val jsonTotal = jsonRoaDuration.getOptionalJSONObject("total")
+        val total = parseDurationRange(jsonTotal)
+        val jsonAfterglow = jsonRoaDuration.getOptionalJSONObject("afterglow")
+        val afterglow = parseDurationRange(jsonAfterglow)
+        return if (onset == null &&
+            comeup == null &&
+            peak == null &&
+            offset == null &&
+            total == null &&
+            afterglow == null
+        ) {
+            null
+        } else {
+            RoaDuration(
+                onset = onset,
+                comeup = comeup,
+                peak = peak,
+                offset = offset,
+                total = total,
+                afterglow = afterglow
+            )
+        }
+    }
+
+    private fun parseDurationRange(jsonDurationRange: JSONObject?): DurationRange? {
+        if (jsonDurationRange == null) return null
+        val units = jsonDurationRange.getOptionalString("units")
+        val min = jsonDurationRange.getOptionalDouble("min")
+        val max = jsonDurationRange.getOptionalDouble("max")
+        if ((min == null && max == null) || units == null) {
+            return null
+        }
+        val durationUnits = when (units) {
+            DurationUnits.SECONDS.text -> DurationUnits.SECONDS
+            DurationUnits.MINUTES.text -> DurationUnits.MINUTES
+            DurationUnits.HOURS.text -> DurationUnits.HOURS
+            DurationUnits.DAYS.text -> DurationUnits.DAYS
+            else -> null
+        }
+        return DurationRange(
+            min?.toFloat(),
+            max?.toFloat(),
+            durationUnits
+        )
+    }
+
+    private fun parseBioavailability(jsonBio: JSONObject?): Bioavailability? {
+        if (jsonBio == null) return null
+        val min = jsonBio.getOptionalDouble("min")
+        val max = jsonBio.getOptionalDouble("max")
+        return if (min == null && max == null) {
+            null
+        } else {
+            Bioavailability(min, max)
+        }
+    }
+
+    private fun parseCrossTolerances(jsonTolerances: JSONArray?): List<String> {
+        if (jsonTolerances == null) return emptyList()
+        val tolNames: MutableList<String> = mutableListOf()
+        for (i in 0 until jsonTolerances.length()) {
+            val tolName = jsonTolerances.getOptionalString(i) ?: continue
+            tolNames.add(tolName)
+        }
+        return tolNames
+    }
+}

@@ -1,0 +1,91 @@
+{
+  "name": "Venlafaxine",
+  "url": "https://en.wikipedia.org/wiki/Venlafaxine",
+  "isApproved": false,
+  "categories": [
+    "snri",
+    "antidepressant"
+  ],
+  "metabolism": "Hepatic CYP2D6 O-demethylation produces active O-desmethylvenlafaxine (desvenlafaxine). Other demethylation/conjugation routes also occur. Elimination is mainly urinary as parent and metabolites.",
+  "metabolismSources": [
+    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c41d847b-88ba-49a5-9d73-269ac4caa4ed"
+  ],
+  "oralReleaseForms": [
+    "IMMEDIATE_RELEASE",
+    "EXTENDED_RELEASE"
+  ],
+  "roas": [
+    {
+      "name": "oral",
+      "dose": {
+        "units": "mg"
+      },
+      "kinetics": [
+        {
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f2f03495-12b6-457a-901f-958b9c844bfd",
+          "labelKey": "pk_oral_ir",
+          "halfLife": {
+            "min": 5,
+            "max": 5,
+            "units": "hours"
+          },
+          "timeToPeak": {
+            "min": 2,
+            "max": 2,
+            "units": "hours"
+          },
+          "curve": {
+            "type": "timing"
+          },
+          "releaseForm": "IMMEDIATE_RELEASE"
+        },
+        {
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f2f03495-12b6-457a-901f-958b9c844bfd",
+          "labelKey": "roa_reference_venlafaxine_xr",
+          "halfLife": {
+            "min": 5,
+            "max": 5,
+            "units": "hours"
+          },
+          "timeToPeak": {
+            "min": 5.5,
+            "max": 5.5,
+            "units": "hours"
+          },
+          "curve": {
+            "type": "timing"
+          },
+          "releaseForm": "EXTENDED_RELEASE"
+        },
+        {
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f2f03495-12b6-457a-901f-958b9c844bfd",
+          "labelKey": "pk_odv_xr",
+          "halfLife": {
+            "min": 11,
+            "max": 11,
+            "units": "hours"
+          },
+          "timeToPeak": {
+            "min": 9,
+            "max": 9,
+            "units": "hours"
+          }
+        }
+      ],
+      "doseLabels": [
+        {
+          "product": "Effexor XR",
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f2f03495-12b6-457a-901f-958b9c844bfd",
+          "unitKey": "dose_label_capsule",
+          "strengths": [
+            37.5,
+            75,
+            150
+          ],
+          "adultMddInitialMgPerDay": 75,
+          "adultMddUpperMgPerDay": 225
+        }
+      ]
+    }
+  ]
+}

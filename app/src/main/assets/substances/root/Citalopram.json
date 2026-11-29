@@ -1,0 +1,59 @@
+{
+  "name": "Citalopram",
+  "url": "https://en.wikipedia.org/wiki/Citalopram",
+  "commonNames": [
+    "Citalopram",
+    "celexa",
+    "cipramil"
+  ],
+  "categories": [
+    "antidepressant",
+    "common",
+    "ssri"
+  ],
+  "isApproved": false,
+  "metabolism": "CYP2C19 and CYP3A4 mediate N-demethylation to demethylcitalopram, followed by further metabolism. Metabolites are substantially less potent than the parent; unchanged drug and metabolites contribute to urinary elimination.",
+  "metabolismSources": [
+    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=625a78b2-4751-4ca5-91b6-7c85fd9f8c2e"
+  ],
+  "roas": [
+    {
+      "name": "oral",
+      "dose": {
+        "units": "mg"
+      },
+      "kinetics": [
+        {
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=625a78b2-4751-4ca5-91b6-7c85fd9f8c2e",
+          "timeToPeak": {
+            "min": 4,
+            "max": 4,
+            "units": "hours"
+          },
+          "halfLife": {
+            "min": 35,
+            "max": 35,
+            "units": "hours"
+          },
+          "curve": {
+            "type": "timing"
+          }
+        }
+      ],
+      "doseLabels": [
+        {
+          "product": "Citalopram tablets",
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=625a78b2-4751-4ca5-91b6-7c85fd9f8c2e",
+          "unitKey": "dose_label_tablet",
+          "strengths": [
+            10,
+            20,
+            40
+          ],
+          "adultMddInitialMgPerDay": 20,
+          "adultMddUpperMgPerDay": 40
+        }
+      ]
+    }
+  ]
+}

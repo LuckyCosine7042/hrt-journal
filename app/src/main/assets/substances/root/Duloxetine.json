@@ -1,0 +1,56 @@
+{
+  "name": "Duloxetine",
+  "url": "https://en.wikipedia.org/wiki/Duloxetine",
+  "isApproved": false,
+  "categories": [
+    "snri",
+    "antidepressant"
+  ],
+  "metabolism": "CYP1A2 and CYP2D6 mediate hepatic oxidation, followed by glucuronide or sulfate conjugation. Major circulating metabolites do not contribute substantially to activity; elimination is mainly urinary as metabolites.",
+  "metabolismSources": [
+    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00628e5e-4c5b-2573-e063-6294a90a0e3b"
+  ],
+  "roas": [
+    {
+      "name": "oral",
+      "dose": {
+        "units": "mg"
+      },
+      "kinetics": [
+        {
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=266e78d1-1f77-ce4d-e063-6394a90ae6fb",
+          "labelKey": "pk_oral_delayed",
+          "halfLife": {
+            "min": 12,
+            "max": 12,
+            "units": "hours"
+          },
+          "timeToPeak": {
+            "min": 6,
+            "max": 6,
+            "units": "hours"
+          },
+          "curve": {
+            "type": "timing",
+            "lagHours": 2
+          }
+        }
+      ],
+      "doseLabels": [
+        {
+          "product": "Cymbalta",
+          "source": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/021427s055s057lbl.pdf",
+          "unitKey": "dose_label_capsule",
+          "strengths": [
+            20,
+            30,
+            60
+          ],
+          "adultMddInitialMgPerDay": 40,
+          "adultMddInitialUpperMgPerDay": 60,
+          "adultMddUpperMgPerDay": 120
+        }
+      ]
+    }
+  ]
+}

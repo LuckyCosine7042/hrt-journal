@@ -1,0 +1,50 @@
+{
+  "name": "Cyproterone acetate",
+  "commonNames": [
+    "Cyproterone",
+    "CPA",
+    "Androcur"
+  ],
+  "url": "https://www.medicines.org.uk/emc/product/15996/smpc",
+  "isApproved": false,
+  "categories": [
+    "hrt",
+    "antiandrogen"
+  ],
+  "roas": [
+    {
+      "name": "oral",
+      "dose": {
+        "units": "mg"
+      },
+      "kinetics": [
+        {
+          "source": "https://www.medicines.org.uk/emc/product/15996/smpc",
+          "timeToPeak": {
+            "min": 3,
+            "max": 3,
+            "units": "hours"
+          },
+          "halfLife": {
+            "min": 43.9,
+            "max": 43.9,
+            "units": "hours"
+          },
+          "curve": {
+            "type": "timing"
+          }
+        }
+      ],
+      "doseLabels": [
+        {
+          "product": "Androcur",
+          "source": "https://www.medicines.org.uk/emc/product/15996/smpc",
+          "unitKey": "dose_label_tablet",
+          "strengths": [
+            50
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "achievements": [
+    {
+      "registerName": "n552aa_pr80",
+      "iconPath": "n552aa_pr80.jpg",
+      "condition": {
+        "type": "totalDoseAtLeast",
+        "substanceName": "Pregabalin",
+        "minTotalMg": 20000
+      }
+    },
+    {
+      "registerName": "in_kawaiis",
+      "iconPath": "in_kawaiis.jpg",
+      "condition": {
+        "type": "ownerNameEquals",
+        "value": "洛铃"
+      }
+    },
+    {
+      "registerName": "chicken_amantadine",
+      "iconPath": "chicken_amantadine.jpg",
+      "condition": {
+        "type": "substanceUsed",
+        "substanceName": "Amantadine"
+      }
+    },
+    {
+      "registerName": "local_brewery",
+      "iconPath": "local_brewery.png",
+      "condition": {
+        "type": "manual"
+      }
+    },
+    {
+      "registerName": "rip_luckycosine7042",
+      "iconPath": "rip_luckycosine7042.jpg",
+      "condition": {
+        "type": "substanceUsed",
+        "substanceName": "Oxycodone"
+      }
+    },
+    {
+      "registerName": "winter_bird_home",
+      "iconPath": "winter_bird_home.jpg",
+      "condition": {
+        "type": "singleDoseAbove",
+        "substanceName": "Diphenhydramine",
+        "thresholdMg": 20
+      }
+    },
+    {
+      "registerName": "valerate_trans_pride",
+      "iconPath": "valerate_trans_pride.png",
+      "condition": {
+        "type": "substanceUsed",
+        "substanceName": "Estradiol valerate"
+      }
+    }
+  ]
+}

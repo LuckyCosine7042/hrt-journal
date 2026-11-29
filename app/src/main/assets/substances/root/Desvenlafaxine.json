@@ -1,0 +1,53 @@
+{
+  "name": "Desvenlafaxine",
+  "url": "https://en.wikipedia.org/wiki/Desvenlafaxine",
+  "isApproved": false,
+  "categories": [
+    "snri",
+    "antidepressant"
+  ],
+  "metabolism": "A large fraction is excreted unchanged in urine. The metabolized fraction mainly undergoes UGT conjugation; CYP3A4 contributes minor N-demethylation. CYP2D6 is not part of its metabolic pathway.",
+  "metabolismSources": [
+    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ff837eb1-24c3-4c63-9b4b-c6b5935a9b47"
+  ],
+  "roas": [
+    {
+      "name": "oral",
+      "dose": {
+        "units": "mg"
+      },
+      "kinetics": [
+        {
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=32d632f6-e7cc-455e-bd9a-3dcfc99a794f",
+          "labelKey": "pk_oral_xr",
+          "halfLife": {
+            "min": 11,
+            "max": 11,
+            "units": "hours"
+          },
+          "timeToPeak": {
+            "min": 7.5,
+            "max": 7.5,
+            "units": "hours"
+          },
+          "curve": {
+            "type": "timing"
+          }
+        }
+      ],
+      "doseLabels": [
+        {
+          "product": "Pristiq",
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=32d632f6-e7cc-455e-bd9a-3dcfc99a794f",
+          "unitKey": "dose_label_tablet",
+          "strengths": [
+            25,
+            50,
+            100
+          ],
+          "adultMddInitialMgPerDay": 50
+        }
+      ]
+    }
+  ]
+}

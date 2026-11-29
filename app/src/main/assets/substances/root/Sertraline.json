@@ -1,0 +1,59 @@
+{
+  "name": "Sertraline",
+  "url": "https://en.wikipedia.org/wiki/Sertraline",
+  "commonNames": [
+    "Sertraline",
+    "zoloft",
+    "lustral"
+  ],
+  "categories": [
+    "antidepressant",
+    "ssri"
+  ],
+  "isApproved": false,
+  "metabolism": "Initial N-demethylation forms less active N-desmethylsertraline. Further deamination, reduction, hydroxylation and glucuronidation precede elimination in urine and feces. Multiple enzymes participate; the reviewed label does not identify one exclusive CYP pathway.",
+  "metabolismSources": [
+    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7d598f1a-6c76-458a-a155-7a6a0743a2d3"
+  ],
+  "roas": [
+    {
+      "name": "oral",
+      "dose": {
+        "units": "mg"
+      },
+      "kinetics": [
+        {
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c9e89324-0834-4434-8168-b4f2fa1e0a08",
+          "labelKey": "roa_reference_repeated_tablets",
+          "halfLife": {
+            "min": 26,
+            "max": 26,
+            "units": "hours"
+          },
+          "timeToPeak": {
+            "min": 4.5,
+            "max": 8.4,
+            "units": "hours"
+          },
+          "curve": {
+            "type": "timing"
+          }
+        }
+      ],
+      "doseLabels": [
+        {
+          "product": "Sertraline tablets",
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c9e89324-0834-4434-8168-b4f2fa1e0a08",
+          "unitKey": "dose_label_tablet",
+          "strengths": [
+            25,
+            50,
+            100
+          ],
+          "adultMddInitialMgPerDay": 50,
+          "adultMddUpperMgPerDay": 200
+        }
+      ]
+    }
+  ]
+}
