@@ -2,6 +2,8 @@
 
 **hrt＆Journal** 是基于 Journal Android Multilingual 11.9 的本地 Android 应用，用于记录体验、物质摄入和长期 HRT。日记和健康记录保存在设备上，无需注册账号。
 
+[下载 Android APK](https://github.com/LuckyCosine7042/hrt-journal/releases/latest)
+
 ## 主要功能
 
 - **日志与统计**：记录体验、摄入、评分和定时笔记，从时间线、日历和统计页回顾记录。
@@ -27,11 +29,11 @@
 
 Debug APK 生成在 `app/build/outputs/apk/debug/app-debug.apk`，应用 ID 为 `org.localjournal.mobile`。自行构建时，签名一致的 APK 才能覆盖安装。
 
-## 私有更新通道
+## 应用更新
 
-应用默认从 [版本清单](https://raw.githubusercontent.com/LuckyCosine7042/hrt-journal-updates/main/update.json)读取公开的版本号和发布链接。开启通知后，Android 会在网络可用时后台检查，间隔约 12 小时。也可以在「设置 → 应用更新」立即检查或关闭后台检查。APK 位于本私有仓库的 Releases，下载时请使用有仓库访问权限的 GitHub 账号。
+应用默认从 [版本清单](https://raw.githubusercontent.com/LuckyCosine7042/hrt-journal-updates/main/update.json)读取公开的版本号和发布链接。开启通知后，Android 会在网络可用时后台检查，间隔约 12 小时。也可以在「设置 → 应用更新」立即检查或关闭后台检查。APK 可以从 [公开发布页](https://github.com/LuckyCosine7042/hrt-journal/releases/latest)下载。
 
-维护者每次提高 `versionCode`、提交并推送 `main` 后，可在具备原调试签名的电脑上运行以下发布命令。脚本会构建 APK、检查签名、上传到私有 Release，然后更新只包含版本信息和校验值的公开清单。
+维护者每次提高 `versionCode`、提交并推送 `main` 后，可在具备原调试签名的电脑上运行以下发布命令。脚本会构建 APK、检查签名、上传到 GitHub Releases，然后更新只包含版本信息和校验值的公开清单。
 
 ```powershell
 .\scripts\Publish-DebugUpdate.ps1

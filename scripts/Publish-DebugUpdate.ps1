@@ -18,8 +18,8 @@ Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
     $sourceInfo = Invoke-Checked gh @('repo', 'view', $sourceRepo, '--json', 'visibility,defaultBranchRef') | ConvertFrom-Json
     $feedInfo = Invoke-Checked gh @('repo', 'view', $feedRepo, '--json', 'visibility,defaultBranchRef') | ConvertFrom-Json
-    if ($sourceInfo.visibility -ne 'PRIVATE' -or $feedInfo.visibility -ne 'PUBLIC') {
-        throw 'Expected a private APK repository and a public metadata repository.'
+    if ($sourceInfo.visibility -ne 'PUBLIC' -or $feedInfo.visibility -ne 'PUBLIC') {
+        throw 'Expected public source and update metadata repositories.'
     }
     if ($sourceInfo.defaultBranchRef.name -ne 'main' -or $feedInfo.defaultBranchRef.name -ne 'main') {
         throw 'Expected both repositories to use main as the default branch.'
@@ -82,7 +82,7 @@ try {
     if ($tag -notin $releaseTags) {
         $notes = [IO.Path]::GetTempFileName()
         try {
-            $body = @('Android Debug APK for the private update channel.', '', "SHA-256: $hash", '', "Source commit: $commit") -join [Environment]::NewLine
+            $body = @('Android Debug APK for the public update channel.', '', "SHA-256: $hash", '', "Source commit: $commit") -join [Environment]::NewLine
             [IO.File]::WriteAllText($notes, $body, [Text.UTF8Encoding]::new($false))
             Invoke-Checked gh @('release', 'create', $tag, $apk, '--repo', $sourceRepo,
                 '--target', $commit, '--title', "hrt＆Journal $name ($code)", '--notes-file', $notes, '--latest') | Out-Host
