@@ -1177,5 +1177,18 @@
   "lab_levels_within": "Meets the listed reference range",
   "lab_levels_above": "Above the listed range or at the upper limit",
   "lab_convert_result": "Conversion result",
-  "app_update_enable_notifications": "Enable update notifications"
+  "app_update_enable_notifications": "Enable update notifications",
+  "curve_custom": "Custom timing curve",
+  "curve_model_note": "Optional. Enter both times in hours to preview a relative, single-dose model. It does not measure blood levels or predict effects.",
+  "curve_half": "Half-life (h)",
+  "curve_peak": "Tmax (h)",
+  "curve_input_error": "Enter two positive times compatible with this absorption model, or clear both fields. Tmax must be shorter than half-life ÷ ln(2).",
+  "curve_earlier": "Earlier",
+  "curve_later": "Later",
+  "curve_fit": "Fit curve",
+  "curve_in": "Zoom in",
+  "curve_out": "Zoom out",
+  "curve_expand": "Expand timeline",
+  "curve_timeline_title": "Substance timeline",
+  "curve_relative_note": "Relative single-dose model, normalized to its peak. It does not measure blood levels or predict effects."
 }

@@ -108,6 +108,7 @@ fun EditCustomSubstanceScreen(
         AddOrEditCustomSubstanceContent(
             padding = padding,
             name = viewModel.name,
+            curveInputs = viewModel.curveInputs,
             units = viewModel.units,
             description = viewModel.description,
             onNameChange = { viewModel.name = it },

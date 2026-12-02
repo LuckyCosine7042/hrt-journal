@@ -18,6 +18,8 @@
 
 package com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.screen
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import android.content.res.Configuration
 import android.util.Log
 import android.widget.Toast
@@ -82,7 +84,7 @@ fun TimelineScreen(viewModel: TimelineScreenViewModel) {
         areSubstanceHeightsIndependent =
             viewModel.areSubstanceHeightsIndependentFlow.collectAsState().value
     )
-    TimelineScreen(timelineScreenModel)
+    TimelineScreen(timelineScreenModel, viewModel.route.substance)
 }
 
 @Preview(showBackground = true)
@@ -98,7 +100,7 @@ private fun TimelineScreenPreview(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TimelineScreen(timelineScreenModel: TimelineScreenModel) {
+fun TimelineScreen(timelineScreenModel: TimelineScreenModel, initialSubstance: String? = null) {
     val hasReference = timelineScreenModel.ingestionElements.any { it.referenceCurveForTimeline() != null }
     val context = LocalContext.current
     val currentView = LocalView.current
@@ -154,7 +156,11 @@ fun TimelineScreen(timelineScreenModel: TimelineScreenModel) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(timelineScreenModel.title) },
+                title = { Column {
+                    Text(i18n("curve_timeline_title"), style = MaterialTheme.typography.titleLarge)
+                    Text(timelineScreenModel.title, style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } },
                 actions = {
                     IconButton(
                         onClick = {
@@ -202,20 +208,15 @@ fun TimelineScreen(timelineScreenModel: TimelineScreenModel) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(top = 3.dp),
-            verticalArrangement = Arrangement.SpaceEvenly
+                .verticalScroll(rememberScrollState()).padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            val configuration = LocalConfiguration.current
-            val screenWidth = configuration.screenWidthDp.toFloat()
-            var canvasWidth by remember { mutableFloatStateOf(screenWidth) }
-            val isOrientationPortrait =
-                LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
             if (timelineScreenModel.ingestionElements.isEmpty() &&
                 timelineScreenModel.ratings.isEmpty() &&
                 timelineScreenModel.timedNotes.isEmpty()
             ) {
                 Box(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -225,15 +226,8 @@ fun TimelineScreen(timelineScreenModel: TimelineScreenModel) {
                     )
                 }
             } else {
-                if (hasReference) {
-                    Text(
-                        i18n("pk_curve_journal_note"),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(horizontal = horizontalPadding)
-                    )
-                }
                 Box(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
                     ExperienceEffectTimelines(
@@ -256,24 +250,14 @@ fun TimelineScreen(timelineScreenModel: TimelineScreenModel) {
                                 DataForOneTimedNote(time = it.time, color = it.color)
                             },
                         modifier = Modifier
-                            .fillMaxHeight(if (isOrientationPortrait && !hasReference) 0.5f else 1f)
-                            .width(canvasWidth.dp)
-                            .padding(horizontal = horizontalPadding),
+                            .fillMaxWidth().height(250.dp),
                         areSubstanceHeightsIndependent =
                             timelineScreenModel.areSubstanceHeightsIndependent,
-                        limitToDay = true,
-                        horizontallyScrollable = true,
+                        perSubstance = true,
+                        initialSubstance = initialSubstance,
                     )
                 }
             }
-            Slider(
-                value = canvasWidth,
-                onValueChange = { value ->
-                    canvasWidth = value
-                },
-                valueRange = screenWidth..5 * screenWidth,
-                modifier = Modifier.padding(horizontal = 30.dp)
-            )
         }
     }
 }

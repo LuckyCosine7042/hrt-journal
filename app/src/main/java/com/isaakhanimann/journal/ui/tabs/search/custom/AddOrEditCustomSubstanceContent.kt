@@ -33,6 +33,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -64,6 +65,7 @@ fun AddOrEditCustomSubstanceContent(
     units: String,
     onUnitsChange: (String) -> Unit,
     description: String,
+    curveInputs: CustomCurveInputs = remember { CustomCurveInputs() },
     onDescriptionChange: (String) -> Unit
 ) {
     Column(
@@ -123,7 +125,8 @@ fun AddOrEditCustomSubstanceContent(
             ),
             modifier = Modifier.fillMaxWidth()
         )
-        Spacer(modifier = Modifier.height(5.dp))
+        CustomCurveFields(curveInputs)
+        Spacer(modifier = Modifier.height(96.dp))
 
     }
 }

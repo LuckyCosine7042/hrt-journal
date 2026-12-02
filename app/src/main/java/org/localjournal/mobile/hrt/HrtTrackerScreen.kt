@@ -3,7 +3,10 @@ package org.localjournal.mobile.hrt
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.graphics.graphicsLayer
+import com.isaakhanimann.journal.ui.theme.LocalJournalMotion
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -113,25 +116,26 @@ internal fun HrtTrackerScreen(
         snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = overlay)) }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp)
-            ) {
-                items(TrackerPage.entries, key = { it.labelKey }) { item ->
-                    FilterChip(
-                        selected = page == item,
-                        onClick = { page = item },
-                        label = { Text(i18n(item.labelKey)) },
-                        shape = MaterialTheme.shapes.extraLarge
-                    )
-                }
-            }
+            val motion = LocalJournalMotion.current
+            val entrance = remember(page, motion) { Animatable(if (motion) 0f else 1f) }
+            LaunchedEffect(entrance) { if (motion) entrance.animateTo(1f, spring(dampingRatio = .9f, stiffness = 400f)) }
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().graphicsLayer {
+                    alpha = .65f + .35f * entrance.value
+                    translationY = 10.dp.toPx() * (1f - entrance.value)
+                },
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp + overlay)
             ) {
+                item(key = "sections") {
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        TrackerPage.entries.forEach { section ->
+                            FilterChip(selected = page == section, onClick = { page = section },
+                                label = { Text(i18n(section.labelKey)) }, shape = MaterialTheme.shapes.small)
+                        }
+                    }
+                }
                 when (page) {
                     TrackerPage.Overview -> {
                         item {

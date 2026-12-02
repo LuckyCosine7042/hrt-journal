@@ -18,6 +18,7 @@
 
 package com.isaakhanimann.journal.ui.tabs.journal.experience.timeline
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import android.graphics.Paint
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -128,14 +129,17 @@ fun AllTimelines(
     isShowingCurrentTime: Boolean,
     timeDisplayOption: TimeDisplayOption,
     modifier: Modifier = Modifier,
-    dayStart: Instant? = null,
+    windowStart: Instant? = null,
+    windowSeconds: Float? = null,
 ) {
-    val displayedStart = dayStart ?: model.startTime
-    val displayedSeconds = if (dayStart == null) model.widthInSeconds else TIMELINE_DAY_SECONDS.toFloat()
+    val displayedStart = windowStart ?: model.startTime
+    val displayedSeconds = windowSeconds ?: model.widthInSeconds
     val displayedAxis = remember(displayedStart, displayedSeconds) { AxisDrawable(displayedStart, displayedSeconds) }
-    val reveal = remember(dayStart) { Animatable(if (dayStart == null) 1f else 0f) }
-    LaunchedEffect(dayStart) {
-        if (dayStart != null) reveal.animateTo(1f, tween(durationMillis = 1450, easing = FastOutSlowInEasing))
+    val motion = com.isaakhanimann.journal.ui.theme.LocalJournalMotion.current
+    val animated = motion && windowStart != null
+    val reveal = remember(model, animated) { Animatable(if (animated) 0f else 1f) }
+    LaunchedEffect(reveal) {
+        if (animated) reveal.animateTo(1f, tween(700, easing = FastOutSlowInEasing))
     }
     val isDarkTheme = isSystemInDarkTheme()
     val density = LocalDensity.current
@@ -149,6 +153,7 @@ fun AllTimelines(
         }
     }
 
+    val guideColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .65f)
     val dragTimeTextSize = MaterialTheme.typography.titleMedium
     val textMeasurer = rememberTextMeasurer()
     val ratingSize = MaterialTheme.typography.labelLarge.fontSize
@@ -173,10 +178,14 @@ fun AllTimelines(
             currentTime = Instant.now()
         }
     }
-    var dragPoint by remember { mutableStateOf<Offset?>(null) }
+    var dragPoint by remember(displayedStart, displayedSeconds) { mutableStateOf<Offset?>(null) }
     val verticalDistanceFromFinger = LocalDensity.current.run { 60.dp.toPx() }
 
-    Canvas(modifier = modifier.pointerInput(Unit) {
+    Canvas(modifier = modifier.pointerInput(windowSeconds != null) {
+        if (windowSeconds != null) {
+            detectTapGestures { dragPoint = if (dragPoint == it) null else it }
+            return@pointerInput
+        }
         detectHorizontalDragGestures(
             onHorizontalDrag = { change, _ ->
                 change.consume()
@@ -201,6 +210,12 @@ fun AllTimelines(
 
         inset(left = 0f, top = 0f, right = 0f, bottom = labelsHeight + strokeWidth) {
             val canvasHeightWithVerticalLine = size.height
+            if (windowSeconds != null) {
+                for (step in 1..4) {
+                    val y = size.height * step / 4
+                    drawLine(guideColor, Offset(0f, y), Offset(size.width, y), strokeWidth = .7.dp.toPx())
+                }
+            }
             clipRect(top = -strokeWidth, bottom = canvasHeightWithVerticalLine + strokeWidth) {
                 clipRect(right = revealRight) {
                     translate(left = -scrollPixels) {

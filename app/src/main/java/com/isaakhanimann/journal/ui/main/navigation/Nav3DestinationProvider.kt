@@ -252,7 +252,9 @@ fun nav3EntryProvider(manager: Nav3TabManager) = entryProvider<NavKey> {
             navigateToAddTimedNoteScreen = { manager.navigate(AddTimedNoteRoute(route.experienceId)) },
             navigateToURL = { manager.navigate(JournalTabUrlRoute(it)) },
             navigateToEditRatingScreen = { manager.navigate(EditRatingRoute(it)) },
-            navigateToTimelineScreen = { manager.navigate(TimelineScreenRoute(it, route.experienceId)) },
+            navigateToTimelineScreen = { consumer, substance ->
+                manager.navigate(TimelineScreenRoute(consumer, route.experienceId, substance))
+            },
             navigateToEditTimedNoteScreen = {
                 manager.navigate(EditTimedNoteRoute(it, route.experienceId))
             }

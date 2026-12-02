@@ -19,13 +19,19 @@
 package com.isaakhanimann.journal.ui.tabs.journal.experience.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.isaakhanimann.journal.data.room.experiences.entities.AdaptiveColor
 import com.isaakhanimann.journal.ui.tabs.journal.experience.models.IngestionElement
 import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.AllTimelines
 import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.AllTimelinesModel
-import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.DayTimeline
+import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.InteractiveTimeline
 import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.DataForOneRating
 import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.DataForOneTimedNote
 import com.isaakhanimann.journal.ui.tabs.journal.experience.components.TimeDisplayOption
@@ -37,8 +43,10 @@ fun ExperienceEffectTimelines(
     dataForTimedNotes: List<DataForOneTimedNote>,
     modifier: Modifier,
     areSubstanceHeightsIndependent: Boolean = false,
-    limitToDay: Boolean = false,
-    horizontallyScrollable: Boolean = false,
+    perSubstance: Boolean = false,
+    onExpand: ((String?) -> Unit)? = null,
+    initialSubstance: String? = null,
+
 ) {
     val effectTimelines = remember(ingestionElements, areSubstanceHeightsIndependent) {
         val allIngestions = ingestionElements.map { it.ingestionWithCompanionAndCustomUnit }
@@ -77,23 +85,40 @@ fun ExperienceEffectTimelines(
             )
         }
     }
-    val model = remember(effectTimelines, dataForRatings, dataForTimedNotes, areSubstanceHeightsIndependent) {
-        AllTimelinesModel(
-            dataForLines = effectTimelines,
-            dataForRatings = dataForRatings,
-            timedNotes = dataForTimedNotes,
-            areSubstanceHeightsIndependent = areSubstanceHeightsIndependent
-        )
-    }
-    if (limitToDay) {
-        DayTimeline(
-            model = model,
-            isShowingCurrentTime = true,
-            timeDisplayOption = TimeDisplayOption.REGULAR,
-            chartModifier = modifier,
-            horizontallyScrollable = horizontallyScrollable
-        )
+    if (perSubstance) {
+        val labels = remember(ingestionElements) { ingestionElements.associate {
+            it.ingestionWithCompanionAndCustomUnit.ingestion.substanceName to it.displayName
+        } }
+        val groups = remember(effectTimelines) { effectTimelines.groupBy { it.substanceName } }
+        var selected by rememberSaveable(initialSubstance) { mutableStateOf(initialSubstance) }
+        val name = selected?.takeIf { it in groups } ?: groups.keys.firstOrNull()
+        val lines = groups[name].orEmpty()
+        val holder = rememberSaveableStateHolder()
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (groups.size > 1) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                groups.keys.forEach { item ->
+                    FilterChip(selected = item == name, onClick = { selected = item }, label = { Text(labels[item] ?: item) })
+                }
+            } else if (name != null) {
+                Text(labels[name] ?: name, style = MaterialTheme.typography.titleMedium)
+            }
+            holder.SaveableStateProvider(name ?: "") {
+                val model = remember(lines, dataForRatings, dataForTimedNotes, areSubstanceHeightsIndependent) {
+                    AllTimelinesModel(lines, dataForRatings, dataForTimedNotes, areSubstanceHeightsIndependent)
+                }
+                InteractiveTimeline(model, true, TimeDisplayOption.REGULAR, modifier,
+                    focusStart = lines.minOfOrNull { it.startTime } ?: model.startTime,
+                    onExpand = onExpand?.let { expand -> { expand(name) } })
+                if (model.referenceTimelines.isNotEmpty()) {
+                    Text(com.isaakhanimann.journal.localization.i18n("curve_relative_note"),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
     } else {
+        val model = remember(effectTimelines, dataForRatings, dataForTimedNotes, areSubstanceHeightsIndependent) {
+            AllTimelinesModel(effectTimelines, dataForRatings, dataForTimedNotes, areSubstanceHeightsIndependent)
+        }
         AllTimelines(
             model = model,
             isShowingCurrentTime = true,

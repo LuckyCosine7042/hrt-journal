@@ -79,6 +79,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -264,7 +267,8 @@ private fun MergedStatsScreen(
                 actions = {
                     if (openHrt != null) {
                         IconButton(onClick = openHrt) {
-                            Icon(Icons.Outlined.FavoriteBorder, contentDescription = i18n("hrt_title"))
+                            val label = i18n("hrt_title")
+                            Text("🍥", Modifier.clearAndSetSemantics { contentDescription = label })
                         }
                     }
                     if (analysisModel.ingestionCount > 0) {
@@ -607,12 +611,12 @@ private fun StatsTimePicker(
                 val isSelected = selectedOption == option
                 val motion = LocalJournalMotion.current
                 val animatedBgColor by animateColorAsState(
-                    targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                    targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
                     animationSpec = if (motion) tween(150) else snap(),
                     label = "timePickerBg"
                 )
                 val animatedTextColor by animateColorAsState(
-                    targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                     animationSpec = if (motion) tween(150) else snap(),
                     label = "timePickerText"
                 )
@@ -620,7 +624,7 @@ private fun StatsTimePicker(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .height(36.dp)
+                        .heightIn(min = 44.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(animatedBgColor)
                         .clickable { onSelectOption(option) },

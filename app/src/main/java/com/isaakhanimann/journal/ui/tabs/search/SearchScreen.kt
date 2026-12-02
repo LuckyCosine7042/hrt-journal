@@ -41,6 +41,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.*
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
+import com.isaakhanimann.journal.ui.theme.journalAction
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -164,7 +168,8 @@ fun SearchScreen(
 
             if (showingCategories) {
                 if (chipCategories.isEmpty()) LinearProgressIndicator(Modifier.fillMaxWidth())
-                else LazyColumn(contentPadding = bottomBarOverlayPadding()) {
+                else LazyVerticalGrid(columns = GridCells.Adaptive(148.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp), contentPadding = bottomBarOverlayPadding()) {
                     items(chipCategories, key = { it.rawName }) { category ->
                         LibraryCategoryRow(category, onClick = {
                             focusManager.clearFocus()
@@ -172,7 +177,7 @@ fun SearchScreen(
                             searchViewModel.showCategory(category.rawName)
                         })
                     }
-                    item { AddCustomSubstanceButton(navigateToAddCustomSubstanceScreen) }
+                    item(span = { GridItemSpan(maxLineSpan) }) { AddCustomSubstanceButton(navigateToAddCustomSubstanceScreen) }
                 }
             } else {
                 val builtins by searchViewModel.filteredSubstancesFlow.collectAsState()
@@ -223,19 +228,17 @@ fun SearchScreen(
 private fun LibraryCategoryRow(category: CategoryChipModel, onClick: () -> Unit) {
     val name = if (category.rawName == "custom") i18n("search_custom")
         else i18nOrDefault(categoryNameKey(category.rawName), category.rawName)
-    Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
-    ) {
-        Row(
-            Modifier.clickable(onClick = onClick).heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(Modifier.size(12.dp).background(category.color, CircleShape))
-            Text(name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            Icon(Icons.AutoMirrored.Outlined.ArrowForward, contentDescription = null, modifier = Modifier.size(17.dp))
+    val scheme = MaterialTheme.colorScheme
+    Surface(shape = MaterialTheme.shapes.large, modifier = Modifier.padding(4.dp)) {
+        Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(
+            lerp(scheme.surfaceContainerLow, category.color, .18f), scheme.surfaceContainerLow)))
+            .journalAction(onClick).heightIn(min = 88.dp).padding(14.dp),
+            verticalArrangement = Arrangement.SpaceBetween) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Box(Modifier.size(15.dp).background(category.color, CircleShape))
+                Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, Modifier.size(16.dp), tint = scheme.onSurfaceVariant)
+            }
+            Text(name, style = MaterialTheme.typography.titleMedium, color = scheme.onSurface)
         }
     }
 }

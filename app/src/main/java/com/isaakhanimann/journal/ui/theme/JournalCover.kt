@@ -51,13 +51,13 @@ internal fun JournalCover(
         if (animated) reveal.animateTo(1f, tween(430, easing = LinearOutSlowInEasing)) else reveal.snapTo(1f)
     }
     val base = remember(accent) {
-        Brush.linearGradient(listOf(lerp(accent, Color.Black, .48f), accent, Color(0xFF24202B)))
+        Brush.linearGradient(listOf(lerp(accent, Color.Black, .48f), accent, Color(0xFF201932)))
     }
     val artwork = remember(accent, supportsBlur) {
         Modifier.drawWithCache {
             val w = size.width
             val h = size.height
-            val glow = lerp(accent, Color(0xFFFFD0AA), .6f)
+            val glow = lerp(accent, Color(0xFFFFBDDD), .6f)
             val backlight = Brush.radialGradient(listOf(glow.copy(alpha = .7f), Color.Transparent),
                 center = Offset(w * .80f, h * .26f), radius = (w * .47f).coerceAtLeast(1f))
             val ribbon = Path().apply {
@@ -69,7 +69,12 @@ internal fun JournalCover(
             }
             onDrawBehind {
                 drawRect(backlight)
-                drawPath(ribbon, glow.copy(alpha = if (supportsBlur) .62f else .21f))
+                drawPath(ribbon, glow.copy(alpha = if (supportsBlur) .50f else .19f))
+                val center = Offset(w * .89f, h * .67f)
+                for (ring in 1..5) {
+                    drawCircle(glow.copy(alpha = .28f), radius = h * (.20f + ring * .12f),
+                        center = center, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+                }
             }
         }
     }
@@ -83,7 +88,7 @@ internal fun JournalCover(
                 translationX = size.width * .055f * remaining
                 alpha = 1f - .42f * remaining
             }
-            .then(if (supportsBlur) Modifier.blur(12.dp) else Modifier)
+            .then(if (supportsBlur) Modifier.blur(3.dp) else Modifier)
             .then(artwork))
         Spacer(Modifier.matchParentSize().background(shade))
         CompositionLocalProvider(LocalContentColor provides Color(0xFFFFF8F4)) {

@@ -44,14 +44,15 @@ fun SectionWithTitle(title: String, content: @Composable () -> Unit) {
         if (title.isNotBlank()) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(start = 4.dp, top = 6.dp, bottom = 4.dp)
             )
         }
-        ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+        androidx.compose.material3.Surface(modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) { Column {
             content()
-        }
+        } }
     }
 }

@@ -71,25 +71,15 @@ fun AddCustomSubstance(
     navigateBack: () -> Unit,
     viewModel: AddCustomSubstanceViewModel = hiltViewModel()
 ) {
-    val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
     AddOrEditCustomSubstance(
         name = viewModel.name,
+        curveInputs = viewModel.curveInputs,
         units = viewModel.units,
         description = viewModel.description,
         onNameChange = { viewModel.name = it },
         onUnitsChange = { viewModel.units = it },
         onDescriptionChange = { viewModel.description = it },
-        onDoneTap = {
-            scope.launch {
-                snackbarHostState.showSnackbar(
-                    message = "Custom substance added",
-                    duration = SnackbarDuration.Short
-                )
-            }
-            viewModel.onDoneTap()
-            navigateBack()
-        },
+        onDoneTap = { viewModel.addCustomSubstance { navigateBack() } },
         isDoneEnabled = viewModel.isValid,
         title = i18n("search_add_custom_substance"),
         isShowingDelete = false,
@@ -104,14 +94,14 @@ fun EditCustomSubstance(
 ) {
     AddOrEditCustomSubstance(
         name = viewModel.name,
+        curveInputs = viewModel.curveInputs,
         units = viewModel.units,
         description = viewModel.description,
         onNameChange = { viewModel.name = it },
         onUnitsChange = { viewModel.units = it },
         onDescriptionChange = { viewModel.description = it },
         onDoneTap = {
-            viewModel.onDoneTap()
-            navigateBack()
+            viewModel.onDoneTap(navigateBack)
         },
         isDoneEnabled = viewModel.isValid,
         title = i18n("edit_custom_substance"),
@@ -155,6 +145,7 @@ fun AddOrEditCustomSubstance(
     description: String,
     onNameChange: (String) -> Unit,
     onUnitsChange: (String) -> Unit,
+    curveInputs: CustomCurveInputs = remember { CustomCurveInputs() },
     onDescriptionChange: (String) -> Unit,
     onDoneTap: () -> Unit,
     isDoneEnabled: Boolean,
@@ -278,7 +269,9 @@ fun AddOrEditCustomSubstance(
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
+            CustomCurveFields(curveInputs)
             reminderContent()
+            Spacer(Modifier.height(90.dp))
             Spacer(modifier = Modifier.height(5.dp))
         }
     }

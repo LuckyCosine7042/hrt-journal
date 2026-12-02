@@ -30,7 +30,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.unit.IntOffset
 import androidx.navigation3.runtime.NavKey
@@ -40,17 +41,17 @@ private fun AnimatedContentTransitionScope<Scene<NavKey>>.directionalTransition(
     direction: Int,
 ): ContentTransform {
     val horizontalDirection = if (direction < 0) -1 else 1
-    val enterMotion = spring(dampingRatio = .92f, stiffness = 540f, visibilityThreshold = IntOffset(1, 1))
+    val enterMotion = spring(dampingRatio = .92f, stiffness = 410f, visibilityThreshold = IntOffset(1, 1))
     val exitMotion = spring(dampingRatio = 1f, stiffness = 650f, visibilityThreshold = IntOffset(1, 1))
     val settle = spring<Float>(dampingRatio = .94f, stiffness = 580f)
     return (slideInHorizontally(
         enterMotion,
-        initialOffsetX = { width -> width * 14 / 100 * horizontalDirection }
-    ) + scaleIn(initialScale = .985f, animationSpec = settle) + fadeIn(tween(DIRECTIONAL_NAVIGATION_FADE_MS, easing = LinearEasing))) togetherWith
+        initialOffsetX = { width -> width * 19 / 100 * horizontalDirection }
+    ) + scaleIn(initialScale = .965f, animationSpec = settle) + fadeIn(tween(DIRECTIONAL_NAVIGATION_FADE_MS, easing = LinearOutSlowInEasing))) togetherWith
         (slideOutHorizontally(
             exitMotion,
-            targetOffsetX = { width -> -width * 8 / 100 * horizontalDirection }
-        ) + scaleOut(targetScale = .99f, animationSpec = settle) + fadeOut(tween(DIRECTIONAL_NAVIGATION_FADE_MS, easing = LinearEasing)))
+            targetOffsetX = { width -> -width * 5 / 100 * horizontalDirection }
+        ) + scaleOut(targetScale = .975f, animationSpec = settle) + fadeOut(tween(DIRECTIONAL_NAVIGATION_FADE_MS, easing = FastOutSlowInEasing)))
 }
 
 fun navTransitionSpecForDirection(

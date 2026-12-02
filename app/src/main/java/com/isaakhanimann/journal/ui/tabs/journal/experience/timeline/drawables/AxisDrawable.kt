@@ -40,6 +40,17 @@ data class AxisDrawable(
 
     fun getFullHours(pixelsPerSec: Float, widthInPixels: Float): List<FullHour> {
         if (widthInPixels <= 0f || pixelsPerSec <= 0f) return emptyList()
+        if (widthInSeconds < 3 * 3600) {
+            val desiredStep = widthInSeconds / 5
+            val step = listOf(1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600)
+                .first { it >= desiredStep }.toLong()
+            val first = (Math.floorDiv(startTime.epochSecond, step) + 1) * step
+            val formatter = DateTimeFormatter.ofPattern(if (step < 60) "HH:mm:ss" else "HH:mm")
+                .withZone(ZoneId.systemDefault())
+            return (first..startTime.epochSecond + widthInSeconds.toLong() step step).map { sec ->
+                FullHour((sec - startTime.epochSecond) * pixelsPerSec, formatter.format(Instant.ofEpochSecond(sec)))
+            }
+        }
         val widthInWholeHours = widthInSeconds.toLong().toDuration(DurationUnit.SECONDS).inWholeHours
         val widthPerHour = widthInPixels / widthInWholeHours
         val minWidthPerHour = if (useDates) 125.0 else 80.0

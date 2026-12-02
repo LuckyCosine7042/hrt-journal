@@ -59,7 +59,7 @@ data class EditTimedNoteRoute(val timedNoteId: Int, val experienceId: Int) : Nav
 data class QuickTimedNoteRoute(val experienceId: Int) : NavKey
 
 @Serializable
-data class TimelineScreenRoute(val consumerName: String, val experienceId: Int) : NavKey
+data class TimelineScreenRoute(val consumerName: String, val experienceId: Int, val substance: String? = null) : NavKey
 
 /** Daily "one year ago" recap. */
 @Serializable

@@ -324,6 +324,7 @@ class OneExperienceViewModel @AssistedInject constructor(
             ingestionWithCompanionAndCustomUnit = ingestionWith.ingestionWithCompanionAndCustomUnit,
             roaDuration = ingestionWith.roaDuration,
             roaDose = ingestionWith.roaDose,
+            displayName = substanceRepo.getDisplayName(ingestionWith.ingestionWithCompanionAndCustomUnit.ingestion.substanceName),
             numDots = numDots,
             kineticReference = ingestionWith.kineticReference
         )

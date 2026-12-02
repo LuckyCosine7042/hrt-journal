@@ -20,6 +20,7 @@ package com.isaakhanimann.journal.data.room.experiences.relations
 
 import android.content.Context
 import androidx.room.Embedded
+import com.isaakhanimann.journal.data.room.experiences.entities.CustomSubstance
 import androidx.room.Relation
 import com.isaakhanimann.journal.data.room.experiences.entities.CustomUnit
 import com.isaakhanimann.journal.data.room.experiences.entities.Ingestion
@@ -41,7 +42,10 @@ data class IngestionWithCompanionAndCustomUnit(
         parentColumn = "customUnitId",
         entityColumn = "id"
     )
-    var customUnit: CustomUnit?
+    var customUnit: CustomUnit?,
+
+    @Relation(parentColumn = "substanceName", entityColumn = "name")
+    val customSubstance: CustomSubstance? = null
 ) {
 
     val originalUnit: String? get() = customUnit?.originalUnit ?: ingestion.units

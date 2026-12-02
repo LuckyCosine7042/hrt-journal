@@ -70,6 +70,7 @@ fun AddCustomSubstanceAndContinueScreen(
         AddOrEditCustomSubstanceContent(
             padding = padding,
             name = viewModel.name,
+            curveInputs = viewModel.curveInputs,
             onNameChange = { viewModel.name = it },
             units = viewModel.units,
             onUnitsChange = { viewModel.units = it },

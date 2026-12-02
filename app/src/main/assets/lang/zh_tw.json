@@ -1178,5 +1178,18 @@
   "lab_levels_within": "符合所列參考範圍",
   "lab_levels_above": "高於所列範圍或達到上限",
   "lab_convert_result": "換算結果",
-  "app_update_enable_notifications": "開啟更新通知"
+  "app_update_enable_notifications": "開啟更新通知",
+  "curve_custom": "自訂時間曲線",
+  "curve_model_note": "可選。輸入兩個時間（小時），預覽單次攝入後的相對變化。模型不能測量血藥濃度或預測實際效果。",
+  "curve_half": "半衰期（小時）",
+  "curve_peak": "達峰時間（小時）",
+  "curve_input_error": "請填寫兩個可建模的正數，或同時留空。此吸收模型要求達峰時間小於半衰期 ÷ ln(2)。",
+  "curve_earlier": "更早",
+  "curve_later": "更晚",
+  "curve_fit": "適應曲線",
+  "curve_in": "放大",
+  "curve_out": "縮小",
+  "curve_expand": "展開時間線",
+  "curve_timeline_title": "物質時間線",
+  "curve_relative_note": "曲線按單次攝入的峰值歸一化，僅顯示相對變化。實際血藥濃度和主觀效果可能不同。"
 }

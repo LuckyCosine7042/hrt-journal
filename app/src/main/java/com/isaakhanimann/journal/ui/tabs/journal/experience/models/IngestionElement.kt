@@ -19,6 +19,7 @@
 package com.isaakhanimann.journal.ui.tabs.journal.experience.models
 
 import com.isaakhanimann.journal.data.room.experiences.relations.IngestionWithCompanionAndCustomUnit
+import com.isaakhanimann.journal.data.substances.classes.roa.RoaKineticCurve
 import com.isaakhanimann.journal.data.substances.classes.roa.RoaDose
 import com.isaakhanimann.journal.data.substances.classes.roa.RoaDuration
 import com.isaakhanimann.journal.data.substances.classes.roa.RoaKineticReference
@@ -28,5 +29,16 @@ data class IngestionElement(
     val roaDuration: RoaDuration?,
     val roaDose: RoaDose? = null,
     val numDots: Int?,
-    val kineticReference: RoaKineticReference? = null
-)
+    val kineticReference: RoaKineticReference? = null,
+    val displayName: String = ingestionWithCompanionAndCustomUnit.ingestion.substanceName
+) {
+    internal val curveForTimeline by lazy {
+        val ingestion = ingestionWithCompanionAndCustomUnit.ingestion
+        if (roaDuration != null || ingestion.endTime != null || (ingestion.dose ?: 1.0) <= 0.0) return@lazy null
+        kineticReference?.curve ?: ingestionWithCompanionAndCustomUnit.customSubstance?.let {
+            val half = it.halfLifeHours ?: return@let null
+            val peak = it.peakHours ?: return@let null
+            RoaKineticCurve.fromTiming(peak, half, 0.0)
+        }
+    }
+}

@@ -243,7 +243,9 @@ private fun ExperienceDateTile(instant: Instant, ingestions: List<IngestionWithC
     val month = instant.getStringOfPattern("MMM")
     Column(
         Modifier.width(60.dp).heightIn(min = 62.dp).clip(RoundedCornerShape(16.dp))
-            .background(lerp(Color(0xFF201B24), colors.first(), 0.28f)).padding(vertical = 7.dp),
+             .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(
+                lerp(Color(0xFF161224), colors.first(), .22f),
+                lerp(Color(0xFF312437), colors.last(), .47f)))).padding(vertical = 7.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {

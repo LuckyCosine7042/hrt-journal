@@ -87,7 +87,7 @@ import com.isaakhanimann.journal.ui.tabs.journal.addingestion.dose.customunit.Cu
 import com.isaakhanimann.journal.ui.tabs.journal.addingestion.time.TimePickerButton
 import com.isaakhanimann.journal.ui.tabs.journal.experience.components.DataForOneEffectLine
 import com.isaakhanimann.journal.ui.tabs.journal.experience.components.TimeDisplayOption
-import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.DayTimeline
+import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.InteractiveTimeline
 import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.AllTimelinesModel
 import com.isaakhanimann.journal.ui.tabs.search.substance.roa.ToleranceSection
 import com.isaakhanimann.journal.ui.tabs.search.substance.roa.dose.RoaDoseView
@@ -565,7 +565,7 @@ fun SubstanceScreen(
                             val timelineModel = remember(dataForLines) {
                                 AllTimelinesModel(dataForLines, emptyList(), emptyList())
                             }
-                            DayTimeline(
+                            InteractiveTimeline(
                                 model = timelineModel,
                                 isShowingCurrentTime = false,
                                 timeDisplayOption = TimeDisplayOption.REGULAR,

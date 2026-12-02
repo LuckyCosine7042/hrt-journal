@@ -39,15 +39,18 @@ class AddCustomSubstanceViewModel @Inject constructor(
     var name by mutableStateOf("")
     var units by mutableStateOf("")
     var description by mutableStateOf("")
+    val curveInputs = CustomCurveInputs()
 
-    val isValid get() = name.isNotBlank() && units.isNotBlank()
+    val isValid get() = name.isNotBlank() && units.isNotBlank() && curveInputs.isValid
 
     fun onDoneTap() {
         viewModelScope.launch {
             val customSubstance = CustomSubstance(
                 name = name,
                 units = units,
-                description = description
+                description = description,
+                halfLifeHours = curveInputs.halfHours,
+                peakHours = curveInputs.peakHours
             )
             experienceRepo.insert(customSubstance)
             achievementUnlocker.unlock(AchievementUnlocker.LOCAL_BREWERY)
@@ -60,7 +63,9 @@ class AddCustomSubstanceViewModel @Inject constructor(
             val customSubstance = CustomSubstance(
                 name = name,
                 units = units,
-                description = description
+                description = description,
+                halfLifeHours = curveInputs.halfHours,
+                peakHours = curveInputs.peakHours
             )
             experienceRepo.insert(customSubstance)
             achievementUnlocker.unlock(AchievementUnlocker.LOCAL_BREWERY)

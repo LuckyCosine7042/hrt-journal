@@ -7,8 +7,8 @@ import com.isaakhanimann.journal.data.substances.classes.roa.RoaKineticCurve
 import com.isaakhanimann.journal.data.substances.parse.SubstanceParser
 import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.AllTimelinesModel
 import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.DataForOneTimedNote
-import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.TIMELINE_DAY_SECONDS
-import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.dayAt
+import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.TimelineWindow
+import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.fitWindow
 import com.isaakhanimann.journal.ui.tabs.journal.experience.components.DataForOneEffectLine
 import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.drawables.FullHour
 import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.drawables.fitAxisLabels
@@ -108,35 +108,39 @@ class RoaReferenceCurveTest {
         assertNull(route.roaDose?.getDoseClass(40.0))
         assertTrue(substance("Oxycodone").roas.any { it.roaDose?.heavyMin != null })
     }
-    @Test fun longModelTailDoesNotStretchTheFirstDayOrCreateEmptyPages() {
-        val drug = substance("Estradiol cypionate")
-        val profile = requireNotNull(drug.roas.first { it.route == AdministrationRoute.INTRAMUSCULAR }.kinetics.first().curve)
-        val time = Instant.parse("2026-11-29T14:24:00Z")
-        val entry = DataForOneEffectLine(
-            drug.name, AdministrationRoute.INTRAMUSCULAR, null, 1f, 0.5f,
-            AdaptiveColor.PURPLE, time, null, profile
-        )
-        val model = AllTimelinesModel(listOf(entry), emptyList(), emptyList())
-        assertTrue(model.widthInSeconds > 7 * TIMELINE_DAY_SECONDS)
-        val day = model.dayAt(0)
-        assertEquals(time, day.start)
-        assertEquals(time.plusSeconds(86_400), day.end)
-        assertEquals(0L, day.lastPage)
-        assertEquals(day, model.dayAt(1))
+    @Test fun mixedDurationsFitIndependentlyAndNotesRemainReachable() {
+        val start = Instant.parse("2026-11-29T14:24:00Z")
+        val note = DataForOneTimedNote(start.plusSeconds(172800), AdaptiveColor.PURPLE)
+        fun model(halfHours: Double) = AllTimelinesModel(listOf(DataForOneEffectLine(
+            "Sample", AdministrationRoute.ORAL, null, 1f, .5f, AdaptiveColor.BLUE, start, null,
+            RoaKineticCurve.fromTiming(halfHours / 5, halfHours, 0.0)
+        )), emptyList(), listOf(note))
+        val (extent, short) = model(.05).fitWindow(start)
+        val (_, long) = model(70.0).fitWindow(start)
+        assertTrue(short.seconds in 1200f..1400f)
+        assertTrue(long.seconds > 7 * 86400)
+        assertTrue(extent > 172800)
+        val zoom = short.transform(extent, 2f, 0f, .25f)
+        assertEquals(short.seconds * .25f, zoom.offset + zoom.seconds * .25f, .01f)
+        assertEquals(extent, zoom.transform(extent, 1f, -100000f).let { it.offset + it.seconds }, .01f)
+        assertEquals(0f, zoom.transform(extent, 1f, 100000f).offset, 0f)
     }
 
-    @Test fun nextDayUsesRecordedInstantsRatherThanTheCurveLength() {
-        val time = Instant.parse("2026-11-29T14:24:00Z")
-        val first = DataForOneEffectLine(
-            "Example", AdministrationRoute.ORAL, null, 1f, 0.5f,
-            AdaptiveColor.PURPLE, time, null
-        )
-        val later = DataForOneTimedNote(time.plusSeconds(2 * TIMELINE_DAY_SECONDS), AdaptiveColor.PURPLE)
-        val model = AllTimelinesModel(listOf(first), emptyList(), listOf(later))
-        assertEquals(2L, model.dayAt(0).lastPage)
-        assertEquals(time.plusSeconds(TIMELINE_DAY_SECONDS), model.dayAt(1).start)
-        assertEquals(later.time, model.dayAt(9).start)
-        assertEquals(time, model.dayAt(-1).start)
+    @Test fun customTimingIsOptionalAndRoundTripsWithOldBackups() {
+        val old = """{"name":"Sample","units":"mg","description":""}"""
+        val json = kotlinx.serialization.json.Json
+        val profile = json.decodeFromString<com.isaakhanimann.journal.data.room.experiences.entities.CustomSubstance>(old)
+        assertNull(profile.peakHours)
+        val revised = profile.copy(halfLifeHours = 4.0, peakHours = .75)
+        assertEquals(revised, json.decodeFromString<com.isaakhanimann.journal.data.room.experiences.entities.CustomSubstance>(
+            json.encodeToString(revised)))
+        assertNull(RoaKineticCurve.fromTiming(-1.0, 4.0, 0.0))
+        assertNull(RoaKineticCurve.fromTiming(1.0, Double.NaN, 0.0))
+        val points = requireNotNull(RoaKineticCurve.fromTiming(.75, 4.0, 0.0)).points
+        assertEquals(.75, points.maxBy { it.fractionOfPeak }.seconds / 3600.0, .03)
+        val ticks = com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.drawables.AxisDrawable(
+            Instant.EPOCH, 300f).getFullHours(1f, 300f)
+        assertTrue(ticks.size >= 3)
     }
 
     @Test fun labelStartingRangeIsSeparateFromTheLabeledUpperLimit() {

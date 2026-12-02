@@ -45,8 +45,9 @@ class EditCustomSubstanceViewModel @AssistedInject constructor(
     var name by mutableStateOf("")
     var units by mutableStateOf("")
     var description by mutableStateOf("")
+    val curveInputs = CustomCurveInputs()
 
-    val isValid get() = name.isNotBlank() && units.isNotBlank()
+    val isValid get() = name.isNotBlank() && units.isNotBlank() && curveInputs.isValid
 
     init {
         val customSubstanceId = route.customSubstanceId
@@ -59,18 +60,23 @@ class EditCustomSubstanceViewModel @AssistedInject constructor(
             name = customSubstance.name
             units = customSubstance.units
             description = customSubstance.description
+            curveInputs.half = customSubstance.halfLifeHours?.toString().orEmpty()
+            curveInputs.peak = customSubstance.peakHours?.toString().orEmpty()
         }
     }
 
-    fun onDoneTap() {
+    fun onDoneTap(onSaved: () -> Unit = {}) {
         viewModelScope.launch {
             val customSubstance = CustomSubstance(
                 id,
                 name,
                 units,
-                description
+                description,
+                curveInputs.halfHours,
+                curveInputs.peakHours
             )
             experienceRepo.insert(customSubstance)
+            onSaved()
         }
     }
 

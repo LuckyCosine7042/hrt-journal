@@ -104,7 +104,7 @@ fun OneExperienceScreen(
     navigateToAddTimedNoteScreen: () -> Unit,
     navigateToEditRatingScreen: (ratingId: Int) -> Unit,
     navigateToEditTimedNoteScreen: (timedNoteId: Int) -> Unit,
-    navigateToTimelineScreen: (consumerName: String) -> Unit,
+    navigateToTimelineScreen: (consumerName: String, substance: String?) -> Unit,
     navigateBack: () -> Unit
 ) {
     val ingestionsWithCompanions = viewModel.ingestionsWithCompanionsFlow.collectAsState().value
@@ -178,7 +178,7 @@ fun OneExperienceScreen(
     savedTimeDisplayOption: SavedTimeDisplayOption,
     timeDisplayOption: TimeDisplayOption,
     onChangeTimeDisplayOption: (SavedTimeDisplayOption) -> Unit,
-    navigateToTimelineScreen: (consumerName: String) -> Unit,
+    navigateToTimelineScreen: (consumerName: String, substance: String?) -> Unit,
     areDosageDotsHidden: Boolean,
     ownerUserName: String,
     getSubstanceDisplayName: (String) -> String,
@@ -485,16 +485,11 @@ fun OneExperienceScreen(
                             dataForTimedNotes = dataForTimedNotes,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(if (hasFullDuration || hasReference) 200.dp else 110.dp)
-                                .clickable {
-                                    navigateToTimelineScreen(ownerUserName)
-                                },
+                                .height(if (hasFullDuration || hasReference) 200.dp else 110.dp),
+                            onExpand = { navigateToTimelineScreen(ownerUserName, it) },
                             areSubstanceHeightsIndependent = areSubstanceHeightsIndependent,
-                            limitToDay = true,
+                            perSubstance = true,
                         )
-                        if (hasReference) {
-                            Text(i18n("pk_curve_journal_note"), style = MaterialTheme.typography.bodySmall)
-                        }
                         val hasOralIngestion =
                             oneExperienceScreenModel.ingestionElements.any {
                                 it.ingestionWithCompanionAndCustomUnit.ingestion.administrationRoute ==
@@ -688,18 +683,9 @@ fun OneExperienceScreen(
                             dataForTimedNotes = emptyList(),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(200.dp)
-                                .clickable {
-                                    navigateToTimelineScreen(consumerWithIngestions.consumerName)
-                                },
-                            limitToDay = true,
-                        )
-                    }
-                    if (consumerWithIngestions.ingestionElements.any { it.referenceCurveForTimeline() != null }) {
-                        Text(
-                            i18n("pk_curve_journal_note"),
-                            modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 8.dp),
-                            style = MaterialTheme.typography.bodySmall
+                                .height(200.dp),
+                            onExpand = { navigateToTimelineScreen(consumerWithIngestions.consumerName, it) },
+                            perSubstance = true,
                         )
                     }
                     HorizontalDivider()
