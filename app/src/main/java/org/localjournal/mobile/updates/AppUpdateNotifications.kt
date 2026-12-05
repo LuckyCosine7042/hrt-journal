@@ -33,9 +33,12 @@ private const val NOTICE_ID = 92017
 internal fun appReleasePreferences(context: Context) =
     context.getSharedPreferences("app_release_options", Context.MODE_PRIVATE)
 
+internal fun configuredUpdateSource(context: Context): String =
+    appReleasePreferences(context).getString(UPDATES_SOURCE, DEFAULT_UPDATE_SOURCE).orEmpty()
+
 internal fun restoreReleaseChecks(context: Context) {
     val preferences = appReleasePreferences(context)
-    val source = preferences.getString(UPDATES_SOURCE, DEFAULT_UPDATE_SOURCE).orEmpty()
+    val source = configuredUpdateSource(context)
     if (source.isNotBlank() && preferences.getBoolean(UPDATES_ENABLED, true)) {
         scheduleReleaseChecks(context, true)
     }

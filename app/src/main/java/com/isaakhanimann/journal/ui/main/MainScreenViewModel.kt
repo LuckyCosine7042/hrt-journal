@@ -18,15 +18,19 @@
 
 package com.isaakhanimann.journal.ui.main
 
+import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.isaakhanimann.journal.BuildConfig
 import com.isaakhanimann.journal.ui.tabs.settings.combinations.UserPreferences
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -34,13 +38,19 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import org.localjournal.mobile.updates.AppRelease
+import org.localjournal.mobile.updates.UPDATES_ENABLED
+import org.localjournal.mobile.updates.appReleasePreferences
+import org.localjournal.mobile.updates.configuredUpdateSource
+import org.localjournal.mobile.updates.fetchAppRelease
 
 val ARE_CONDITIONS_ACCEPTED = booleanPreferencesKey("are_conditions_accepted")
 
 @HiltViewModel
 class MainScreenViewModel @Inject constructor(
     private val dataStore: DataStore<Preferences>,
-    private val userPreferences: UserPreferences
+    private val userPreferences: UserPreferences,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     // null until the DataStore value is read, so the first frame shows nothing
@@ -60,8 +70,8 @@ class MainScreenViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5000)
     )
 
-    val isAppLockEnabledFlow: StateFlow<Boolean> = userPreferences.isAppLockEnabledFlow.stateIn(
-        initialValue = false,
+    val isAppLockEnabledFlow: StateFlow<Boolean?> = userPreferences.isAppLockEnabledFlow.stateIn(
+        initialValue = null,
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000)
     )
@@ -84,6 +94,37 @@ class MainScreenViewModel @Inject constructor(
     // unlocked until it is killed. Reset when the lock is disabled by the user.
     private val _isUnlocked = MutableStateFlow(false)
     val isUnlockedFlow: StateFlow<Boolean> = _isUnlocked.asStateFlow()
+
+    private var startupCheckStarted = false
+    private val _startupRelease = MutableStateFlow<AppRelease?>(null)
+    internal val startupRelease = _startupRelease.asStateFlow()
+
+    internal fun checkStartupUpdate() {
+        if (startupCheckStarted) return
+        startupCheckStarted = true
+        val preferences = appReleasePreferences(context)
+        if (!preferences.getBoolean(UPDATES_ENABLED, true)) return
+        val source = configuredUpdateSource(context)
+        if (source.isBlank()) return
+        viewModelScope.launch {
+            try {
+                val release = fetchAppRelease(source, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
+                if (preferences.getBoolean(UPDATES_ENABLED, true) &&
+                    source == configuredUpdateSource(context)
+                ) {
+                    _startupRelease.value = release
+                }
+            } catch (failure: CancellationException) {
+                throw failure
+            } catch (_: Exception) {
+                // The app is usable offline; manual checks report connection errors.
+            }
+        }
+    }
+
+    internal fun dismissStartupUpdate() {
+        _startupRelease.value = null
+    }
 
     fun markUnlocked() {
         _isUnlocked.value = true

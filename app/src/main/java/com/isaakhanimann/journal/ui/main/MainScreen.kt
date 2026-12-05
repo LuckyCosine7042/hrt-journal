@@ -79,6 +79,8 @@ import com.isaakhanimann.journal.ui.notifications.NAV_TIME_CAPSULE
 import com.isaakhanimann.journal.ui.utils.keyboard.isKeyboardOpen
 
 import com.isaakhanimann.journal.ui.main.navigation.routes.EnhancedMedicationRoute
+import org.localjournal.mobile.appearance.WallpaperHost
+import org.localjournal.mobile.updates.StartupUpdateDialog
 
 private const val TAG = "MainScreen"
 
@@ -92,14 +94,19 @@ fun MainScreen(viewModel: MainScreenViewModel = hiltViewModel()) {
     val isAppLockEnabled = viewModel.isAppLockEnabledFlow.collectAsState().value
     val isUnlocked = viewModel.isUnlockedFlow.collectAsState().value
     val pendingIntent = rememberPendingNavigationIntent()
-    if (isAccepted == null) {
+    if (isAccepted == null || isAppLockEnabled == null) {
         Box(modifier = Modifier.fillMaxSize())
     } else if (!isAccepted) {
         AcceptConditionsScreen(onTapAccept = viewModel::accept)
     } else if (isAppLockEnabled && !isUnlocked) {
         AppLockScreen(onUnlocked = viewModel::markUnlocked)
     } else {
-        MainScreenContent(viewModel, pendingIntent, rootTabTransitionsEnabled)
+        WallpaperHost {
+            MainScreenContent(viewModel, pendingIntent, rootTabTransitionsEnabled)
+        }
+        LaunchedEffect(viewModel) { viewModel.checkStartupUpdate() }
+        val newRelease by viewModel.startupRelease.collectAsState()
+        newRelease?.let { StartupUpdateDialog(it, viewModel::dismissStartupUpdate) }
     }
 }
 

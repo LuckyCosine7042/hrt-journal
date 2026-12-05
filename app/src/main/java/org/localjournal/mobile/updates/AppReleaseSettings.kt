@@ -36,7 +36,7 @@ internal fun AppReleaseSettings() {
     if (androidx.compose.ui.platform.LocalInspectionMode.current) return
     val context = LocalContext.current
     val preferences = remember(context) { appReleasePreferences(context) }
-    var source by remember { mutableStateOf(preferences.getString(UPDATES_SOURCE, DEFAULT_UPDATE_SOURCE).orEmpty()) }
+    var source by remember(context) { mutableStateOf(configuredUpdateSource(context)) }
     var enabled by remember { mutableStateOf(source.isNotBlank() && preferences.getBoolean(UPDATES_ENABLED, true)) }
     var editSource by rememberSaveable { mutableStateOf(false) }
     var checking by remember { mutableStateOf(false) }

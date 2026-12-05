@@ -101,6 +101,7 @@ fun SearchScreen(
 
     val toolbar = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
+        containerColor = org.localjournal.mobile.appearance.wallpaperScaffoldColor(),
         modifier = Modifier.bottomBarNestedScroll().nestedScroll(toolbar.nestedScrollConnection),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = { MainTabTopAppBar(title = i18n("substances"), scrollBehavior = toolbar) },

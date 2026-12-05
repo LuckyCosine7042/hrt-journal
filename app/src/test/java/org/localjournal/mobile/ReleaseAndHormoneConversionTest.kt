@@ -50,4 +50,13 @@ class ReleaseAndHormoneConversionTest {
             parseRelease("""{"versionName":"1.3.0","versionCode":1100912,"url":"file:///tmp/journal.apk"}""", "1.2.0", 1100911)
         }
     }
+
+    @Test fun releaseManifestOffersVersionTwoOnlyToOlderInstallations() {
+        val url = "https://github.com/LuckyCosine7042/hrt-journal/releases/tag/v2.0.0-1100921"
+        val manifest = """{"versionName":"2.0.0","versionCode":1100921,"url":"$url"}"""
+        val release = parseRelease(manifest, "1.9.0", 1100920)
+        assertEquals("2.0.0", release?.version)
+        assertEquals(url, release?.url)
+        assertNull(parseRelease(manifest, "2.0.0", 1100921))
+    }
 }

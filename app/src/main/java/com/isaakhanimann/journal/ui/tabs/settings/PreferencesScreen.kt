@@ -135,6 +135,7 @@ fun PreferencesScreen(
     saveThemePalette: (String?) -> Unit = {},
 ) {
     Scaffold(
+        containerColor = org.localjournal.mobile.appearance.wallpaperScaffoldColor(),
         topBar = {
             JournalTopBar(
                 title = { Text(i18n("settings_preferences")) },
@@ -208,6 +209,8 @@ fun PreferencesScreen(
                 ) {
                     navigateToIconPicker()
                 }
+                HorizontalDivider()
+                org.localjournal.mobile.appearance.WallpaperSettings()
                 HorizontalDivider()
                 var isDateLocaleDialogVisible by remember { mutableStateOf(false) }
                 SettingsButton(

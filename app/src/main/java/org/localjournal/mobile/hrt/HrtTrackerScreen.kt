@@ -106,6 +106,7 @@ internal fun HrtTrackerScreen(
     val openModel = { openLink(HRT_MODEL_URL); Unit }
 
     Scaffold(
+        containerColor = org.localjournal.mobile.appearance.wallpaperScaffoldColor(),
         modifier = Modifier.bottomBarNestedScroll().nestedScroll(toolbar.nestedScrollConnection),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {

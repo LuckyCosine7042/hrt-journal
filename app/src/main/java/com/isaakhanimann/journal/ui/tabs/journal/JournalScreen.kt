@@ -182,7 +182,9 @@ fun JournalScreen(
 
     val topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Box(modifier = Modifier.fillMaxSize()) {
-        com.isaakhanimann.journal.ui.utils.JournalAmbientBackground()
+        if (!org.localjournal.mobile.appearance.LocalHasAppWallpaper.current) {
+            com.isaakhanimann.journal.ui.utils.JournalAmbientBackground()
+        }
         Scaffold(
         containerColor = Color.Transparent,
         modifier = Modifier

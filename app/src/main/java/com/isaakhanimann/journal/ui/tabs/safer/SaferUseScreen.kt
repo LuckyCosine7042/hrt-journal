@@ -94,6 +94,7 @@ fun SaferUseScreen(
 ) {
     val topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
+        containerColor = org.localjournal.mobile.appearance.wallpaperScaffoldColor(),
         modifier = Modifier
             .bottomBarNestedScroll()
             .nestedScroll(topBarScrollBehavior.nestedScrollConnection),
