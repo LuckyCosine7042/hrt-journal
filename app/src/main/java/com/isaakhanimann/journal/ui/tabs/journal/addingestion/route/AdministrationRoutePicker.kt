@@ -18,6 +18,7 @@
 
 package com.isaakhanimann.journal.ui.tabs.journal.addingestion.route
 
+import com.isaakhanimann.journal.ui.theme.JournalCard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -30,7 +31,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,7 +71,7 @@ fun AdministrationRoutePicker(
                         horizontalArrangement = Arrangement.spacedBy(spacing.dp)
                     ) {
                         otherRouteChunk.forEach { route ->
-                            ElevatedCard(
+                            JournalCard(
                                 modifier = Modifier
                                     .clickable {
                                         onRouteTapped(route)
@@ -101,7 +101,7 @@ fun AdministrationRoutePicker(
                 verticalArrangement = Arrangement.spacedBy(spacing.dp)
             ) {
                 pwRoutes.forEach { route ->
-                    ElevatedCard(
+                    JournalCard(
                         modifier = Modifier
                             .clickable {
                                 onRouteTapped(route)
@@ -115,7 +115,7 @@ fun AdministrationRoutePicker(
                         )
                     }
                 }
-                ElevatedCard(
+                JournalCard(
                     modifier = Modifier
                         .clickable {
                             onChangeOfShowOtherRoutes(true)

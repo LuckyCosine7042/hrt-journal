@@ -22,7 +22,7 @@ import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.background
 import com.isaakhanimann.journal.ui.theme.journalAction
-import com.isaakhanimann.journal.ui.theme.journalTitle
+import com.isaakhanimann.journal.ui.theme.journalExperienceBounds
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -82,6 +82,7 @@ fun ExperienceRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
+            .journalExperienceBounds(experienceWithIngestionsCompanionsAndRatings.experience.id)
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .journalAction(navigateToExperienceScreen)
@@ -113,7 +114,7 @@ fun ExperienceRow(
                     fontWeight = FontWeight.Bold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).journalTitle("experience:${experience.id}")
+                    modifier = Modifier.weight(1f)
                 )
                 if (experience.isFavorite) {
                     Icon(

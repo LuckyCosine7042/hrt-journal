@@ -18,6 +18,8 @@
 
 package com.isaakhanimann.journal.ui.tabs.safer
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
+import com.isaakhanimann.journal.ui.theme.JournalCard
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,7 +35,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Biotech
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -41,7 +42,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,7 +62,7 @@ import com.isaakhanimann.journal.ui.utils.rememberOpenLink
 fun DrugTestingScreen() {
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text(i18n("safer_drug_testing_services")) })
+            JournalTopBar(title = { Text(i18n("safer_drug_testing_services")) })
         }
     ) { padding ->
         Column(
@@ -268,7 +268,7 @@ fun DrugTestingScreen() {
 
 @Composable
 fun CardWithTesting(title: String, content: @Composable () -> Unit) {
-    ElevatedCard(modifier = Modifier.padding(vertical = 5.dp)) {
+    JournalCard(modifier = Modifier.padding(vertical = 5.dp)) {
         Column(
             Modifier.padding(vertical = 5.dp)
         ) {

@@ -24,19 +24,19 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 
-private val strokeWidthInDp = 5.dp
+val journalCurveWidth = 4.dp
 
 val Density.normalStroke: Stroke
     get() {
-        val width = strokeWidthInDp.toPx()
+        val width = journalCurveWidth.toPx()
         return Stroke(
             width = width,
             cap = StrokeCap.Round,
-            pathEffect = PathEffect.cornerPathEffect(15f)
+            join = androidx.compose.ui.graphics.StrokeJoin.Round
         )
     }
 
-val Density.strokeWidth: Float get() = strokeWidthInDp.toPx()
+val Density.strokeWidth: Float get() = journalCurveWidth.toPx()
 
 val Density.dottedStroke: Stroke
     get() {
@@ -49,9 +49,9 @@ val Density.dottedStroke: Stroke
         )
     }
 
-private val ingestionDotRadiusInDp = 7.dp
+private val ingestionDotRadiusInDp = 4.dp
 
 val Density.ingestionDotRadius: Float get() = ingestionDotRadiusInDp.toPx()
 
 
-const val shapeAlpha = 0.25f
+const val shapeAlpha = 0.14f

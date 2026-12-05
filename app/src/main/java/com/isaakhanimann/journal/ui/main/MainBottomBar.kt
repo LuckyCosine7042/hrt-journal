@@ -5,7 +5,6 @@ package com.isaakhanimann.journal.ui.main
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
@@ -14,7 +13,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -33,7 +31,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlin.math.abs
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -120,10 +121,11 @@ fun BottomNavigationBar(
         animationSpec = if (motionEnabled) spring(dampingRatio = 0.93f, stiffness = 220f) else snap(),
         label = "Dock afterglow"
     )
+    val dark = isSystemInDarkTheme()
     AnimatedVisibility(
         visible = visible,
         modifier = modifier,
-        enter = if (motionEnabled) slideInVertically(tween(220, easing = FastOutSlowInEasing)) { it / 2 } + fadeIn(tween(150)) else EnterTransition.None,
+        enter = if (motionEnabled) slideInVertically(spring(dampingRatio = .91f, stiffness = 440f)) { it / 2 } + fadeIn(tween(150)) else EnterTransition.None,
         exit = if (motionEnabled) slideOutVertically(tween(160)) { it / 2 } + fadeOut(tween(120)) else ExitTransition.None
     ) {
         val scheme = MaterialTheme.colorScheme
@@ -140,43 +142,31 @@ fun BottomNavigationBar(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(28.dp),
-                color = scheme.surfaceContainerLow.copy(alpha = 0.96f),
-                border = BorderStroke(1.dp, scheme.outlineVariant),
-                shadowElevation = 5.dp
+                color = Color.Transparent,
+                shadowElevation = 6.dp
             ) {
-                BoxWithConstraints(Modifier.padding(horizontal = 2.dp, vertical = 4.dp)) {
+                BoxWithConstraints(Modifier
+                    .glassShell(scheme.surfaceContainerHigh, scheme.primary, dark)
+                    .padding(horizontal = 3.dp, vertical = 5.dp)
+                ) {
                     val slotWidth = maxWidth / destinations.size
                     val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
-                    val pill = RoundedCornerShape(23.dp)
-                    val fill = remember(scheme) {
+                    val lens = remember(scheme, dark) {
                         Brush.verticalGradient(listOf(
-                            lerp(scheme.primaryContainer, Color.White, .14f),
-                            scheme.primaryContainer,
-                            lerp(scheme.primaryContainer, scheme.primary, .10f)
+                            Color.White.copy(alpha = if (dark) .18f else .76f),
+                            scheme.primary.copy(alpha = if (dark) .13f else .09f),
+                            scheme.primary.copy(alpha = if (dark) .28f else .16f)
                         ))
                     }
-                    if (motionEnabled) {
-                        Spacer(Modifier.align(Alignment.CenterStart).width(slotWidth).height(38.dp)
-                            .graphicsLayer {
-                                val lag = (indicator.value - follower.value).coerceIn(-.65f, .65f)
-                                translationX = (indicator.value - lag) * slotWidth.toPx() * direction
-                                scaleX = 1f + abs(lag) * .65f
-                                alpha = (abs(lag) * .52f).coerceAtMost(.30f)
-                            }
-                            .padding(horizontal = 4.dp).blur(7.dp).background(scheme.primary, pill))
-                    }
-                    Box(
-                        Modifier.align(Alignment.CenterStart)
-                            .width(slotWidth)
-                            .height(49.dp)
-                            .graphicsLayer {
-                                translationX = slotWidth.toPx() * indicator.value * direction
-                                val stretch = abs(indicator.value - follower.value).coerceAtMost(0.65f)
-                                scaleX = 1f + .12f * stretch
-                                scaleY = 1f - .06f * stretch
-                            }
-                            .padding(horizontal = 2.dp)
-                            .background(fill, pill)
+                    Box(Modifier.align(Alignment.CenterStart).width(slotWidth).height(51.dp)
+                        .graphicsLayer {
+                            val stretch = abs(indicator.value - follower.value).coerceAtMost(.8f)
+                            translationX = slotWidth.toPx() * indicator.value * direction
+                            scaleX = 1f + stretch * .17f
+                            scaleY = 1f - stretch * .07f
+                        }
+                        .padding(horizontal = 3.dp)
+                        .background(lens, RoundedCornerShape(23.dp))
                     )
                     Row(Modifier.fillMaxWidth().selectableGroup()) {
                         destinations.forEach { destination ->
@@ -188,7 +178,7 @@ fun BottomNavigationBar(
                                 if (motionEnabled) spring(dampingRatio = 0.72f, stiffness = 600f) else snap(),
                                 label = "Dock press"
                             )
-                            val tint = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant
+                            val tint = if (selected) scheme.primary else scheme.onSurface
                             Column(
                                 modifier = Modifier.weight(1f).selectable(
                                     selected = selected,
@@ -222,5 +212,28 @@ fun BottomNavigationBar(
                 }
             }
         }
+    }
+}
+
+/** Draw the tinted body and specular rim together without blurring the navigation text. */
+private fun Modifier.glassShell(tint: Color, accent: Color, dark: Boolean): Modifier = drawWithCache {
+    val radius = CornerRadius(28.dp.toPx())
+    val shell = Brush.verticalGradient(listOf(
+        lerp(tint, Color.White, if (dark) .17f else .82f).copy(alpha = .98f),
+        tint.copy(alpha = if (dark) .96f else .93f),
+        lerp(tint, accent, if (dark) .17f else .08f).copy(alpha = .97f)
+    ))
+    val rim = Brush.linearGradient(listOf(
+        Color.White.copy(alpha = if (dark) .72f else 1f),
+        Color.White.copy(alpha = if (dark) .12f else .32f),
+        accent.copy(alpha = if (dark) .42f else .24f),
+        Color.White.copy(alpha = if (dark) .35f else .81f)
+    ), start = Offset.Zero, end = Offset(size.width, size.height))
+    val shine = Brush.radialGradient(listOf(Color.White.copy(alpha = if (dark) .15f else .76f), Color.Transparent),
+        center = Offset(size.width * .2f, 0f), radius = (size.width * .48f).coerceAtLeast(1f))
+    onDrawBehind {
+        drawRoundRect(shell, cornerRadius = radius)
+        drawRoundRect(shine, cornerRadius = radius)
+        drawRoundRect(rim, cornerRadius = radius, style = Stroke(1.8.dp.toPx()))
     }
 }

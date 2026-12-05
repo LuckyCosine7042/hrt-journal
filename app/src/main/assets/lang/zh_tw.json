@@ -1191,5 +1191,11 @@
   "curve_out": "縮小",
   "curve_expand": "展開時間線",
   "curve_timeline_title": "物質時間線",
-  "curve_relative_note": "曲線按單次攝入的峰值歸一化，僅顯示相對變化。實際血藥濃度和主觀效果可能不同。"
+  "curve_relative_note": "曲線展示記錄對應的藥效時程或單次給藥相對濃度。濃度線以自身峰值為基準，疊加只用於對照時間，不能相加或推算血檢數值。",
+  "curve_together": "全部疊加",
+  "trend_e2": "雌二醇",
+  "trend_t": "睪固酮",
+  "trend_cpa": "醋酸環丙孕酮",
+  "trend_controls": "預測與模型詳情",
+  "trend_measured": "化驗實測"
 }

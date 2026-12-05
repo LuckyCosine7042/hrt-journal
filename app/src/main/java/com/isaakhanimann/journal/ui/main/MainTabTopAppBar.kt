@@ -1,5 +1,9 @@
 package com.isaakhanimann.journal.ui.main
 
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -26,19 +30,23 @@ fun MainTabTopAppBar(
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
+    val palette = MaterialTheme.colorScheme
     MediumTopAppBar(
-        modifier = modifier,
-        title = {
-            val expanded = LocalTextStyle.current.fontSize >= 24.sp
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.size(width = 5.dp, height = if (expanded) 27.dp else 18.dp)
-                    .background(MaterialTheme.colorScheme.primary, CircleShape))
-                Text(title, style = if (expanded) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.titleLarge,
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
+        modifier = modifier.drawWithCache {
+            val bloom = Brush.radialGradient(listOf(palette.primary.copy(alpha = .14f), Color.Transparent),
+                center = Offset(size.width * .90f, 0f), radius = size.width.coerceAtLeast(1f) * .78f)
+            onDrawBehind {
+                drawRect(palette.background)
+                drawRect(bloom, alpha = 1f - scrollBehavior.state.collapsedFraction)
             }
         },
+        title = {
+            val expanded = LocalTextStyle.current.fontSize >= 24.sp
+            Text(title, style = if (expanded) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.background,
+            containerColor = Color.Transparent,
             scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),
         scrollBehavior = scrollBehavior,

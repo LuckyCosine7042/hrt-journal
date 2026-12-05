@@ -18,6 +18,8 @@
 
 package com.isaakhanimann.journal.ui.tabs.journal.experience.timednote
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
+import com.isaakhanimann.journal.ui.theme.JournalField
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -49,7 +51,7 @@ import java.time.LocalDateTime
 fun TimedNoteScreenContentPreview() {
     Scaffold(
         topBar = {
-            TopAppBar(
+            JournalTopBar(
                 title = { Text(i18n("add_timed_note")) },
                 actions = {
                     IconButton(onClick = { }) {
@@ -111,7 +113,7 @@ fun TimedNoteScreenContent(
             .fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        OutlinedTextField(
+        JournalField(
             value = note,
             onValueChange = onNoteChange,
             label = { Text(text = i18n("note_label")) },

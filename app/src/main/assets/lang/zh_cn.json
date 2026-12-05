@@ -1190,5 +1190,11 @@
   "curve_out": "缩小",
   "curve_expand": "展开时间线",
   "curve_timeline_title": "物质时间线",
-  "curve_relative_note": "曲线按单次摄入的峰值归一化，仅显示相对变化。实际血药浓度和主观效果可能不同。"
+  "curve_relative_note": "曲线展示记录对应的药效时程或单次给药相对浓度。浓度线以自身峰值为基准，叠加仅用于对照时间，不能相加或推算血检数值。",
+  "curve_together": "全部叠加",
+  "trend_e2": "雌二醇",
+  "trend_t": "睾酮",
+  "trend_cpa": "醋酸环丙孕酮",
+  "trend_controls": "预测与模型详情",
+  "trend_measured": "化验实测"
 }

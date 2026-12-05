@@ -91,16 +91,23 @@ fun ExperienceEffectTimelines(
         } }
         val groups = remember(effectTimelines) { effectTimelines.groupBy { it.substanceName } }
         var selected by rememberSaveable(initialSubstance) { mutableStateOf(initialSubstance) }
-        val name = selected?.takeIf { it in groups } ?: groups.keys.firstOrNull()
-        val lines = groups[name].orEmpty()
+        val name = selected?.takeIf { it in groups }
+        val lines = groups[name] ?: effectTimelines
         val holder = rememberSaveableStateHolder()
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (groups.size > 1) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(selected = name == null, onClick = { selected = null },
+                    label = { Text(com.isaakhanimann.journal.localization.i18n("curve_together")) })
                 groups.keys.forEach { item ->
-                    FilterChip(selected = item == name, onClick = { selected = item }, label = { Text(labels[item] ?: item) })
+                    FilterChip(selected = item == name, onClick = { selected = item }, label = { Text(labels[item] ?: item) },
+                        leadingIcon = {
+                            val color = groups.getValue(item).first().color.getComposeColor(
+                                androidx.compose.foundation.isSystemInDarkTheme())
+                            androidx.compose.foundation.Canvas(Modifier.size(10.dp)) { drawCircle(color) }
+                        })
                 }
-            } else if (name != null) {
-                Text(labels[name] ?: name, style = MaterialTheme.typography.titleMedium)
+            } else if (groups.size == 1) {
+                Text(labels.getValue(groups.keys.single()), style = MaterialTheme.typography.titleMedium)
             }
             holder.SaveableStateProvider(name ?: "") {
                 val model = remember(lines, dataForRatings, dataForTimedNotes, areSubstanceHeightsIndependent) {

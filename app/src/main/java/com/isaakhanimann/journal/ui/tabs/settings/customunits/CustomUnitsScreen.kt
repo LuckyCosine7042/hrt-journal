@@ -18,6 +18,7 @@
 
 package com.isaakhanimann.journal.ui.tabs.settings.customunits
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,7 +43,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
@@ -107,7 +107,7 @@ fun CustomUnitsScreenContent(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
+            JournalTopBar(
                 title = { Text(i18n("settings_custom_units")) },
                 actions = {
                     IconButton(onClick = navigateToCustomUnitArchive) {

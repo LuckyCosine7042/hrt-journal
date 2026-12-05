@@ -1,6 +1,10 @@
 package com.isaakhanimann.journal.ui.theme
 
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.SharedTransitionScope.ResizeMode.Companion.scaleToBounds
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.spring
@@ -37,6 +41,25 @@ internal fun Modifier.journalTitle(key: String?): Modifier {
             sharedContentState = rememberSharedContentState(key),
             animatedVisibilityScope = scene,
             boundsTransform = { _, _ -> spring(dampingRatio = 0.95f, stiffness = 570f) }
+        )
+    }
+}
+
+/** Expand the whole experience card using a stable layout at each end. */
+@Composable
+internal fun Modifier.journalExperienceBounds(id: Int?): Modifier {
+    val scope = LocalJournalSharedScope.current ?: return this
+    if (id == null) return this
+    val scene = LocalNavAnimatedContentScope.current
+    return with(scope) {
+        this@journalExperienceBounds.sharedBounds(
+            sharedContentState = rememberSharedContentState("experience-container:$id"),
+            animatedVisibilityScope = scene,
+            enter = fadeIn(tween(172, delayMillis = 100, easing = LinearOutSlowInEasing)),
+            exit = fadeOut(tween(140)),
+            resizeMode = scaleToBounds(ContentScale.FillWidth, androidx.compose.ui.Alignment.TopCenter),
+            clipInOverlayDuringTransition = OverlayClip(MaterialTheme.shapes.large),
+            boundsTransform = { _, _ -> spring(dampingRatio = .95f, stiffness = 325f) }
         )
     }
 }

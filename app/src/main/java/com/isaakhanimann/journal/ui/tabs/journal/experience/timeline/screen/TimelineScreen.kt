@@ -18,6 +18,7 @@
 
 package com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.screen
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import android.content.res.Configuration
@@ -45,7 +46,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -155,7 +155,7 @@ fun TimelineScreen(timelineScreenModel: TimelineScreenModel, initialSubstance: S
     }
     Scaffold(
         topBar = {
-            TopAppBar(
+            JournalTopBar(
                 title = { Column {
                     Text(i18n("curve_timeline_title"), style = MaterialTheme.typography.titleLarge)
                     Text(timelineScreenModel.title, style = MaterialTheme.typography.labelMedium,

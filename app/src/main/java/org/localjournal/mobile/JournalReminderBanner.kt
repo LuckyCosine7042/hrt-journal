@@ -1,9 +1,9 @@
 package org.localjournal.mobile
 
+import com.isaakhanimann.journal.ui.theme.JournalCard
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -45,7 +45,7 @@ internal fun JournalReminderBanner(open: () -> Unit, material: ReminderMaterialV
     }
     val due = standardDue + hrtDue
     if (due != 0) {
-        ElevatedCard(onClick = open, modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
+        JournalCard(onClick = open, modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
             Column(Modifier.padding(14.dp)) {
                 Text(i18n("enh_alarm_title"), style = MaterialTheme.typography.titleMedium)
                 Text(i18n("reminder_pending_count", mapOf("count" to due.toString())))

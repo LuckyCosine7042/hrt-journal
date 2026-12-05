@@ -18,6 +18,8 @@
 
 package com.isaakhanimann.journal.ui.tabs.journal.experience
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
+import com.isaakhanimann.journal.ui.theme.JournalCard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +28,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -49,7 +52,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -60,7 +62,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -89,7 +90,7 @@ import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.DataForOneR
 import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.DataForOneTimedNote
 import com.isaakhanimann.journal.ui.theme.horizontalPadding
 import com.isaakhanimann.journal.ui.utils.getDateWithWeekdayText
-import com.isaakhanimann.journal.ui.theme.journalTitle
+import com.isaakhanimann.journal.ui.theme.journalExperienceBounds
 import java.time.Instant
 
 @Composable
@@ -128,7 +129,7 @@ fun OneExperienceScreen(
     )
     OneExperienceScreen(
         oneExperienceScreenModel = oneExperienceScreenModel,
-        experienceId = experience?.id,
+        experienceId = viewModel.route.experienceId,
         viewModel = viewModel,
         isOralDisclaimerHidden = viewModel.isOralTimelineDisclaimerHidden.collectAsState().value,
         onChangeIsOralDisclaimerHidden = viewModel::saveOralDisclaimerIsHidden,
@@ -186,9 +187,10 @@ fun OneExperienceScreen(
     experienceId: Int? = null
 ) {
     Scaffold(
+        modifier = Modifier.fillMaxSize().journalExperienceBounds(experienceId),
         topBar = {
-            TopAppBar(
-                title = { Text(oneExperienceScreenModel.title, Modifier.journalTitle(experienceId?.let { "experience:$it" })) },
+            JournalTopBar(
+                title = { Text(oneExperienceScreenModel.title) },
                 actions = {
                     var areTimeOptionsExpanded by remember { mutableStateOf(false) }
                     IconButton(onClick = { areTimeOptionsExpanded = true }) {
@@ -442,7 +444,7 @@ fun OneExperienceScreen(
                             dataForTimedNotes.isEmpty()
                         )
             if (isWorthDrawing) {
-                ElevatedCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
+                JournalCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
                     Row(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         modifier = Modifier.fillMaxWidth()
@@ -514,7 +516,7 @@ fun OneExperienceScreen(
                 }
             }
             if (oneExperienceScreenModel.ingestionElements.isNotEmpty()) {
-                ElevatedCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
+                JournalCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
                     CardTitle(
                         title = oneExperienceScreenModel.firstIngestionTime.getDateWithWeekdayText()
                     )
@@ -556,7 +558,7 @@ fun OneExperienceScreen(
             }
             val cumulativeDoses = oneExperienceScreenModel.cumulativeDoses
             if (cumulativeDoses.isNotEmpty()) {
-                ElevatedCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
+                JournalCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
                     CardTitle(title = i18n("your_cumulative_doses"))
                     if (cumulativeDoses.isNotEmpty()) {
                         HorizontalDivider()
@@ -578,7 +580,7 @@ fun OneExperienceScreen(
             }
             val timedNotes = oneExperienceScreenModel.timedNotes
             if (timedNotes.isNotEmpty()) {
-                ElevatedCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
+                JournalCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
                     CardTitle(title = i18n("timed_notes"))
                     if (timedNotes.isNotEmpty()) {
                         HorizontalDivider()
@@ -602,7 +604,7 @@ fun OneExperienceScreen(
                 }
             }
             if (oneExperienceScreenModel.ratings.isNotEmpty()) {
-                ElevatedCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
+                JournalCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
                     CardTitle(title = i18n("shulgin_ratings"))
                     HorizontalDivider()
                     val ratingsWithTime =
@@ -645,7 +647,7 @@ fun OneExperienceScreen(
             }
             val notes = oneExperienceScreenModel.notes
             if (notes.isNotBlank()) {
-                ElevatedCard(
+                JournalCard(
                     modifier = Modifier
                         .padding(vertical = verticalCardPadding)
                         .fillMaxWidth()
@@ -666,7 +668,7 @@ fun OneExperienceScreen(
                 }
             }
             oneExperienceScreenModel.consumersWithIngestions.forEach { consumerWithIngestions ->
-                ElevatedCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
+                JournalCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
                     CardTitleWithAvatar(
                         title = consumerWithIngestions.consumerName,
                         username = consumerWithIngestions.consumerName
@@ -724,7 +726,7 @@ fun OneExperienceScreen(
             }
             val interactions = oneExperienceScreenModel.interactions
             AnimatedVisibility(visible = interactions.isNotEmpty()) {
-                ElevatedCard(
+                JournalCard(
                     modifier = Modifier
                         .padding(vertical = verticalCardPadding)
                 ) {

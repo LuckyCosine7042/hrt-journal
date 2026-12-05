@@ -18,6 +18,8 @@
 
 package com.isaakhanimann.journal.ui.tabs.safer
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
+import com.isaakhanimann.journal.ui.theme.JournalCard
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,13 +32,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Newspaper
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -63,7 +63,7 @@ fun RouteExplanationPreview() {
 fun RouteExplanationScreen(navigateToURL: (url: String) -> Unit) {
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text(i18n("routes_title")) })
+            JournalTopBar(title = { Text(i18n("routes_title")) })
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
@@ -84,7 +84,7 @@ fun RouteExplanationScreen(navigateToURL: (url: String) -> Unit) {
                 .verticalScroll(rememberScrollState())
                 .padding(padding)
         ) {
-            ElevatedCard(
+            JournalCard(
                 modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 3.dp)
             ) {
                 Column(modifier = Modifier.padding(horizontal = horizontalPadding)) {

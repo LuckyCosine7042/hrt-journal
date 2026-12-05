@@ -1,5 +1,6 @@
 package org.localjournal.mobile.updates
 
+import com.isaakhanimann.journal.ui.theme.JournalField
 import android.Manifest
 import android.content.Intent
 import android.provider.Settings
@@ -153,7 +154,7 @@ internal fun ReleaseLinkDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(hint, style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(text, { text = it.take(2048) }, modifier = Modifier.fillMaxWidth(),
+                JournalField(text, { text = it.take(2048) }, modifier = Modifier.fillMaxWidth(),
                     label = { Text("HTTPS") }, isError = !valid, singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
             }

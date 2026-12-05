@@ -1,5 +1,6 @@
 package com.isaakhanimann.journal.ui.tabs.journal.experience.timednote.add
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -10,7 +11,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -35,7 +35,7 @@ fun QuickTimedNoteScreen(
     val focusRequester = remember { FocusRequester() }
     Scaffold(
         topBar = {
-            TopAppBar(
+            JournalTopBar(
                 title = { Text(i18n("quick_note_title")) },
                 actions = {
                     IconButton(onClick = {
@@ -72,7 +72,7 @@ fun QuickTimedNoteScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 private fun QuickTimedNoteScreenPreview() {
     Scaffold(
-        topBar = { TopAppBar(title = { Text(i18n("quick_note_title")) }) }
+        topBar = { JournalTopBar(title = { Text(i18n("quick_note_title")) }) }
     ) { padding ->
         TextField(
             value = "A calm afternoon",

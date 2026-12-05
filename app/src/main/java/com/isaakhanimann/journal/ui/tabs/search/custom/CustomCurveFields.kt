@@ -1,10 +1,12 @@
 package com.isaakhanimann.journal.ui.tabs.search.custom
 
+import com.isaakhanimann.journal.ui.theme.JournalField
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.normalStroke
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -33,10 +35,10 @@ internal fun CustomCurveFields(inputs: CustomCurveInputs) {
         Text(i18n("curve_custom"), style = MaterialTheme.typography.titleLarge)
         Text(i18n("curve_model_note"), style = MaterialTheme.typography.bodySmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(inputs.half, { inputs.half = it }, Modifier.weight(1f),
+            JournalField(inputs.half, { inputs.half = it }, Modifier.weight(1f),
                 label = { Text(i18n("curve_half")) }, singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-            OutlinedTextField(inputs.peak, { inputs.peak = it }, Modifier.weight(1f),
+            JournalField(inputs.peak, { inputs.peak = it }, Modifier.weight(1f),
                 label = { Text(i18n("curve_peak")) }, singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
         }
@@ -50,7 +52,7 @@ internal fun CustomCurveFields(inputs: CustomCurveInputs) {
                     val y = size.height * (0.95f - .90f * point.fractionOfPeak)
                     if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
                 }
-                drawPath(path, color, style = Stroke(2.dp.toPx()))
+                drawPath(path, color, style = normalStroke)
             }
         }
     }

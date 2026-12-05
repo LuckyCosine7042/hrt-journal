@@ -18,16 +18,16 @@
 
 package com.isaakhanimann.journal.ui.tabs.safer
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
+import com.isaakhanimann.journal.ui.theme.JournalCard
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -48,7 +48,7 @@ fun DoseExplanationScreen() {
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text(i18n("substance_dosage_classification")) })
+            JournalTopBar(title = { Text(i18n("substance_dosage_classification")) })
         }
     ) { padding ->
         Column(
@@ -58,7 +58,7 @@ fun DoseExplanationScreen() {
                 .padding(padding)
         ) {
             VerticalSpace()
-            ElevatedCard(
+            JournalCard(
                 modifier = Modifier.padding(vertical = 5.dp, horizontal = horizontalPadding)
             ) {
                 Text(

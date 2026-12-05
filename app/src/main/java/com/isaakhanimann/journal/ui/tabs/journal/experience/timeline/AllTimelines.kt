@@ -18,13 +18,22 @@
 
 package com.isaakhanimann.journal.ui.tabs.journal.experience.timeline
 
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.graphics.graphicsLayer
+import com.isaakhanimann.journal.ui.utils.TimeFormat
+import com.isaakhanimann.journal.ui.utils.getStringOfPattern
+import kotlin.math.abs
 import android.graphics.Paint
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -131,6 +140,7 @@ fun AllTimelines(
     modifier: Modifier = Modifier,
     windowStart: Instant? = null,
     windowSeconds: Float? = null,
+    onTransform: ((zoom: Float, pan: Float, anchor: Float) -> Unit)? = null,
 ) {
     val displayedStart = windowStart ?: model.startTime
     val displayedSeconds = windowSeconds ?: model.widthInSeconds
@@ -145,7 +155,7 @@ fun AllTimelines(
     val density = LocalDensity.current
     val axisLabelSize = MaterialTheme.typography.labelMedium.fontSize
     val axisLabelTextPaint = remember(density, isDarkTheme, axisLabelSize) {
-        Paint().apply {
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color =
                 if (isDarkTheme) android.graphics.Color.WHITE else android.graphics.Color.BLACK
             textAlign = Paint.Align.CENTER
@@ -158,7 +168,7 @@ fun AllTimelines(
     val textMeasurer = rememberTextMeasurer()
     val ratingSize = MaterialTheme.typography.labelLarge.fontSize
     val ratingTextPaint = remember(density, isDarkTheme, ratingSize) {
-        Paint().apply {
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color =
                 if (isDarkTheme) android.graphics.Color.WHITE else android.graphics.Color.BLACK
             textAlign = Paint.Align.CENTER
@@ -171,124 +181,137 @@ fun AllTimelines(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         currentTime = Instant.now()
     }
-    LaunchedEffect(Unit) {
-        while (true) {
-            val fiveSeconds = 5000L
-            delay(fiveSeconds)
+    LaunchedEffect(isShowingCurrentTime, displayedSeconds < 300f) {
+        while (isShowingCurrentTime) {
+            delay(if (displayedSeconds < 300f) 1000L else 15_000L)
             currentTime = Instant.now()
         }
     }
     var dragPoint by remember(displayedStart, displayedSeconds) { mutableStateOf<Offset?>(null) }
     val verticalDistanceFromFinger = LocalDensity.current.run { 60.dp.toPx() }
 
-    Canvas(modifier = modifier.pointerInput(windowSeconds != null) {
-        if (windowSeconds != null) {
-            detectTapGestures { dragPoint = if (dragPoint == it) null else it }
-            return@pointerInput
-        }
-        detectHorizontalDragGestures(
-            onHorizontalDrag = { change, _ ->
-                change.consume()
-                dragPoint = change.position
-            },
-            onDragEnd = {
-                dragPoint = null
-            },
-            onDragCancel = {
-                dragPoint = null
-            }
-        )
-    }) {
-        val canvasWithLabelsHeight = size.height
-        val labelsHeight = axisLabelSize.toPx()
-        val canvasWidth = size.width
-        val pixelsPerSec = canvasWidth / displayedSeconds
-        val offsetSeconds = Duration.between(model.startTime, displayedStart).seconds.toFloat()
-        val scrollPixels = offsetSeconds * pixelsPerSec
-        val curveSpan = (model.latestCurveEndInSeconds - offsetSeconds).coerceIn(0f, displayedSeconds)
-        val revealRight = if (reveal.value >= 1f) canvasWidth else curveSpan * pixelsPerSec * reveal.value
-
-        inset(left = 0f, top = 0f, right = 0f, bottom = labelsHeight + strokeWidth) {
-            val canvasHeightWithVerticalLine = size.height
-            if (windowSeconds != null) {
-                for (step in 1..4) {
-                    val y = size.height * step / 4
-                    drawLine(guideColor, Offset(0f, y), Offset(size.width, y), strokeWidth = .7.dp.toPx())
+    val transform by rememberUpdatedState(onTransform)
+    val pointing = Modifier.pointerInput(model) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            var scrubbing = false
+            var multitouch = false
+            do {
+                val event = awaitPointerEvent()
+                if (event.changes.any { it.isConsumed }) break
+                val active = event.changes.count { it.pressed }
+                val finger = event.changes.firstOrNull { it.id == down.id }
+                if (active > 1 && transform != null) {
+                    multitouch = true
+                    dragPoint = null
+                    val width = size.width.coerceAtLeast(1)
+                    val center = event.calculateCentroid(useCurrent = false)
+                    val zoom = event.calculateZoom()
+                    if (center.x.isFinite() && zoom.isFinite() && zoom > 0f) {
+                        transform?.invoke(zoom, event.calculatePan().x / width, center.x / width)
+                    }
+                    event.changes.forEach { it.consume() }
+                } else if (!multitouch && finger != null) {
+                    val travel = finger.position - down.position
+                    if (!scrubbing && abs(travel.y) > viewConfiguration.touchSlop && abs(travel.y) > abs(travel.x)) break
+                    if (abs(travel.x) > viewConfiguration.touchSlop) scrubbing = true
+                    if (scrubbing || !finger.pressed) {
+                        dragPoint = finger.position
+                        finger.consume()
+                    }
                 }
-            }
-            clipRect(top = -strokeWidth, bottom = canvasHeightWithVerticalLine + strokeWidth) {
-                clipRect(right = revealRight) {
+            } while (event.changes.any { it.pressed })
+        }
+    }
+    Box(modifier.then(pointing)) {
+        Canvas(Modifier.matchParentSize().graphicsLayer()) {
+            val canvasWithLabelsHeight = size.height
+            val labelsHeight = axisLabelSize.toPx()
+            val canvasWidth = size.width
+            val pixelsPerSec = canvasWidth / displayedSeconds
+            val offsetSeconds = Duration.between(model.startTime, displayedStart).seconds.toFloat()
+            val scrollPixels = offsetSeconds * pixelsPerSec
+            val curveSpan = (model.latestCurveEndInSeconds - offsetSeconds).coerceIn(0f, displayedSeconds)
+            val revealRight = if (reveal.value >= 1f) canvasWidth else curveSpan * pixelsPerSec * reveal.value
+
+            inset(left = 0f, top = strokeWidth, right = 0f, bottom = labelsHeight + strokeWidth) {
+                val canvasHeightWithVerticalLine = size.height
+                if (windowSeconds != null) {
+                    for (step in 1..4) {
+                        val y = size.height * step / 4
+                        drawLine(guideColor, Offset(0f, y), Offset(size.width, y), strokeWidth = .7.dp.toPx())
+                    }
+                }
+                clipRect(top = -strokeWidth, bottom = canvasHeightWithVerticalLine + strokeWidth) {
+                    clipRect(top = -strokeWidth, right = revealRight, bottom = canvasHeightWithVerticalLine + strokeWidth) {
+                        translate(left = -scrollPixels) {
+                            model.groupDrawables.forEach { group ->
+                                group.drawTimeLine(
+                                    drawScope = this,
+                                    canvasHeight = canvasHeightWithVerticalLine,
+                                    pixelsPerSec = pixelsPerSec,
+                                    color = group.color.getComposeColor(isDarkTheme),
+                                    density = density
+                                )
+                            }
+                            model.referenceTimelines.forEach { reference ->
+                                reference.draw(this, model.startTime, pixelsPerSec, canvasHeightWithVerticalLine, isDarkTheme)
+                            }
+                        }
+                    }
                     translate(left = -scrollPixels) {
-                        model.groupDrawables.forEach { group ->
-                            group.drawTimeLine(
-                                drawScope = this,
-                                canvasHeight = canvasHeightWithVerticalLine,
+                        model.dataForRatings.forEach { dataForOneRating ->
+                            drawRating(
+                                startTime = model.startTime,
+                                ratingTime = dataForOneRating.time,
                                 pixelsPerSec = pixelsPerSec,
-                                color = group.color.getComposeColor(isDarkTheme),
-                                density = density
+                                canvasHeightOuter = canvasHeightWithVerticalLine,
+                                rating = dataForOneRating.option,
+                                textPaint = ratingTextPaint
                             )
                         }
-                        model.referenceTimelines.forEach { reference ->
-                            reference.draw(this, model.startTime, pixelsPerSec, canvasHeightWithVerticalLine, isDarkTheme)
+                        model.timedNotes.forEach { dataForOneTimedNote ->
+                            drawTimedNote(
+                                startTime = model.startTime,
+                                noteTime = dataForOneTimedNote.time,
+                                color = dataForOneTimedNote.color,
+                                pixelsPerSec = pixelsPerSec,
+                                canvasHeightOuter = canvasHeightWithVerticalLine,
+                                isDarkTheme = isDarkTheme
+                            )
                         }
                     }
                 }
-                translate(left = -scrollPixels) {
-                    model.dataForRatings.forEach { dataForOneRating ->
-                        drawRating(
-                            startTime = model.startTime,
-                            ratingTime = dataForOneRating.time,
-                            pixelsPerSec = pixelsPerSec,
-                            canvasHeightOuter = canvasHeightWithVerticalLine,
-                            rating = dataForOneRating.option,
-                            textPaint = ratingTextPaint
-                        )
-                    }
-                    model.timedNotes.forEach { dataForOneTimedNote ->
-                        drawTimedNote(
-                            startTime = model.startTime,
-                            noteTime = dataForOneTimedNote.time,
-                            color = dataForOneTimedNote.color,
-                            pixelsPerSec = pixelsPerSec,
-                            canvasHeightOuter = canvasHeightWithVerticalLine,
-                            isDarkTheme = isDarkTheme
-                        )
-                    }
+                if (isShowingCurrentTime) {
+                    drawCurrentTime(
+                        startTime = displayedStart,
+                        timelineWidthInSeconds = displayedSeconds,
+                        currentTime = currentTime,
+                        pixelsPerSec = pixelsPerSec,
+                        isDarkTheme = isDarkTheme,
+                        canvasHeightOuter = canvasHeightWithVerticalLine,
+                    )
                 }
             }
-            if (isShowingCurrentTime) {
-                drawCurrentTime(
-                    startTime = displayedStart,
-                    timelineWidthInSeconds = displayedSeconds,
-                    currentTime = currentTime,
-                    pixelsPerSec = pixelsPerSec,
-                    isDarkTheme = isDarkTheme,
-                    canvasHeightOuter = canvasHeightWithVerticalLine,
-                )
-            }
-            dragPoint?.let {
+            drawAxis(
+                axisDrawable = displayedAxis,
+                pixelsPerSec = pixelsPerSec,
+                canvasWidth = canvasWidth,
+                canvasHeight = canvasWithLabelsHeight,
+                textPaint = axisLabelTextPaint
+            )
+        }
+        Canvas(Modifier.matchParentSize().graphicsLayer()) {
+            val point = dragPoint ?: return@Canvas
+            val pixelsPerSecond = size.width / displayedSeconds
+            inset(left = 0f, top = strokeWidth, right = 0f, bottom = axisLabelSize.toPx() + strokeWidth) {
                 drawDragPointLineAndTimeLabel(
-                    it,
-                    canvasWidth,
-                    isDarkTheme,
-                    canvasHeightWithVerticalLine,
-                    pixelsPerSec,
-                    displayedAxis,
-                    model.startTime,
-                    verticalDistanceFromFinger,
-                    textMeasurer,
-                    dragTimeTextSize,
-                    timeDisplayOption
+                    point.copy(y = point.y - strokeWidth), size.width, isDarkTheme, size.height,
+                    pixelsPerSecond, displayedAxis, model.startTime, verticalDistanceFromFinger,
+                    textMeasurer, dragTimeTextSize, timeDisplayOption
                 )
             }
         }
-        drawAxis(
-            axisDrawable = displayedAxis,
-            pixelsPerSec = pixelsPerSec,
-            canvasWidth = canvasWidth,
-            canvasHeight = canvasWithLabelsHeight,
-            textPaint = axisLabelTextPaint
-        )
     }
 }
 
@@ -365,16 +388,17 @@ private fun DrawScope.drawDragTimeLabelWithBackground(
         }
 
         TimeDisplayOption.TIME_BETWEEN -> timeAtDragPoint.getShortTimeText()
-        TimeDisplayOption.REGULAR -> if (displayedAxis.useDates) {
-            displayedAxis.formatDateAndTime(timeAtDragPoint)
-        } else {
-            timeAtDragPoint.getShortTimeText()
+        TimeDisplayOption.REGULAR -> when {
+            displayedAxis.useDates -> displayedAxis.formatDateAndTime(timeAtDragPoint)
+            displayedAxis.widthInSeconds < 900f ->
+                timeAtDragPoint.getStringOfPattern(TimeFormat.timePattern.replace("mm", "mm:ss"))
+            else -> timeAtDragPoint.getShortTimeText()
         }
     }
     val measuredText =
         textMeasurer.measure(
             timeLabel,
-            style = TextStyle(fontSize = 18.sp)
+            style = dragTimeTextSize
         )
     val textSize = measuredText.size
     val rectSize = textSize.toSize().times(1.35f)
@@ -392,7 +416,7 @@ private fun DrawScope.drawDragTimeLabelWithBackground(
         color = dragLineColor,
         size = rectSize,
         topLeft = rectTopLeft,
-        cornerRadius = CornerRadius(x = 15f, y = 15f)
+        cornerRadius = CornerRadius(10.dp.toPx())
     )
     drawText(
         textMeasurer,
@@ -414,7 +438,7 @@ private fun DrawScope.drawVerticalDragLine(
         color = dragLineColor,
         start = Offset(x = horizontallyLimitedDragPoint.x, y = canvasHeightWithVerticalLine),
         end = Offset(x = horizontallyLimitedDragPoint.x, y = 0f),
-        strokeWidth = 4.dp.toPx(),
+        strokeWidth = 1.5.dp.toPx(),
         cap = StrokeCap.Round
     )
 }
@@ -433,10 +457,11 @@ fun DrawScope.drawCurrentTime(
         val timeStartX = timeStartInSec * pixelsPerSec
         val color = if (isDarkTheme) Color.White else Color.Black
         drawLine(
-            color = color,
+            color = color.copy(alpha = .6f),
             start = Offset(x = timeStartX, y = canvasHeightOuter),
             end = Offset(x = timeStartX, y = 0f),
-            strokeWidth = 4.dp.toPx(),
+            strokeWidth = 1.dp.toPx(),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())),
             cap = StrokeCap.Round
         )
     }

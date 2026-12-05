@@ -15,6 +15,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.isaakhanimann.journal.ui.theme.JournalCover
@@ -131,13 +133,23 @@ internal fun HrtTrackerScreen(
                 item(key = "sections") {
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         TrackerPage.entries.forEach { section ->
-                            FilterChip(selected = page == section, onClick = { page = section },
-                                label = { Text(i18n(section.labelKey)) }, shape = MaterialTheme.shapes.small)
+                            val selected = page == section
+                            TextButton(onClick = { page = section }, modifier = Modifier.semantics { this.selected = selected },
+                                colors = ButtonDefaults.textButtonColors(
+                                    containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                                    contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)) {
+                                Text(i18n(section.labelKey), style = MaterialTheme.typography.labelLarge)
+                            }
                         }
                     }
                 }
                 when (page) {
                     TrackerPage.Overview -> {
+                        item {
+                            HrtCharts(doses, state, now, whatIf, onWhatIf = { editor = "whatIf" },
+                                clearWhatIf = { whatIf = null }, onWeight = { editor = "weight" })
+                        }
                         item {
                             JournalCover(accent = Color(0xFF713044)) {
                                 Text(i18n("hrt_overview_title"), style = MaterialTheme.typography.headlineMedium)
@@ -165,10 +177,6 @@ internal fun HrtTrackerScreen(
                                     }
                                 }
                             }
-                        }
-                        item {
-                            HrtCharts(doses, state, now, whatIf, onWhatIf = { editor = "whatIf" },
-                                clearWhatIf = { whatIf = null }, onWeight = { editor = "weight" })
                         }
                         if (state.stock.any { remainingHrtStock(it, doses, now) <= it.lowMg }) {
                             item { TextButton(onClick = { page = TrackerPage.Stock }) { Text(i18n("hrt_low_stock")) } }

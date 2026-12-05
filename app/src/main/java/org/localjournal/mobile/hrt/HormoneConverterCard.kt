@@ -1,5 +1,6 @@
 package org.localjournal.mobile.hrt
 
+import com.isaakhanimann.journal.ui.theme.JournalField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,7 +47,7 @@ internal fun HormoneConverterCard() {
                 })
             }
         }
-        OutlinedTextField(
+        JournalField(
             value = amount,
             onValueChange = { amount = it.take(32) },
             modifier = Modifier.fillMaxWidth(),

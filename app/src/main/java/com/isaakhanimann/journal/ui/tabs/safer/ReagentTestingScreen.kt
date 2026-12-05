@@ -18,6 +18,8 @@
 
 package com.isaakhanimann.journal.ui.tabs.safer
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
+import com.isaakhanimann.journal.ui.theme.JournalCard
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,7 +29,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Newspaper
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -36,7 +37,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -59,7 +59,7 @@ fun ReagentTestingPreview() {
 fun ReagentTestingScreen(navigateToReagentTestingArticle: () -> Unit) {
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text(i18n("safer_reagent_testing")) })
+            JournalTopBar(title = { Text(i18n("safer_reagent_testing")) })
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
@@ -81,7 +81,7 @@ fun ReagentTestingScreen(navigateToReagentTestingArticle: () -> Unit) {
                 .padding(padding)
                 .padding(horizontal = horizontalPadding)
         ) {
-            ElevatedCard(modifier = Modifier.padding(vertical = 3.dp)) {
+            JournalCard(modifier = Modifier.padding(vertical = 3.dp)) {
                 Column(modifier = Modifier.padding(horizontal = horizontalPadding)) {
                     SectionText(
                         text = i18n("reagent_testing_body")
@@ -89,7 +89,7 @@ fun ReagentTestingScreen(navigateToReagentTestingArticle: () -> Unit) {
                     VerticalSpace()
                 }
             }
-            ElevatedCard(modifier = Modifier.padding(vertical = 5.dp)) {
+            JournalCard(modifier = Modifier.padding(vertical = 5.dp)) {
                 Column(
                     Modifier.padding(vertical = 5.dp)
                 ) {

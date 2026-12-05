@@ -10,6 +10,7 @@
 
 package com.isaakhanimann.journal.ui.tabs.journal.addingestion.saferuse
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -19,7 +20,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -51,7 +51,7 @@ private fun CheckSaferUseScreenContent(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("$substanceName${i18n("safer_use_title")}") })
+            JournalTopBar(title = { Text("$substanceName${i18n("safer_use_title")}") })
         },
         floatingActionButton = { NextFAB(navigateToNext) }
     ) { padding ->

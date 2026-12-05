@@ -18,6 +18,7 @@
 
 package com.isaakhanimann.journal.ui.tabs.search.custom
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.material.icons.Icons
@@ -31,7 +32,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,7 +48,7 @@ fun EditCustomSubstanceScreen(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Edit custom substance") }, actions = {
+            JournalTopBar(title = { Text("Edit custom substance") }, actions = {
                 var isShowingDeleteDialog by remember { mutableStateOf(false) }
                 IconButton(
                     onClick = { isShowingDeleteDialog = true },
@@ -123,7 +123,7 @@ fun EditCustomSubstanceScreen(
 @Composable
 private fun EditCustomSubstanceScreenPreview() {
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Edit custom substance") }) }
+        topBar = { JournalTopBar(title = { Text("Edit custom substance") }) }
     ) { padding ->
         AddOrEditCustomSubstanceContent(
             padding = padding,

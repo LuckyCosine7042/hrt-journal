@@ -60,20 +60,15 @@ internal fun JournalCover(
             val glow = lerp(accent, Color(0xFFFFBDDD), .6f)
             val backlight = Brush.radialGradient(listOf(glow.copy(alpha = .7f), Color.Transparent),
                 center = Offset(w * .80f, h * .26f), radius = (w * .47f).coerceAtLeast(1f))
-            val ribbon = Path().apply {
-                moveTo(w * .44f, h * 1.2f)
-                cubicTo(w * .76f, h * .86f, w * .58f, h * .03f, w * .96f, -h * .2f)
-                lineTo(w * 1.14f, -h * .2f)
-                cubicTo(w * .78f, h * .32f, w * .90f, h * .94f, w * .5f, h * 1.2f)
-                close()
-            }
+            val center = Offset(w * .94f, h * .76f)
+            val ink = lerp(accent, Color.White, .52f)
             onDrawBehind {
                 drawRect(backlight)
-                drawPath(ribbon, glow.copy(alpha = if (supportsBlur) .50f else .19f))
-                val center = Offset(w * .89f, h * .67f)
-                for (ring in 1..5) {
-                    drawCircle(glow.copy(alpha = .28f), radius = h * (.20f + ring * .12f),
-                        center = center, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+                // Concentric bands stay behind the text; only the artwork moves during entry.
+                for (band in 0..5) {
+                    val radius = h * (.32f + band * .17f)
+                    drawCircle(ink.copy(alpha = .23f - band * .025f), radius,
+                        center, style = androidx.compose.ui.graphics.drawscope.Stroke(h * .075f))
                 }
             }
         }
@@ -85,7 +80,9 @@ internal fun JournalCover(
         Spacer(Modifier.matchParentSize()
             .graphicsLayer {
                 val remaining = 1f - reveal.value
-                translationX = size.width * .055f * remaining
+                translationX = size.width * .10f * remaining
+                scaleX = 1f + .07f * remaining
+                scaleY = scaleX
                 alpha = 1f - .42f * remaining
             }
             .then(if (supportsBlur) Modifier.blur(3.dp) else Modifier)

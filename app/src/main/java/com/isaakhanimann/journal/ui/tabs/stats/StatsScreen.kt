@@ -594,52 +594,10 @@ private fun StatsTimePicker(
     onSelectOption: (TimePickerOption) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = horizontalPadding, vertical = 6.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            TimePickerOption.entries.forEach { option ->
-                val isSelected = selectedOption == option
-                val motion = LocalJournalMotion.current
-                val animatedBgColor by animateColorAsState(
-                    targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                    animationSpec = if (motion) tween(150) else snap(),
-                    label = "timePickerBg"
-                )
-                val animatedTextColor by animateColorAsState(
-                    targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    animationSpec = if (motion) tween(150) else snap(),
-                    label = "timePickerText"
-                )
-
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 44.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(animatedBgColor)
-                        .clickable { onSelectOption(option) },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = option.displayText,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        color = animatedTextColor
-                    )
-                }
-            }
-        }
-    }
+    com.isaakhanimann.journal.ui.theme.JournalSegments(
+        TimePickerOption.entries.map { it.displayText }, selectedOption.ordinal,
+        modifier.padding(horizontal = horizontalPadding, vertical = 8.dp)
+    ) { onSelectOption(TimePickerOption.entries[it]) }
 }
 
 // ---------------------------------------------------------------------------

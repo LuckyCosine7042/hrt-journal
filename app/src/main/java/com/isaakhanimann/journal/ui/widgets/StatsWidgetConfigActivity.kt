@@ -1,5 +1,7 @@
 package com.isaakhanimann.journal.ui.widgets
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
+import com.isaakhanimann.journal.ui.theme.JournalField
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
@@ -52,12 +54,10 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -233,7 +233,7 @@ private fun StatsWidgetConfigScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            JournalTopBar(
                 title = {
                     Text(
                         text = i18n("widget_config_title"),
@@ -353,7 +353,7 @@ private fun StatsWidgetConfigScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 if (substances.isNotEmpty()) {
-                    OutlinedTextField(
+                    JournalField(
                         value = searchText,
                         onValueChange = { searchText = it },
                         modifier = Modifier.fillMaxWidth(),

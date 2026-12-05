@@ -1,5 +1,7 @@
 package com.isaakhanimann.journal.ui.tabs.settings
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
+import com.isaakhanimann.journal.ui.theme.JournalCard
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -328,7 +330,7 @@ fun ExtensionPackScreen(viewModel: ExtensionPackViewModel = hiltViewModel()) {
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
+            JournalTopBar(
                 title = { Text(i18n("settings_extension_pack")) },
 
                 actions = {
@@ -373,7 +375,7 @@ private fun ExtensionPackRow(
     var checkingUpdate by remember { mutableStateOf(false) }
     var updateInfo by remember { mutableStateOf<ExtensionUpdateInfo?>(null) }
 
-    ElevatedCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+    JournalCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
         Row(
             Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.Top,

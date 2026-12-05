@@ -18,6 +18,8 @@
 
 package com.isaakhanimann.journal.ui.tabs.safer
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
+import com.isaakhanimann.journal.ui.theme.JournalCard
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,11 +27,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -47,7 +47,7 @@ import com.isaakhanimann.journal.ui.theme.horizontalPadding
 fun SaferHallucinogensScreen() {
     Scaffold(
         topBar = {
-            TopAppBar(
+            JournalTopBar(
                 title = { Text(i18n("hallucinogens_screen_title")) }
             )
         }
@@ -58,7 +58,7 @@ fun SaferHallucinogensScreen() {
                 .verticalScroll(rememberScrollState())
                 .padding(padding)
         ) {
-            ElevatedCard(
+            JournalCard(
                 modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 3.dp)
             ) {
                 Text(

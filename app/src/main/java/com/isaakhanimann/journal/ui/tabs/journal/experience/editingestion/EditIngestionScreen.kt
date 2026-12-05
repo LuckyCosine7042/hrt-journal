@@ -18,6 +18,9 @@
 
 package com.isaakhanimann.journal.ui.tabs.journal.experience.editingestion
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
+import com.isaakhanimann.journal.ui.theme.JournalField
+import com.isaakhanimann.journal.ui.theme.JournalCard
 import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
@@ -47,7 +50,6 @@ import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -56,12 +58,10 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -236,7 +236,7 @@ fun EditIngestionScreen(
         rememberModalBottomSheetState(skipPartiallyExpanded = skipPartiallyExpanded)
     Scaffold(
         topBar = {
-            TopAppBar(
+            JournalTopBar(
                 title = { Text(i18n("edit_ingestion")) },
                 actions = {
                     var isShowingDeleteDialog by remember { mutableStateOf(false) }
@@ -314,7 +314,7 @@ fun EditIngestionScreen(
                 AnimatedVisibility(visible = isKnown) {
                     Column {
                         if (customUnit == null) {
-                            OutlinedTextField(
+                            JournalField(
                                 value = units,
                                 onValueChange = onUnitsChange,
                                 label = { Text(text = i18n("dose_units_label")) },
@@ -326,7 +326,7 @@ fun EditIngestionScreen(
                                 singleLine = true
                             )
                         }
-                        OutlinedTextField(
+                        JournalField(
                             value = dose,
                             onValueChange = onDoseChange,
                             label = { Text(text = i18n("dose_label")) },
@@ -349,7 +349,7 @@ fun EditIngestionScreen(
                             )
                         }
                         AnimatedVisibility(visible = isEstimate) {
-                            OutlinedTextField(
+                            JournalField(
                                 value = estimatedDoseStandardDeviation,
                                 onValueChange = onEstimatedDoseStandardDeviationChange,
                                 label = { Text(i18n("dose_estimated_sd_label")) },
@@ -406,7 +406,7 @@ fun EditIngestionScreen(
                 }
             }
             CardWithTitle(title = i18n("common_notes")) {
-                OutlinedTextField(
+                JournalField(
                     value = note,
                     onValueChange = onNoteChange,
                     label = { Text(text = i18n("common_notes")) },
@@ -479,7 +479,7 @@ fun EditIngestionScreen(
                         }
                     }
                     AnimatedVisibility(visible = isCreatingNewExperience) {
-                        OutlinedTextField(
+                        JournalField(
                             value = newExperienceTitle,
                             onValueChange = onChangeNewExperienceTitle,
                             label = { Text(i18n("common_new_experience_title")) },
@@ -495,7 +495,7 @@ fun EditIngestionScreen(
                     }
                 }
             }
-            ElevatedCard(
+            JournalCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp)
@@ -536,7 +536,7 @@ fun EditIngestionScreen(
                         Text(i18n("common_enter_new_consumer"))
                     }
                     AnimatedVisibility(visible = showNewConsumerTextField) {
-                        OutlinedTextField(
+                        JournalField(
                             value = consumerName,
                             onValueChange = onChangeConsumerName,
                             leadingIcon = {

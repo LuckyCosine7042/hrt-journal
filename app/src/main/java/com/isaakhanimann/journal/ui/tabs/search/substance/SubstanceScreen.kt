@@ -18,6 +18,8 @@
 
 package com.isaakhanimann.journal.ui.tabs.search.substance
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
+import com.isaakhanimann.journal.ui.theme.JournalCard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -43,7 +45,6 @@ import androidx.compose.material.icons.filled.Update
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Newspaper
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
@@ -55,7 +56,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -171,7 +171,7 @@ fun SubstanceScreen(
     val showBilingual = isNonEnUs && (substance.displayName != substance.name)
     Scaffold(
         topBar = {
-            TopAppBar(
+            JournalTopBar(
                 title = {
                     if (showBilingual) {
                         Column {
@@ -224,7 +224,7 @@ fun SubstanceScreen(
                 Modifier.padding(horizontal = horizontalPadding, vertical = verticalPaddingCards)
             )
             if (!substance.isApproved) {
-                ElevatedCard(
+                JournalCard(
                     modifier = Modifier
                         .padding(
                             horizontal = horizontalPadding,
@@ -250,7 +250,7 @@ fun SubstanceScreen(
             val categories = substanceWithCategories.categories
             if (substance.summary != null || categories.isNotEmpty()) {
                 VerticalSpace()
-                ElevatedCard(
+                JournalCard(
                     modifier = Modifier.padding(
                         horizontal = horizontalPadding,
                         vertical = verticalPaddingCards
@@ -800,7 +800,7 @@ private fun SubstanceScreenPreview(
 ) {
     val substance = substanceWithCategories.substance
     Scaffold(
-        topBar = { TopAppBar(title = { Text(substance.displayName) }) }
+        topBar = { JournalTopBar(title = { Text(substance.displayName) }) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -808,7 +808,7 @@ private fun SubstanceScreenPreview(
                 .verticalScroll(rememberScrollState())
         ) {
             substance.summary?.let { summary ->
-                ElevatedCard(
+                JournalCard(
                     modifier = Modifier
                         .padding(horizontal = horizontalPadding, vertical = verticalPaddingCards)
                         .fillMaxWidth()

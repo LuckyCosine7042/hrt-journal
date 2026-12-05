@@ -1190,5 +1190,11 @@
   "curve_out": "Zoom out",
   "curve_expand": "Expand timeline",
   "curve_timeline_title": "Substance timeline",
-  "curve_relative_note": "Relative single-dose model, normalized to its peak. It does not measure blood levels or predict effects."
+  "curve_relative_note": "Curves show effect timing or relative single-dose concentration. Each concentration curve is scaled to its own peak. Compare timing only; values cannot be added or used to infer blood levels.",
+  "curve_together": "Together",
+  "trend_e2": "Estradiol",
+  "trend_t": "Testosterone",
+  "trend_cpa": "Cyproterone acetate",
+  "trend_controls": "Forecast and model details",
+  "trend_measured": "Lab result"
 }

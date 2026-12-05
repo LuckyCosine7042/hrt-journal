@@ -18,6 +18,9 @@
 
 package com.isaakhanimann.journal.ui.tabs.journal.addingestion.dose.customsubstance
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
+import com.isaakhanimann.journal.ui.theme.JournalField
+import com.isaakhanimann.journal.ui.theme.JournalCard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,19 +40,16 @@ import androidx.compose.material.icons.automirrored.filled.NavigateNext
 import androidx.compose.material.icons.filled.QuestionMark
 import androidx.compose.material.icons.outlined.Newspaper
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -175,7 +175,7 @@ fun CustomChooseDose(
                 administrationRouteKey(administrationRoute),
                 administrationRoute.displayText
             )
-            TopAppBar(
+            JournalTopBar(
                 title = {
                     Text(
                         i18n(
@@ -227,7 +227,7 @@ fun CustomChooseDose(
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(4.dp))
-            ElevatedCard(
+            JournalCard(
                 modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 4.dp)
             ) {
                 Column(
@@ -238,7 +238,7 @@ fun CustomChooseDose(
                 ) {
                     val focusManager = LocalFocusManager.current
                     val textStyle = MaterialTheme.typography.titleMedium
-                    OutlinedTextField(
+                    JournalField(
                         value = doseText,
                         onValueChange = onChangeDoseText,
                         textStyle = textStyle,
@@ -270,7 +270,7 @@ fun CustomChooseDose(
                     }
                     AnimatedVisibility(visible = isEstimate) {
                         Column {
-                            OutlinedTextField(
+                            JournalField(
                                 value = estimatedDoseStandardDeviationText,
                                 onValueChange = onChangeEstimatedStandardDeviationText,
                                 textStyle = textStyle,
@@ -312,7 +312,7 @@ fun CustomChooseDose(
                 }
             }
             AnimatedVisibility(visible = isValidDose) {
-                ElevatedCard(
+                JournalCard(
                     modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 4.dp)
                 ) {
                     Column(

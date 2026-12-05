@@ -18,6 +18,7 @@
 
 package com.isaakhanimann.journal.ui.tabs.journal.experience.timednote.add
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Done
@@ -26,7 +27,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
@@ -44,7 +44,7 @@ fun AddTimedNoteScreen(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
+            JournalTopBar(
                 title = { Text(i18n("add_timed_note")) },
                 actions = {
                     IconButton(onClick = {
@@ -82,7 +82,7 @@ fun AddTimedNoteScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 private fun AddTimedNoteScreenPreview() {
     Scaffold(
-        topBar = { TopAppBar(title = { Text(i18n("add_timed_note")) }) }
+        topBar = { JournalTopBar(title = { Text(i18n("add_timed_note")) }) }
     ) { padding ->
         val alreadyUsedColors = listOf(AdaptiveColor.BLUE, AdaptiveColor.PINK)
         TimedNoteScreenContent(

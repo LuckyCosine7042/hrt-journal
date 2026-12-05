@@ -18,6 +18,9 @@
 
 package com.isaakhanimann.journal.ui.tabs.journal.addingestion.dose
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
+import com.isaakhanimann.journal.ui.theme.JournalField
+import com.isaakhanimann.journal.ui.theme.JournalCard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,20 +44,17 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Newspaper
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
@@ -269,7 +269,7 @@ fun ChooseDoseScreen(
                 administrationRouteKey(administrationRoute),
                 administrationRoute.displayText
             )
-            TopAppBar(
+            JournalTopBar(
                 title = {
                     Text(
                         i18n(
@@ -309,7 +309,7 @@ fun ChooseDoseScreen(
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(4.dp))
-            ElevatedCard(
+            JournalCard(
                 modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 4.dp)
             ) {
                 Column(
@@ -342,7 +342,7 @@ fun ChooseDoseScreen(
                     Text(text = i18n("dose_disclaimer"), style = MaterialTheme.typography.bodySmall)
                 }
             }
-            ElevatedCard(
+            JournalCard(
                 modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 4.dp)
             ) {
                 Column(
@@ -366,7 +366,7 @@ fun ChooseDoseScreen(
                     }
                     val selectedCustomUnitForLabel =
                         customUnits.firstOrNull { it.id == selectedCustomUnitId }
-                    OutlinedTextField(
+                    JournalField(
                         value = doseText,
                         onValueChange = onChangeDoseText,
                         textStyle = textStyle,
@@ -398,7 +398,7 @@ fun ChooseDoseScreen(
                             .focusRequester(focusRequester)
                     )
                     if (isShowingUnitsField) {
-                        OutlinedTextField(
+                        JournalField(
                             value = units,
                             onValueChange = onChangeOfUnits,
                             label = { Text(i18n("dose_units_label")) },
@@ -439,7 +439,7 @@ fun ChooseDoseScreen(
                     }
                     AnimatedVisibility(visible = isEstimate) {
                         Column {
-                            OutlinedTextField(
+                            JournalField(
                                 value = estimatedDoseStandardDeviationText,
                                 onValueChange = onChangeEstimatedDoseStandardDeviationText,
                                 textStyle = textStyle,
@@ -560,14 +560,14 @@ fun ChooseDoseScreen(
                                             text = i18n("quick_custom_unit_new"),
                                             style = MaterialTheme.typography.titleSmall
                                         )
-                                        OutlinedTextField(
+                                        JournalField(
                                             value = quickUnitName,
                                             onValueChange = onQuickUnitNameChange,
                                             label = { Text(i18n("quick_custom_unit_name")) },
                                             singleLine = true,
                                             modifier = Modifier.fillMaxWidth()
                                         )
-                                        OutlinedTextField(
+                                        JournalField(
                                             value = quickUnitDoseText,
                                             onValueChange = onQuickUnitDoseTextChange,
                                             label = { Text(i18n("quick_custom_unit_dose")) },
@@ -577,7 +577,7 @@ fun ChooseDoseScreen(
                                             singleLine = true,
                                             modifier = Modifier.fillMaxWidth()
                                         )
-                                        OutlinedTextField(
+                                        JournalField(
                                             value = quickUnitUnitText,
                                             onValueChange = onQuickUnitUnitTextChange,
                                             label = { Text(i18n("quick_custom_unit_unit")) },
@@ -610,7 +610,7 @@ fun ChooseDoseScreen(
                 }
             }
             AnimatedVisibility(visible = isValidDose) {
-                ElevatedCard(
+                JournalCard(
                     modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 4.dp)
                 ) {
                     Column(
@@ -672,7 +672,7 @@ fun ChooseDoseScreen(
                 }
             }
             if (administrationRoute == AdministrationRoute.SMOKED && substanceName != "Cannabis") {
-                ElevatedCard(
+                JournalCard(
                     modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 4.dp)
                 ) {
                     ChasingTheDragonText(

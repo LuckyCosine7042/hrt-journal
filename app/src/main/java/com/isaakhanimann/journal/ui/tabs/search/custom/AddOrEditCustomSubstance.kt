@@ -18,6 +18,8 @@
 
 package com.isaakhanimann.journal.ui.tabs.search.custom
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
+import com.isaakhanimann.journal.ui.theme.JournalField
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,14 +41,12 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -158,7 +158,7 @@ fun AddOrEditCustomSubstance(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(title = { Text(title) }, actions = {
+            JournalTopBar(title = { Text(title) }, actions = {
                 if (isShowingDelete) {
                     var isShowingDeleteDialog by remember { mutableStateOf(false) }
                     IconButton(
@@ -220,7 +220,7 @@ fun AddOrEditCustomSubstance(
         ) {
             Spacer(modifier = Modifier.height(5.dp))
             val focusManager = LocalFocusManager.current
-            OutlinedTextField(
+            JournalField(
                 value = name,
                 onValueChange = onNameChange,
                 label = { Text(i18n("name")) },
@@ -232,7 +232,7 @@ fun AddOrEditCustomSubstance(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-            OutlinedTextField(
+            JournalField(
                 value = units,
                 onValueChange = onUnitsChange,
                 label = { Text(i18n("dose_units_label")) },
@@ -258,7 +258,7 @@ fun AddOrEditCustomSubstance(
                     Text(text = i18n("unit_ml"))
                 }
             }
-            OutlinedTextField(
+            JournalField(
                 value = description,
                 onValueChange = onDescriptionChange,
                 label = { Text(i18n("description")) },

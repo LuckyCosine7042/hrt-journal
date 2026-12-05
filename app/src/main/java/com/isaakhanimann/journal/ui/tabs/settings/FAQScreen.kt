@@ -18,6 +18,7 @@
 
 package com.isaakhanimann.journal.ui.tabs.settings
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -27,7 +28,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -42,7 +42,7 @@ import com.isaakhanimann.journal.ui.theme.horizontalPadding
 fun FAQScreen() {
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text(i18n("faq_title")) })
+            JournalTopBar(title = { Text(i18n("faq_title")) })
         }
     ) { padding ->
         Column(

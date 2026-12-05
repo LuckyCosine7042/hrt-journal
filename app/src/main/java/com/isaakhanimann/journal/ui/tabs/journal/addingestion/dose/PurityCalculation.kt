@@ -18,6 +18,7 @@
 
 package com.isaakhanimann.journal.ui.tabs.journal.addingestion.dose
 
+import com.isaakhanimann.journal.ui.theme.JournalField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,7 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -45,7 +45,7 @@ fun PurityCalculation(
 ) {
     Column(horizontalAlignment = Alignment.Start) {
         val focusManager = LocalFocusManager.current
-        OutlinedTextField(
+        JournalField(
             value = purityText,
             onValueChange = {
                 onPurityChange(it.replace(oldChar = ',', newChar = '.'))

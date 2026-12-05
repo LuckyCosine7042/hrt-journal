@@ -1,5 +1,6 @@
 package org.localjournal.mobile.hrt
 
+import com.isaakhanimann.journal.ui.theme.JournalField
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import androidx.compose.foundation.layout.*
@@ -71,7 +72,7 @@ private fun <T> PickOption(items: List<T>, selected: T?, label: String, name: @C
 
 @Composable
 private fun NumberInput(value: String, change: (String) -> Unit, key: String) {
-    OutlinedTextField(value, change, modifier = Modifier.fillMaxWidth(), label = { Text(i18n(key)) },
+    JournalField(value, change, modifier = Modifier.fillMaxWidth(), label = { Text(i18n(key)) },
         singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
 }
 
@@ -158,7 +159,7 @@ internal fun HrtPlanEditor(
             { i18nOrDefault(administrationRouteKey(it), it.displayText) }) { route = it }
         NumberInput(amount, { amount = it }, "hrt_amount")
         NumberInput(spacing, { spacing = it }, "hrt_every_days")
-        OutlinedTextField(times, { times = it }, modifier = Modifier.fillMaxWidth(), label = { Text(i18n("hrt_daily_times")) },
+        JournalField(times, { times = it }, modifier = Modifier.fillMaxWidth(), label = { Text(i18n("hrt_daily_times")) },
             placeholder = { Text("08:00, 20:00") }, singleLine = true)
         if (times.isNotBlank() && slots == null) Text(i18n("hrt_bad_times"), color = MaterialTheme.colorScheme.error)
         val zone = ZoneId.systemDefault()

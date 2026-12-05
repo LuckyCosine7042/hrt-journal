@@ -53,7 +53,7 @@ private val JournalTypography = baseTypography.copy(
         fontWeight = FontWeight.ExtraBold, letterSpacing = (-1.25).sp),
     headlineMedium = baseTypography.headlineMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.65).sp),
     headlineSmall = baseTypography.headlineSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.35).sp),
-    titleLarge = baseTypography.titleLarge.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.35).sp),
+    titleLarge = baseTypography.titleLarge.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.35).sp),
     titleMedium = baseTypography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
     labelLarge = baseTypography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
     labelSmall = baseTypography.labelSmall.copy(letterSpacing = 0.sp)
@@ -133,53 +133,53 @@ private fun seedColorScheme(seed: androidx.compose.ui.graphics.Color, darkTheme:
     SchemeTonalSpot(Hct.fromInt(seed.toArgb()), darkTheme, 0.0).toColorScheme()
 
 private val JournalLight = LightColors.copy(
-    primary = Color(0xFFAD215D),
+    primary = Color(0xFFB51D49),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFFFD9EA),
+    primaryContainer = Color(0xFFFFDAE2),
     onPrimaryContainer = Color(0xFF480D2E),
     tertiary = Color(0xFF3D625E),
     onTertiary = Color.White,
     tertiaryContainer = Color(0xFFCCE9E0),
     onTertiaryContainer = Color(0xFF112D28),
-    background = Color(0xFFF7F6FC),
-    onBackground = Color(0xFF201E2B),
-    surface = Color(0xFFF7F6FC),
-    onSurface = Color(0xFF201E2B),
+    background = Color(0xFFF6F6F8),
+    onBackground = Color(0xFF19191D),
+    surface = Color(0xFFF6F6F8),
+    onSurface = Color(0xFF19191D),
     surfaceContainerLowest = Color(0xFFFFFFFF),
     surfaceContainerLow = Color(0xFFFFFFFF),
-    surfaceContainer = Color(0xFFEFEDF6),
+    surfaceContainer = Color(0xFFEBEBF0),
     surfaceContainerHigh = Color(0xFFE9E5F2),
     surfaceContainerHighest = Color(0xFFE1DCEB),
     surfaceVariant = Color(0xFFEAE5F0),
-    onSurfaceVariant = Color(0xFF554D61),
+    onSurfaceVariant = Color(0xFF565660),
     outline = Color(0xFF81768D),
     outlineVariant = Color(0xFFDAD4E3),
-    surfaceTint = Color(0xFFAD215D)
+    surfaceTint = Color(0xFFB51D49)
 )
 
 private val JournalDark = DarkColors.copy(
-    primary = Color(0xFFFFAAD0),
+    primary = Color(0xFFFF829D),
     onPrimary = Color(0xFF521032),
-    primaryContainer = Color(0xFF52243D),
+    primaryContainer = Color(0xFF552333),
     onPrimaryContainer = Color(0xFFFFD9E9),
     tertiary = Color(0xFFA4D0C3),
     onTertiary = Color(0xFF173B33),
     tertiaryContainer = Color(0xFF29463F),
     onTertiaryContainer = Color(0xFFC8EADE),
-    background = Color(0xFF15131D),
-    onBackground = Color(0xFFF5EFFB),
-    surface = Color(0xFF15131D),
-    onSurface = Color(0xFFF5EFFB),
+    background = Color(0xFF0D0D10),
+    onBackground = Color(0xFFF6F5F8),
+    surface = Color(0xFF0D0D10),
+    onSurface = Color(0xFFF6F5F8),
     surfaceContainerLowest = Color(0xFF100F17),
-    surfaceContainerLow = Color(0xFF1D1B29),
-    surfaceContainer = Color(0xFF272434),
+    surfaceContainerLow = Color(0xFF1C1C21),
+    surfaceContainer = Color(0xFF29292F),
     surfaceContainerHigh = Color(0xFF322C41),
     surfaceContainerHighest = Color(0xFF3B3548),
     surfaceVariant = Color(0xFF373040),
-    onSurfaceVariant = Color(0xFFCFC4D8),
+    onSurfaceVariant = Color(0xFFC7C6CE),
     outline = Color(0xFFA398AC),
-    outlineVariant = Color(0xFF484051),
-    surfaceTint = Color(0xFFFFAAD0)
+    outlineVariant = Color(0xFF45454E),
+    surfaceTint = Color(0xFFFF829D)
 )
 
 @Composable

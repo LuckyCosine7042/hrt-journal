@@ -18,6 +18,7 @@
 
 package com.isaakhanimann.journal.ui.tabs.search.custom
 
+import com.isaakhanimann.journal.ui.theme.JournalField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,7 +32,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.Composable
@@ -76,7 +76,7 @@ fun AddOrEditCustomSubstanceContent(
     ) {
         Spacer(modifier = Modifier.height(5.dp))
         val focusManager = LocalFocusManager.current
-        OutlinedTextField(
+        JournalField(
             value = name,
             onValueChange = onNameChange,
             label = { Text("Name") },
@@ -88,7 +88,7 @@ fun AddOrEditCustomSubstanceContent(
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
-        OutlinedTextField(
+        JournalField(
             value = units,
             onValueChange = onUnitsChange,
             label = { Text("Units") },
@@ -114,7 +114,7 @@ fun AddOrEditCustomSubstanceContent(
                 Text(text = "mL")
             }
         }
-        OutlinedTextField(
+        JournalField(
             value = description,
             onValueChange = onDescriptionChange,
             label = { Text("Description") },

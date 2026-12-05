@@ -18,6 +18,9 @@
 
 package com.isaakhanimann.journal.ui.tabs.settings.customunits.add
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
+import com.isaakhanimann.journal.ui.theme.JournalField
+import com.isaakhanimann.journal.ui.theme.JournalCard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,16 +35,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -177,7 +177,7 @@ private fun FinishAddCustomUnitScreenContent(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
+            JournalTopBar(
                 title = {
                     Text(i18n("custom_unit_title", mapOf("substance" to getSubstanceDisplayName(substanceName))))
                 }
@@ -267,7 +267,7 @@ fun EditCustomUnitSections(
         }
         AnimatedVisibility(visible = numberOfIngestionsWithThisCustomUnit != null) {
             if (numberOfIngestionsWithThisCustomUnit != null) {
-                ElevatedCard(
+                JournalCard(
                     modifier = Modifier
                         .padding(
                             horizontal = horizontalPadding,
@@ -298,7 +298,7 @@ fun EditCustomUnitSections(
             }
         }
         if (substanceName == "Cannabis" && administrationRoute == AdministrationRoute.SMOKED) {
-            ElevatedCard(
+            JournalCard(
                 modifier = Modifier
                     .padding(
                         horizontal = horizontalPadding,
@@ -318,7 +318,7 @@ fun EditCustomUnitSections(
                 }
             }
         } else if (substanceName == "Psilocybin mushrooms") {
-            ElevatedCard(
+            JournalCard(
                 modifier = Modifier.padding(
                     horizontal = horizontalPadding,
                     vertical = 4.dp
@@ -337,7 +337,7 @@ fun EditCustomUnitSections(
                 }
             }
         } else if (substanceName == "Alcohol") {
-            ElevatedCard(
+            JournalCard(
                 modifier = Modifier.padding(
                     horizontal = horizontalPadding,
                     vertical = 4.dp
@@ -353,7 +353,7 @@ fun EditCustomUnitSections(
                 }
             }
         }
-        ElevatedCard(modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 4.dp)) {
+        JournalCard(modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 4.dp)) {
             val prompt = when (substanceName) {
                 "Cannabis" -> Prompt(
                     name = "e.g. Joint weed 20%, Bong weed 15%, Vaporizer",
@@ -429,7 +429,7 @@ fun EditCustomUnitSections(
                     vertical = 10.dp
                 )
             ) {
-                OutlinedTextField(
+                JournalField(
                     value = name,
                     onValueChange = onChangeOfName,
                     textStyle = textStyle,
@@ -448,7 +448,7 @@ fun EditCustomUnitSections(
                         .focusRequester(focusRequesterName)
 
                 )
-                OutlinedTextField(
+                JournalField(
                     value = unit,
                     onValueChange = onChangeOfUnits,
                     textStyle = textStyle,
@@ -466,7 +466,7 @@ fun EditCustomUnitSections(
                         .fillMaxWidth()
                         .focusRequester(focusRequesterUnit)
                 )
-                OutlinedTextField(
+                JournalField(
                     value = unitPlural,
                     onValueChange = onChangeOfUnitPlural,
                     textStyle = textStyle,
@@ -484,7 +484,7 @@ fun EditCustomUnitSections(
                         .fillMaxWidth()
                         .focusRequester(focusRequesterUnit)
                 )
-                OutlinedTextField(
+                JournalField(
                     value = note,
                     onValueChange = onChangeOfNote,
                     label = { Text(text = i18n("note_label")) },
@@ -501,7 +501,7 @@ fun EditCustomUnitSections(
                 )
             }
         }
-        ElevatedCard(modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 4.dp)) {
+        JournalCard(modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 4.dp)) {
             Column(
                 modifier = Modifier.padding(
                     horizontal = horizontalPadding,
@@ -516,7 +516,7 @@ fun EditCustomUnitSections(
                         }
                     }
                 }
-                OutlinedTextField(
+                JournalField(
                     value = doseText,
                     onValueChange = {
                         onChangeDoseText(
@@ -551,7 +551,7 @@ fun EditCustomUnitSections(
                         .focusRequester(focusRequesterDose)
                 )
                 if (isShowingUnitsField) {
-                    OutlinedTextField(
+                    JournalField(
                         value = originalUnit,
                         onValueChange = onChangeOfOriginalUnit,
                         label = { Text(i18n("dose_units_label")) },
@@ -590,7 +590,7 @@ fun EditCustomUnitSections(
                 }
                 AnimatedVisibility(visible = isEstimate) {
                     Column {
-                        OutlinedTextField(
+                        JournalField(
                             value = estimatedDoseStandardDeviationText,
                             onValueChange = {
                                 onChangeEstimatedDoseStandardDeviationText(
@@ -639,7 +639,7 @@ fun EditCustomUnitSections(
             }
         }
         if (name.isNotBlank() && unit.isNotBlank()) {
-            ElevatedCard(
+            JournalCard(
                 modifier = Modifier
                     .padding(horizontal = horizontalPadding, vertical = 4.dp)
                     .fillMaxWidth()
@@ -704,7 +704,7 @@ fun EditCustomUnitSections(
                 }
             }
         }
-        ElevatedCard(
+        JournalCard(
             modifier = Modifier
                 .padding(horizontal = horizontalPadding, vertical = 4.dp)
                 .fillMaxWidth()

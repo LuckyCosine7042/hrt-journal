@@ -18,6 +18,8 @@
 
 package com.isaakhanimann.journal.ui.tabs.journal.addingestion.route
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
+import com.isaakhanimann.journal.ui.theme.JournalCard
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,13 +28,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -51,7 +51,7 @@ fun CustomChooseRouteScreenPreview() {
 fun CustomSubstanceChooseRouteScreen(onRouteTap: (AdministrationRoute) -> Unit) {
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text(i18n("route")) })
+            JournalTopBar(title = { Text(i18n("route")) })
         }
     ) { padding ->
         Column(modifier = Modifier.padding(padding)) {
@@ -73,7 +73,7 @@ fun CustomSubstanceChooseRouteScreen(onRouteTap: (AdministrationRoute) -> Unit) 
                         horizontalArrangement = Arrangement.spacedBy(spacing.dp)
                     ) {
                         chunk.forEach { route ->
-                            ElevatedCard(
+                            JournalCard(
                                 modifier = Modifier
                                     .clickable {
                                         onRouteTap(route)

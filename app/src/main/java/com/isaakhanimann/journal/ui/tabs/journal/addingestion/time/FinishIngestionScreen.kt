@@ -18,6 +18,9 @@
 
 package com.isaakhanimann.journal.ui.tabs.journal.addingestion.time
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
+import com.isaakhanimann.journal.ui.theme.JournalField
+import com.isaakhanimann.journal.ui.theme.JournalCard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -47,19 +50,16 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -217,7 +217,7 @@ fun FinishIngestionScreen(
     val focusManager = LocalFocusManager.current
     Scaffold(
         topBar = {
-            TopAppBar(
+            JournalTopBar(
                 title = {
                     Text(
                         i18n(
@@ -341,7 +341,7 @@ fun FinishIngestionScreen(
                         }
                     }
                     AnimatedVisibility(visible = selectedExperience == null) {
-                        OutlinedTextField(
+                        JournalField(
                             value = enteredTitle,
                             onValueChange = onChangeOfEnteredTitle,
                             singleLine = true,
@@ -360,7 +360,7 @@ fun FinishIngestionScreen(
                         )
                     }
                 }
-                ElevatedCard(
+                JournalCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 4.dp)
@@ -433,7 +433,7 @@ fun FinishIngestionScreen(
                             Text(i18n("common_enter_new_consumer"))
                         }
                         AnimatedVisibility(visible = showNewConsumerTextField) {
-                            OutlinedTextField(
+                            JournalField(
                                 value = consumerName,
                                 onValueChange = onChangeOfConsumerName,
                                 leadingIcon = {
@@ -491,7 +491,7 @@ fun NoteSection(previousNotes: List<String>, note: String, onNoteChange: (String
     val coroutineScope = rememberCoroutineScope()
     val bringIntoViewRequester = BringIntoViewRequester()
     Column {
-        OutlinedTextField(
+        JournalField(
             value = note,
             onValueChange = onNoteChange,
             label = { Text(text = i18n("common_notes")) },

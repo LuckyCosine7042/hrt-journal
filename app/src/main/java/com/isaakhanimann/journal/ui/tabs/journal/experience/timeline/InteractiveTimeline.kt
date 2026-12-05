@@ -1,15 +1,11 @@
 package com.isaakhanimann.journal.ui.tabs.journal.experience.timeline
 
-import androidx.compose.foundation.gestures.rememberTransformableState
-import androidx.compose.foundation.gestures.transformable
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
@@ -66,14 +62,10 @@ fun InteractiveTimeline(
     val initial = fitted.seconds
     var offset by rememberSaveable(model.startTime, focusStart, extent) { mutableFloatStateOf(startOffset) }
     var seconds by rememberSaveable(model.startTime, focusStart, extent) { mutableFloatStateOf(initial) }
-    var width by remember { mutableIntStateOf(1) }
     fun change(zoom: Float, pan: Float, anchor: Float = .5f) {
         val next = TimelineWindow(offset, seconds).transform(extent, zoom, pan, anchor)
         offset = next.offset
         seconds = next.seconds
-    }
-    val gestures = rememberTransformableState { centroid, zoom, pan, _ ->
-        change(zoom, pan.x / width.coerceAtLeast(1), centroid.x / width.coerceAtLeast(1))
     }
     val start = model.startTime.plusSeconds(offset.toLong())
     val end = start.plusSeconds(seconds.toLong())
@@ -93,10 +85,8 @@ fun InteractiveTimeline(
                     Icon(Icons.Default.Fullscreen, i18n("curve_expand"))
                 }
             }
-            Box(Modifier.onSizeChanged { width = it.width }.transformable(gestures,
-                canPan = { pan -> seconds < extent && kotlin.math.abs(pan.x) > kotlin.math.abs(pan.y) })) {
-                AllTimelines(model, isShowingCurrentTime, timeDisplayOption, chartModifier, start, seconds)
-            }
+            AllTimelines(model, isShowingCurrentTime, timeDisplayOption, chartModifier, start, seconds,
+                onTransform = ::change)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically) {
                 IconButton({ change(1f, .6f) }, enabled = offset > 0f) {

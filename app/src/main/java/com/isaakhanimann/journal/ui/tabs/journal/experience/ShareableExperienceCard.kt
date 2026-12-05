@@ -1,5 +1,6 @@
 package com.isaakhanimann.journal.ui.tabs.journal.experience
 
+import com.isaakhanimann.journal.ui.theme.JournalCard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -277,7 +277,7 @@ fun ShareableExperienceCard(
 ) {
     val verticalCardPadding = 4.dp
 
-    ElevatedCard(
+    JournalCard(
         modifier = Modifier
             .padding(vertical = verticalCardPadding)
             .fillMaxWidth()
@@ -319,7 +319,7 @@ fun ShareableExperienceCard(
                             dataForTimedNotes.isEmpty()
                         )
             if (isWorthDrawing) {
-                ElevatedCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
+                JournalCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
                     Row(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         modifier = Modifier.fillMaxWidth()
@@ -359,7 +359,7 @@ fun ShareableExperienceCard(
                 }
             }
             if (oneExperienceScreenModel.ingestionElements.isNotEmpty()) {
-                ElevatedCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
+                JournalCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
                     CardTitle(
                         title = oneExperienceScreenModel.firstIngestionTime.getDateWithWeekdayText()
                     )
@@ -395,7 +395,7 @@ fun ShareableExperienceCard(
             }
             val cumulativeDoses = oneExperienceScreenModel.cumulativeDoses
             if (cumulativeDoses.isNotEmpty()) {
-                ElevatedCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
+                JournalCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
                     CardTitle(title = i18n("your_cumulative_doses"))
                     if (cumulativeDoses.isNotEmpty()) {
                         HorizontalDivider()
@@ -417,7 +417,7 @@ fun ShareableExperienceCard(
             }
             val timedNotes = oneExperienceScreenModel.timedNotes
             if (timedNotes.isNotEmpty()) {
-                ElevatedCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
+                JournalCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
                     CardTitle(title = i18n("timed_notes"))
                     if (timedNotes.isNotEmpty()) {
                         HorizontalDivider()
@@ -438,7 +438,7 @@ fun ShareableExperienceCard(
                 }
             }
             if (oneExperienceScreenModel.ratings.isNotEmpty()) {
-                ElevatedCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
+                JournalCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
                     CardTitle(title = i18n("shulgin_ratings"))
                     HorizontalDivider()
                     val ratingsWithTime =
@@ -475,7 +475,7 @@ fun ShareableExperienceCard(
             }
             val notes = oneExperienceScreenModel.notes
             if (notes.isNotBlank()) {
-                ElevatedCard(
+                JournalCard(
                     modifier = Modifier
                         .padding(vertical = verticalCardPadding)
                         .fillMaxWidth()
@@ -495,7 +495,7 @@ fun ShareableExperienceCard(
                 }
             }
             oneExperienceScreenModel.consumersWithIngestions.forEach { consumerWithIngestions ->
-                ElevatedCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
+                JournalCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
                     CardTitleWithAvatar(
                         title = consumerWithIngestions.consumerName,
                         username = consumerWithIngestions.consumerName
@@ -546,7 +546,7 @@ fun ShareableExperienceCard(
             }
             val interactions = oneExperienceScreenModel.interactions
             AnimatedVisibility(visible = interactions.isNotEmpty()) {
-                ElevatedCard(
+                JournalCard(
                     modifier = Modifier
                         .padding(vertical = verticalCardPadding)
                 ) {
@@ -563,7 +563,7 @@ fun ShareableExperienceCard(
                 }
             }
             Spacer(modifier = Modifier.height(60.dp))
-            ElevatedCard(
+            JournalCard(
                 modifier = Modifier
                     .padding(vertical = verticalCardPadding)
             ) {

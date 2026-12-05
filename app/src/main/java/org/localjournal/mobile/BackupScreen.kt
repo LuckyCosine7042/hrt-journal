@@ -1,5 +1,6 @@
 package org.localjournal.mobile
 
+import com.isaakhanimann.journal.ui.theme.JournalField
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -82,7 +83,7 @@ internal fun BackupScreen(repo: MedicationRepository) {
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(copy.label("本地加密备份"), style = MaterialTheme.typography.headlineMedium)
         Text(copy.label("备份包含用药计划与服药历史。体验和摄入记录请使用设置中的原版备份。重复的用药计划会以停用状态导入。"))
-        OutlinedTextField(password, { password = it }, Modifier.fillMaxWidth(), label = { Text(copy.label("独立备份口令")) },
+        JournalField(password, { password = it }, Modifier.fillMaxWidth(), label = { Text(copy.label("独立备份口令")) },
             visualTransformation = PasswordVisualTransformation(), singleLine = true, enabled = !busy,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
         Button(enabled = !busy && readyToWrite == null && password.isNotEmpty(), onClick = {

@@ -18,6 +18,7 @@
 
 package com.isaakhanimann.journal.ui.tabs.search.substance.category
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,7 +44,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -108,7 +108,7 @@ fun CategoryScreen(
             topBar = {
                 val displayName = category.getLocalizedName(context)
 
-                TopAppBar(
+                JournalTopBar(
                     title = { Text(displayName) },
                     actions = {
                         IconToggleButton(

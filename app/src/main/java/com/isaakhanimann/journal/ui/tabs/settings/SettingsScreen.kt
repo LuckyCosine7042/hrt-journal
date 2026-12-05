@@ -18,6 +18,7 @@
 
 package com.isaakhanimann.journal.ui.tabs.settings
 
+import com.isaakhanimann.journal.ui.theme.JournalField
 import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -301,7 +302,7 @@ fun SettingsScreen(
                                 }
                                 if (exportEncrypt) {
                                     Spacer(modifier = Modifier.height(8.dp))
-                                    OutlinedTextField(
+                                    JournalField(
                                         value = exportPassword,
                                         onValueChange = { exportPassword = it },
                                         label = { Text(i18n("settings_export_password")) },
@@ -369,7 +370,7 @@ fun SettingsScreen(
                             Column {
                                 Text(i18n("settings_import_encrypted_description"))
                                 Spacer(modifier = Modifier.height(12.dp))
-                                OutlinedTextField(
+                                JournalField(
                                     value = importPassword,
                                     onValueChange = { importPassword = it },
                                     label = { Text(i18n("settings_import_password")) },
@@ -456,7 +457,7 @@ fun SettingsScreen(
 
                                 Spacer(modifier = Modifier.height(16.dp))
 
-                                OutlinedTextField(
+                                JournalField(
                                     value = deleteConfirmText,
                                     onValueChange = { deleteConfirmText = it },
                                     label = { Text(i18n("settings_delete_type_confirm")) },
@@ -611,7 +612,7 @@ fun OwnerProfileCard(
             onDismissRequest = { showEditDialog = false },
             title = { Text(i18n("change_name")) },
             text = {
-                OutlinedTextField(
+                JournalField(
                     value = newName,
                     onValueChange = { newName = it },
                     singleLine = true,

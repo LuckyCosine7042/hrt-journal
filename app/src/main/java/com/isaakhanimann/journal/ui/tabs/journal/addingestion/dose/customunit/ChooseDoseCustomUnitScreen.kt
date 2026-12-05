@@ -18,6 +18,9 @@
 
 package com.isaakhanimann.journal.ui.tabs.journal.addingestion.dose.customunit
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
+import com.isaakhanimann.journal.ui.theme.JournalField
+import com.isaakhanimann.journal.ui.theme.JournalCard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -34,18 +37,15 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.NavigateNext
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -186,7 +186,7 @@ fun ChooseDoseCustomUnitScreen(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
+            JournalTopBar(
                 title = {
                     Text(
                         "${getSubstanceDisplayName(customUnit.substanceName)} (${customUnit.name})"
@@ -220,7 +220,7 @@ fun ChooseDoseCustomUnitScreen(
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(4.dp))
-            ElevatedCard(
+            JournalCard(
                 modifier = Modifier.padding(
                     horizontal = horizontalPadding,
                     vertical = 4.dp
@@ -257,7 +257,7 @@ fun ChooseDoseCustomUnitScreen(
                     }
                 }
             }
-            ElevatedCard(
+            JournalCard(
                 modifier = Modifier.padding(
                     horizontal = horizontalPadding,
                     vertical = 4.dp
@@ -279,7 +279,7 @@ fun ChooseDoseCustomUnitScreen(
                     LaunchedEffect(Unit) {
                         focusRequester.requestFocus()
                     }
-                    OutlinedTextField(
+                    JournalField(
                         value = doseText,
                         onValueChange = onChangeDoseText,
                         textStyle = textStyle,
@@ -313,7 +313,7 @@ fun ChooseDoseCustomUnitScreen(
                     }
                     AnimatedVisibility(visible = isEstimate) {
                         Column {
-                            OutlinedTextField(
+                            JournalField(
                                 value = estimatedDoseDeviationText,
                                 onValueChange = onChangeEstimatedDoseDeviationText,
                                 textStyle = textStyle,

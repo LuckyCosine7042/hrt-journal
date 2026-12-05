@@ -18,6 +18,7 @@
 
 package com.isaakhanimann.journal.ui.tabs.search.custom
 
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Done
@@ -26,7 +27,6 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -45,7 +45,7 @@ fun AddCustomSubstanceAndContinueScreen(
     }
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Add custom substance") })
+            JournalTopBar(title = { Text("Add custom substance") })
         },
         floatingActionButton = {
             if (viewModel.isValid) {
@@ -85,7 +85,7 @@ fun AddCustomSubstanceAndContinueScreen(
 @Composable
 private fun AddCustomSubstanceAndContinueScreenPreview() {
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Add custom substance") }) }
+        topBar = { JournalTopBar(title = { Text("Add custom substance") }) }
     ) { padding ->
         AddOrEditCustomSubstanceContent(
             padding = padding,
