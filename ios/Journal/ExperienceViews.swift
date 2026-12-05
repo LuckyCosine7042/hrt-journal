@@ -69,7 +69,7 @@ struct JournalScreen: View {
         let date = entry.time.formatted(.dateTime.weekday(.wide).hour().minute())
         return HStack(spacing: 14) {
             tile(entry)
-                .matchedTransitionSource(id: entry.id, in: dateTile) { $0.cornerRadius(18) }
+                .matchedTransitionSource(id: entry.id, in: dateTile)
             VStack(alignment: .leading, spacing: 6) {
                 Text(entry.title).font(.headline).foregroundStyle(.primary)
                 if !names.isEmpty {
