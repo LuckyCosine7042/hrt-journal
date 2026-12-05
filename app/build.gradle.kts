@@ -13,8 +13,8 @@ android {
         applicationId = "org.localjournal.mobile"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1100918
-        versionName = "1.2.0"
+        versionCode = 1100920
+        versionName = "1.9.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     compileOptions {

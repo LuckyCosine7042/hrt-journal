@@ -22,7 +22,7 @@ import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.background
 import com.isaakhanimann.journal.ui.theme.journalAction
-import com.isaakhanimann.journal.ui.theme.journalExperienceBounds
+import com.isaakhanimann.journal.ui.theme.journalDateBounds
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -82,7 +82,6 @@ fun ExperienceRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
-            .journalExperienceBounds(experienceWithIngestionsCompanionsAndRatings.experience.id)
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .journalAction(navigateToExperienceScreen)
@@ -102,7 +101,10 @@ fun ExperienceRow(
         val getSubstanceDisplayName = rowViewModel.substanceRepo::getDisplayName
         val achievements = rowViewModel.achievementsFlow.collectAsState().value
 
-        ExperienceDateTile(experienceWithIngestionsCompanionsAndRatings.sortInstant, ingestions)
+        ExperienceDateTile(
+            experienceWithIngestionsCompanionsAndRatings.sortInstant, ingestions,
+            Modifier.journalDateBounds(experience.id)
+        )
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -233,7 +235,11 @@ fun ExperienceRow(
 }
 
 @Composable
-private fun ExperienceDateTile(instant: Instant, ingestions: List<IngestionWithCompanionAndCustomUnit>) {
+private fun ExperienceDateTile(
+    instant: Instant,
+    ingestions: List<IngestionWithCompanionAndCustomUnit>,
+    modifier: Modifier,
+) {
     val dark = isSystemInDarkTheme()
     val primary = MaterialTheme.colorScheme.primary
     val colors = remember(ingestions, dark, primary) {
@@ -243,7 +249,7 @@ private fun ExperienceDateTile(instant: Instant, ingestions: List<IngestionWithC
     val day = remember(instant) { instant.getStringOfPattern("dd") }
     val month = instant.getStringOfPattern("MMM")
     Column(
-        Modifier.width(60.dp).heightIn(min = 62.dp).clip(RoundedCornerShape(16.dp))
+        modifier.width(60.dp).heightIn(min = 62.dp).clip(RoundedCornerShape(16.dp))
              .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(
                 lerp(Color(0xFF161224), colors.first(), .22f),
                 lerp(Color(0xFF312437), colors.last(), .47f)))).padding(vertical = 7.dp),

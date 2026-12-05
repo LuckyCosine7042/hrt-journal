@@ -45,21 +45,21 @@ internal fun Modifier.journalTitle(key: String?): Modifier {
     }
 }
 
-/** Expand the whole experience card using a stable layout at each end. */
+/** Expand from the date tile to the reader while preserving the proportions of both layouts. */
 @Composable
-internal fun Modifier.journalExperienceBounds(id: Int?): Modifier {
+internal fun Modifier.journalDateBounds(id: Int?): Modifier {
     val scope = LocalJournalSharedScope.current ?: return this
     if (id == null) return this
     val scene = LocalNavAnimatedContentScope.current
     return with(scope) {
-        this@journalExperienceBounds.sharedBounds(
-            sharedContentState = rememberSharedContentState("experience-container:$id"),
+        this@journalDateBounds.sharedBounds(
+            sharedContentState = rememberSharedContentState("experience-date:$id"),
             animatedVisibilityScope = scene,
-            enter = fadeIn(tween(172, delayMillis = 100, easing = LinearOutSlowInEasing)),
-            exit = fadeOut(tween(140)),
+            enter = fadeIn(tween(190, delayMillis = 90, easing = LinearOutSlowInEasing)),
+            exit = fadeOut(tween(195, delayMillis = 55)),
             resizeMode = scaleToBounds(ContentScale.FillWidth, androidx.compose.ui.Alignment.TopCenter),
-            clipInOverlayDuringTransition = OverlayClip(MaterialTheme.shapes.large),
-            boundsTransform = { _, _ -> spring(dampingRatio = .95f, stiffness = 325f) }
+            clipInOverlayDuringTransition = OverlayClip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)),
+            boundsTransform = { _, _ -> spring(dampingRatio = .88f, stiffness = 155f) }
         )
     }
 }

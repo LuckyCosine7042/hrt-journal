@@ -1,8 +1,5 @@
 package org.localjournal.mobile.hrt
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -18,7 +15,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
-import com.isaakhanimann.journal.ui.theme.LocalJournalMotion
 import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.normalStroke
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -26,7 +22,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
@@ -45,7 +40,10 @@ import kotlinx.coroutines.ensureActive
 import kotlin.math.abs
 
 private data class TrendPoint(val time: Long, val baseline: Double?, val trial: Double?)
+private data class TrendWindow(val channel: HrtChannel, val from: Long, val to: Long, val now: Long)
+
 private data class TrendResult(
+    val window: TrendWindow,
     val points: List<TrendPoint>,
     val labs: List<Pair<Long, Double>>,
     val calibration: Double?,
@@ -58,10 +56,9 @@ internal fun HrtCharts(
     doses: List<HrtDose>, state: HrtState, clock: Long, whatIf: HrtPlan?,
     onWhatIf: () -> Unit, clearWhatIf: () -> Unit, onWeight: () -> Unit
 ) {
-    var channel by rememberSaveable { mutableStateOf(HrtChannel.Estradiol) }
+    var requestedChannel by rememberSaveable { mutableStateOf(HrtChannel.Estradiol) }
     var days by rememberSaveable { mutableIntStateOf(30) }
     var showFuture by rememberSaveable { mutableStateOf(false) }
-    var cursor by rememberSaveable(channel, days, showFuture) { mutableFloatStateOf(-1f) }
     val now = remember(clock, doses, state.labs) {
         val rounded = clock - clock % (5 * 60_000L)
         maxOf(rounded, doses.maxOfOrNull { if (it.time <= clock) it.time else rounded } ?: rounded,
@@ -70,58 +67,64 @@ internal fun HrtCharts(
     val weight = state.weightKg
     val from = now - days * HRT_DAY_MS
     val to = now + if (showFuture) 14 * HRT_DAY_MS else 0L
-    val samples by key(channel, from, to, doses, state, whatIf) {
-        produceState<TrendResult?>(null) {
-            value = withContext(Dispatchers.Default) {
-                val zone = ZoneId.systemDefault()
-                fun List<HrtPlan>.events() = flatMap { plan ->
-                    plan.occurrences(now + 1, to, zone).map { plan.dose(it) }
-                }
-                val actual = weight?.let { HrtModel(doses, it, state.parameters) }
-                val planned = if (showFuture) state.plans.events() else emptyList()
-                val base = if (planned.isEmpty() || weight == null) actual else HrtModel(doses + planned, weight, state.parameters)
-                val alternate = if (!showFuture || whatIf == null || weight == null) null else HrtModel(
-                    doses + (state.plans.filterNot { it.name == whatIf.name && it.route == whatIf.route } + whatIf).events(),
-                    weight,
-                    state.parameters
-                )
-                val calibration = if (channel == HrtChannel.Estradiol && state.parameters.useCalibration && actual != null)
-                    hrtCalibration(actual, state.labs.filter { it.time <= now }) else null
-                fun scaled(level: Double?): Double? = level?.times(calibration ?: 1.0)
-                val step = (to - from).toDouble() / 320
-                val timeGrid = (0..320).map { from + (it * step).toLong() }.toMutableSet()
-                timeGrid += now
-                // Add early sampling near dose times so short peaks remain visible on the month chart.
-                val peakOffsets = longArrayOf(0, 900_000, 3_600_000, 7_200_000, 21_600_000)
-                doses.asSequence().filter { it.time in from..to }.forEach { dose ->
-                    for (offset in peakOffsets) {
-                        val time = dose.time + offset
-                        if (time <= to) timeGrid += time
-                    }
-                }
-                val labs = state.labs.filter { it.channel == channel && it.time in from..to }
-                    .mapNotNull { lab -> lab.concentration()?.let { lab.time to it } }.sortedBy { it.first }
-                timeGrid += labs.map { it.first }
-                val points = timeGrid.sorted().map { time ->
-                    ensureActive()
-                    TrendPoint(time, scaled(base?.concentration(time, channel)), scaled(alternate?.concentration(time, channel)))
-                }
-                val exposure = points.zipWithNext().sumOf { (previous, next) ->
-                    ((previous.baseline ?: 0.0) + (next.baseline ?: 0.0)) / 2 * ((next.time - previous.time) / 3_600_000.0)
-                }
-                TrendResult(
-                    points = points,
-                    labs = labs,
-                    calibration = calibration,
-                    supported = actual?.modeledCount ?: 0,
-                    exposure = exposure
-                )
+    val window = TrendWindow(requestedChannel, from, to, now)
+    val samples by produceState<TrendResult?>(null, window, doses, state, whatIf) {
+        value = withContext(Dispatchers.Default) {
+            val zone = ZoneId.systemDefault()
+            fun List<HrtPlan>.events() = flatMap { plan ->
+                plan.occurrences(now + 1, to, zone).map { plan.dose(it) }
             }
+            val actual = weight?.let { HrtModel(doses, it, state.parameters) }
+            val planned = if (showFuture) state.plans.events() else emptyList()
+            val base = if (planned.isEmpty() || weight == null) actual else HrtModel(doses + planned, weight, state.parameters)
+            val alternate = if (!showFuture || whatIf == null || weight == null) null else HrtModel(
+                doses + (state.plans.filterNot { it.name == whatIf.name && it.route == whatIf.route } + whatIf).events(),
+                weight,
+                state.parameters
+            )
+            val calibration = if (requestedChannel == HrtChannel.Estradiol && state.parameters.useCalibration && actual != null)
+                hrtCalibration(actual, state.labs.filter { it.time <= now }) else null
+            fun scaled(level: Double?): Double? = level?.times(calibration ?: 1.0)
+            val step = (to - from).toDouble() / 320
+            val timeGrid = (0..320).map { from + (it * step).toLong() }.toMutableSet()
+            timeGrid += now
+            // Add early sampling near dose times so short peaks remain visible on the month chart.
+            val peakOffsets = longArrayOf(0, 900_000, 3_600_000, 7_200_000, 21_600_000)
+            doses.asSequence().filter { it.time in from..to }.forEach { dose ->
+                for (offset in peakOffsets) {
+                    val time = dose.time + offset
+                    if (time <= to) timeGrid += time
+                }
+            }
+            val labs = state.labs.filter { it.channel == requestedChannel && it.time in from..to }
+                .mapNotNull { lab -> lab.concentration()?.let { lab.time to it } }.sortedBy { it.first }
+            timeGrid += labs.map { it.first }
+            val points = timeGrid.sorted().map { time ->
+                ensureActive()
+                TrendPoint(time, scaled(base?.concentration(time, requestedChannel)), scaled(alternate?.concentration(time, requestedChannel)))
+            }
+            val exposure = points.zipWithNext().sumOf { (previous, next) ->
+                ((previous.baseline ?: 0.0) + (next.baseline ?: 0.0)) / 2 * ((next.time - previous.time) / 3_600_000.0)
+            }
+            TrendResult(
+                window = window,
+                points = points,
+                labs = labs,
+                calibration = calibration,
+                supported = actual?.modeledCount ?: 0,
+                exposure = exposure
+            )
         }
     }
 
     var details by rememberSaveable { mutableStateOf(false) }
     val data = samples
+    val shownWindow = data?.window ?: window
+    val channel = shownWindow.channel
+    val chartStart = shownWindow.from
+    val chartEnd = shownWindow.to
+    val chartNow = shownWindow.now
+    var cursor by rememberSaveable(requestedChannel, days, showFuture) { mutableFloatStateOf(-1f) }
     val palette = MaterialTheme.colorScheme
     val accent = palette.primary
     val channelName = i18n(when (channel) {
@@ -130,10 +133,10 @@ internal fun HrtCharts(
         HrtChannel.Cyproterone -> "trend_cpa"
     })
     val hasModel = remember(data) { data?.points?.any { it.baseline != null || it.trial != null } == true }
-    val target = if (cursor < 0f) now else from + ((to - from) * cursor.toDouble()).toLong()
+    val target = if (cursor < 0f) chartNow else chartStart + ((chartEnd - chartStart) * cursor.toDouble()).toLong()
     // Snap to real observations for lab-only charts. An unmeasured timestamp has no lab value.
     val lab = data?.labs?.minByOrNull { abs(it.first - target) }
-    val snapDistance = (to - from) / 65
+    val snapDistance = (chartEnd - chartStart) / 65
     val selectedLab = lab?.takeIf { !hasModel || (cursor >= 0f && abs(it.first - target) <= snapDistance) }
     val point = data?.points?.let { points ->
         val t = selectedLab?.first ?: target
@@ -144,7 +147,7 @@ internal fun HrtCharts(
         }
     }
     val selectedTime = selectedLab?.first ?: point?.time ?: target
-    val selection = ((selectedTime - from).toDouble() / (to - from)).toFloat().coerceIn(0f, 1f)
+    val selection = ((selectedTime - chartStart).toDouble() / (chartEnd - chartStart)).toFloat().coerceIn(0f, 1f)
     val value = selectedLab?.second ?: point?.baseline
     val source = i18n(if (selectedLab != null) "trend_measured" else if (cursor < 0f) "hrt_now" else "hrt_estimate")
     val readout = value?.let { displayHrtNumber(it) } ?: "—"
@@ -154,20 +157,29 @@ internal fun HrtCharts(
             accent.copy(alpha = .08f), Color.Transparent))).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(i18n("hrt_trend"), style = MaterialTheme.typography.headlineSmall)
-            JournalSegments(HrtChannel.entries.map { it.label }, channel.ordinal) { channel = HrtChannel.entries[it] }
+            JournalSegments(HrtChannel.entries.map { it.label }, requestedChannel.ordinal) {
+                requestedChannel = HrtChannel.entries[it]
+            }
             Text("$channelName · $source", style = MaterialTheme.typography.labelLarge, color = palette.onSurfaceVariant)
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(readout, style = MaterialTheme.typography.displaySmall, color = accent)
                 Text(channel.units, Modifier.padding(bottom = 5.dp), style = MaterialTheme.typography.titleMedium)
             }
-            if (value != null || point?.trial != null) {
-                Text(hrtDate(selectedTime), style = MaterialTheme.typography.bodyMedium)
+            Text(if (value != null || point?.trial != null) hrtDate(selectedTime) else " ",
+                style = MaterialTheme.typography.bodyMedium)
+            val plotHeight = (170 * LocalDensity.current.fontScale.coerceIn(1f, 1.35f)).dp
+            Box(Modifier.fillMaxWidth().heightIn(min = plotHeight + 46.dp),
+                contentAlignment = Alignment.Center) {
+                if (data == null) CircularProgressIndicator(Modifier.size(24.dp))
+                else if (hasModel || data.labs.isNotEmpty()) {
+                    TrendPlot(data, chartStart, chartEnd, chartNow, selectedTime, channel.units,
+                        selection, selectionText, plotHeight) { cursor = it }
+                } else Text(i18n("hrt_no_curve"), color = palette.onSurfaceVariant, textAlign = TextAlign.Center)
             }
-            if (data == null) LinearProgressIndicator(Modifier.fillMaxWidth())
-            else if (hasModel || data.labs.isNotEmpty()) {
-                key(channel, days, showFuture) {
-                    TrendPlot(data, from, to, now, selectedTime, channel.units, selection, selectionText) { cursor = it }
-                }
+            val windows = listOf(1, 7, 30, 90)
+            JournalSegments(windows.map { i18n("hrt_days_short", mapOf("count" to it.toString())) },
+                windows.indexOf(days)) { days = windows[it] }
+            if (data != null && (hasModel || data.labs.isNotEmpty())) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (hasModel) Text("━  " + i18n("hrt_estimate"), color = accent, style = MaterialTheme.typography.labelLarge)
                     if (showFuture && whatIf != null) Text("┄  " + i18n("hrt_what_if"), color = palette.secondary,
@@ -178,10 +190,7 @@ internal fun HrtCharts(
                 if (selectedLab != null && point?.baseline != null)
                     Text("${i18n("hrt_estimate")}  ${displayHrtNumber(point.baseline)} ${channel.units}")
                 point?.trial?.let { Text("${i18n("hrt_what_if")}  ${displayHrtNumber(it)} ${channel.units}") }
-            } else Text(i18n("hrt_no_curve"), color = palette.onSurfaceVariant)
-            val windows = listOf(1, 7, 30, 90)
-            JournalSegments(windows.map { i18n("hrt_days_short", mapOf("count" to it.toString())) },
-                windows.indexOf(days)) { days = windows[it] }
+            }
             if (weight == null) {
                 Text(i18n("hrt_no_weight"), style = MaterialTheme.typography.bodyMedium)
                 TextButton(onClick = onWeight) { Text(i18n("hrt_weight")) }
@@ -209,7 +218,7 @@ internal fun HrtCharts(
 
 @Composable
 private fun TrendPlot(data: TrendResult, from: Long, to: Long, now: Long, cursor: Long, units: String, selection: Float,
-    description: String, onSelect: (Float) -> Unit) {
+    description: String, chartHeight: androidx.compose.ui.unit.Dp, onSelect: (Float) -> Unit) {
     val colors = MaterialTheme.colorScheme
     val chartLabel = i18n("hrt_trend")
     val cursorTime = rememberUpdatedState(cursor)
@@ -219,15 +228,8 @@ private fun TrendPlot(data: TrendResult, from: Long, to: Long, now: Long, cursor
             data.labs.maxOfOrNull { it.second } ?: 0.0
         ))
     }
-    val motion = LocalJournalMotion.current
-    val revealed = remember { Animatable(if (motion) 0f else 1f) }
-    LaunchedEffect(motion) {
-        if (motion) revealed.animateTo(1f, tween(640, easing = LinearOutSlowInEasing))
-        else revealed.snapTo(1f)
-    }
     val labelStyle = MaterialTheme.typography.labelMedium
     val concentrationLabels = remember(marks) { marks.asReversed().map(::axisLevelLabel) }
-    val chartHeight = (170 * LocalDensity.current.fontScale.coerceIn(1f, 1.35f)).dp
     val labelColor = colors.onSurfaceVariant
     Column(Modifier.fillMaxWidth()) {
         Text(units, color = labelColor, style = labelStyle, modifier = Modifier.padding(bottom = 6.dp))
@@ -290,13 +292,11 @@ private fun TrendPlot(data: TrendResult, from: Long, to: Long, now: Long, cursor
                                     androidx.compose.ui.geometry.Size(size.width - x(now), lower - upper))
                                 drawLine(colors.outline, Offset(x(now), upper), Offset(x(now), lower), strokeWidth = 1.dp.toPx())
                             }
-                            clipRect(right = size.width * revealed.value) {
-                                drawPath(baseline, colors.primary, style = stroke)
-                                drawPath(comparison, colors.secondary, style = comparisonStroke)
-                                measured.forEach {
-                                    drawCircle(colors.surface, 5.dp.toPx(), it)
-                                    drawCircle(colors.tertiary, 3.5.dp.toPx(), it)
-                                }
+                            drawPath(baseline, colors.primary, style = stroke)
+                            drawPath(comparison, colors.secondary, style = comparisonStroke)
+                            measured.forEach {
+                                drawCircle(colors.surface, 5.dp.toPx(), it)
+                                drawCircle(colors.tertiary, 3.5.dp.toPx(), it)
                             }
                             val cursorX = x(cursorTime.value)
                             drawLine(colors.primary.copy(alpha = .65f), Offset(cursorX, upper), Offset(cursorX, lower), strokeWidth = 1.dp.toPx())

@@ -2,7 +2,7 @@
 
 **hrt＆Journal** 是基于 Journal Android Multilingual 11.9 的本地 Android 应用，用于记录体验、物质摄入和长期 HRT。日记和健康记录保存在设备上，无需注册账号。
 
-[下载 Android APK](https://github.com/LuckyCosine7042/hrt-journal/releases/latest)
+[下载 Android APK](https://github.com/LuckyCosine7042/hrt-journal/releases/latest) · [从 0.1.0 开始的更新日志](CHANGELOG.md)
 
 ## 主要功能
 

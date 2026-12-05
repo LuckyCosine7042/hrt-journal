@@ -90,7 +90,7 @@ import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.DataForOneR
 import com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.DataForOneTimedNote
 import com.isaakhanimann.journal.ui.theme.horizontalPadding
 import com.isaakhanimann.journal.ui.utils.getDateWithWeekdayText
-import com.isaakhanimann.journal.ui.theme.journalExperienceBounds
+import com.isaakhanimann.journal.ui.theme.journalDateBounds
 import java.time.Instant
 
 @Composable
@@ -187,7 +187,7 @@ fun OneExperienceScreen(
     experienceId: Int? = null
 ) {
     Scaffold(
-        modifier = Modifier.fillMaxSize().journalExperienceBounds(experienceId),
+        modifier = Modifier.fillMaxSize().journalDateBounds(experienceId),
         topBar = {
             JournalTopBar(
                 title = { Text(oneExperienceScreenModel.title) },

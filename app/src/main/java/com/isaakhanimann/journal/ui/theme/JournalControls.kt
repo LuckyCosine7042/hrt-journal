@@ -96,7 +96,9 @@ internal fun JournalSegments(labels: List<String>, selected: Int, modifier: Modi
         Row(Modifier.fillMaxWidth().selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
             labels.forEachIndexed { index, label ->
                 Box(Modifier.weight(1f).heightIn(min = 44.dp).selectable(selected == index,
-                    role = Role.Tab, onClick = { choose(index) }).padding(horizontal = 2.dp), contentAlignment = Alignment.Center) {
+                    interactionSource = null, indication = null, role = Role.Tab,
+                    onClick = { if (index != selected) choose(index) }).padding(horizontal = 2.dp),
+                    contentAlignment = Alignment.Center) {
                     Text(label, style = MaterialTheme.typography.labelLarge,
                         color = if (index == selected) scheme.primary else scheme.onSurfaceVariant)
                 }
