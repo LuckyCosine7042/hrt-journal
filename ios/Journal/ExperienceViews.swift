@@ -31,27 +31,7 @@ struct JournalScreen: View {
                         Button {
                             route.append(entry.id)
                         } label: {
-                            HStack(spacing: 14) {
-                                tile(entry)
-                                    .matchedTransitionSource(id: entry.id, in: dateTile) { configuration in
-                                        configuration.cornerRadius(18)
-                                    }
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Text(entry.title).font(.headline).foregroundStyle(.primary)
-                                    let names = Array(Set(entry.intakes.map(\.substance))).sorted()
-                                    if !names.isEmpty {
-                                        Text(names.joined(separator: " · ")).font(.subheadline)
-                                            .foregroundStyle(.secondary).lineLimit(2)
-                                    }
-                                    Text(entry.time, format: .dateTime.weekday(.wide).hour().minute())
-                                        .font(.caption).foregroundStyle(.secondary)
-                                }
-                                Spacer(minLength: 4)
-                                if entry.favorite { Image(systemName: "star.fill").foregroundStyle(JournalStyle.accent) }
-                            }
-                            .padding(12)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 26))
+                            entryCard(entry)
                         }
                         .buttonStyle(JournalPress())
                         .accessibilityElement(children: .combine)
@@ -70,6 +50,7 @@ struct JournalScreen: View {
                         withAnimation(reduceMotion ? nil : JournalStyle.spring) { onlyFavorites.toggle() }
                     }
                     Button("Add experience", systemImage: "plus") { creating = true }
+                        .accessibilityIdentifier("journal.newExperience")
                 }
             }
             .navigationDestination(for: UUID.self) { id in
@@ -81,6 +62,29 @@ struct JournalScreen: View {
             }
             .sheet(isPresented: $creating) { ExperienceEditor(draft: Experience()) }
         }
+    }
+
+    private func entryCard(_ entry: Experience) -> some View {
+        let names = Array(Set(entry.intakes.map(\.substance))).sorted().joined(separator: " · ")
+        let date = entry.time.formatted(.dateTime.weekday(.wide).hour().minute())
+        return HStack(spacing: 14) {
+            tile(entry)
+                .matchedTransitionSource(id: entry.id, in: dateTile) { $0.cornerRadius(18) }
+            VStack(alignment: .leading, spacing: 6) {
+                Text(entry.title).font(.headline).foregroundStyle(.primary)
+                if !names.isEmpty {
+                    Text(names).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                }
+                Text(date).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 4)
+            if entry.favorite {
+                Image(systemName: "star.fill").foregroundStyle(JournalStyle.accent)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 26))
     }
 
     private func tile(_ entry: Experience) -> some View {
@@ -185,7 +189,7 @@ struct ExperienceEditor: View {
         NavigationStack {
             Form {
                 Section("Experience") {
-                    TextField("Title", text: $draft.title)
+                    TextField("Title", text: $draft.title).accessibilityIdentifier("experience.title")
                     DatePicker("Time", selection: $draft.time)
                     Toggle("Favorite", isOn: $draft.favorite)
                     TextField("Experience notes", text: $draft.text, axis: .vertical).lineLimit(3...8)
@@ -196,6 +200,7 @@ struct ExperienceEditor: View {
                     }
                     .onDelete { draft.intakes.remove(atOffsets: $0) }
                     Button("Add intake", systemImage: "plus") { editing = Intake(time: draft.time) }
+                        .accessibilityIdentifier("experience.newIntake")
                 }
                 Section("Timed notes") {
                     ForEach($draft.notes) { $note in
@@ -223,6 +228,7 @@ struct ExperienceEditor: View {
                 }
                 if let error { Section { Text(error).foregroundStyle(.red) } }
             }
+            .scrollDismissesKeyboard(.immediately)
             .navigationTitle("Experience")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel", role: .cancel) { dismiss() } }
@@ -230,6 +236,7 @@ struct ExperienceEditor: View {
                     Button("Save") {
                         do { try store.save(draft); dismiss() } catch { self.error = error.localizedDescription }
                     }
+                    .accessibilityIdentifier("experience.save")
                     .disabled(draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
@@ -256,7 +263,7 @@ private struct IntakeEditor: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Substance", text: $draft.substance)
+                TextField("Substance", text: $draft.substance).accessibilityIdentifier("intake.substance")
                 if !names.isEmpty {
                     Menu("Previously recorded") {
                         ForEach(names, id: \.self) { name in Button(name) { draft.substance = name } }
@@ -280,6 +287,7 @@ private struct IntakeEditor: View {
                         save(draft)
                         dismiss()
                     }
+                    .accessibilityIdentifier("intake.save")
                     .disabled(draft.substance.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
                               draft.dose.map { !$0.isFinite || $0 < 0 } == true)
                 }

@@ -4,6 +4,30 @@
  classes = {};
  objectVersion = 56;
  objects = {
+    D75B7F76211C008393AF65FB /* UI Test Target */ = { isa = PBXNativeTarget; buildConfigurationList = EC1E715DCE8EEF884F57C91B;
+    buildPhases = (1BBF982CA42E139B67C6F6E7, F00AC917E8E4FAF25D146384, EFCCD63A67883984F6483C48);
+    buildRules = (); dependencies = (32AFD5E5733D557DEAC16E07); name = HrtJournalUITests;
+    productName = HrtJournalUITests; productReference = A0157EF0F36901504029F2CB; productType = "com.apple.product-type.bundle.ui-testing"; };
+    32AFD5E5733D557DEAC16E07 /* UI Test App Dependency */ = { isa = PBXTargetDependency; target = 978354DB0C00FC78C3A5524F; targetProxy = 7D490313495D8EB657578375; };
+    7D490313495D8EB657578375 /* UI Test App Proxy */ = { isa = PBXContainerItemProxy; containerPortal = 985959785319747668373CC6; proxyType = 1; remoteGlobalIDString = 978354DB0C00FC78C3A5524F; remoteInfo = HrtJournal; };
+    EC1E715DCE8EEF884F57C91B /* UI Test Config */ = { isa = XCConfigurationList; buildConfigurations = (F9E611574247042C677AC5B1, 7FD1E30735719253AE622AF0); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+    7FD1E30735719253AE622AF0 /* UI Test Release */ = { isa = XCBuildConfiguration; name = Release; buildSettings = {
+  CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = org.localjournal.mobile.ios.uitests;
+  PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+  TARGETED_DEVICE_FAMILY = "1,2"; TEST_TARGET_NAME = HrtJournal;
+ }; };
+    F9E611574247042C677AC5B1 /* UI Test Debug */ = { isa = XCBuildConfiguration; name = Debug; buildSettings = {
+  CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = org.localjournal.mobile.ios.uitests;
+  PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+  TARGETED_DEVICE_FAMILY = "1,2"; TEST_TARGET_NAME = HrtJournal;
+ }; };
+    EFCCD63A67883984F6483C48 /* UI Test Resources */ = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+    F00AC917E8E4FAF25D146384 /* UI Test Frameworks */ = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+    A0157EF0F36901504029F2CB /* UI Test Product */ = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HrtJournalUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+    4E10A1922BB60A9EA2BAF616 /* UI Test Group */ = { isa = PBXGroup; path = JournalUITests; sourceTree = "<group>"; children = (2887F1BE98308DE08A6F5194); };
+    E631C64A16FD0DCC522971F2 /* Build UI Test Swift */ = { isa = PBXBuildFile; fileRef = 2887F1BE98308DE08A6F5194; };
+    1BBF982CA42E139B67C6F6E7 /* UI Test Sources */ = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (E631C64A16FD0DCC522971F2); runOnlyForDeploymentPostprocessing = 0; };
+    2887F1BE98308DE08A6F5194 /* UI Test Swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalFlowTests.swift; sourceTree = "<group>"; };
     468CB9FBC2C5E3F29C7BF7C1 /* ChartsAndLibrary.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ChartsAndLibrary.swift"; sourceTree = "<group>"; };
     ECFE885FA29CB50A74629410 /* Build ChartsAndLibrary.swift */ = { isa = PBXBuildFile; fileRef = 468CB9FBC2C5E3F29C7BF7C1; };
     9D3D6EC8527C19F5582504A4 /* ExperienceViews.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExperienceViews.swift"; sourceTree = "<group>"; };
@@ -34,9 +58,9 @@
     E89B30AA1DC30A6AD8C34610 /* Resources */ = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (8E377B3649334919644881C4, 6A221210AA5E0541CC9A3365, 141C75F0CDEFEAAAAC33C2E7); runOnlyForDeploymentPostprocessing = 0; };
     CAFD6B725820BD8EFB592E21 /* Frameworks */ = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
     020498C5802BE18487F8E1A6 /* App Product */ = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HrtJournal.app; sourceTree = BUILT_PRODUCTS_DIR; };
-    D9AEC377A370572FEF345B39 /* Product Group */ = { isa = PBXGroup; children = (020498C5802BE18487F8E1A6); name = Products; sourceTree = "<group>"; };
+    D9AEC377A370572FEF345B39 /* Product Group */ = { isa = PBXGroup; children = (020498C5802BE18487F8E1A6, A0157EF0F36901504029F2CB); name = Products; sourceTree = "<group>"; };
     7269FE783136867FA5C681AE /* Source Group */ = { isa = PBXGroup; children = (468CB9FBC2C5E3F29C7BF7C1, 9D3D6EC8527C19F5582504A4, 9E9AE5AECB5E18CEF8BF4721, F3BE608A7C36D55B8662D376, E58A2391198E8EFD78C22DDD, 4933B4364A255ABC5271E40D, ADA3AD713925537DEB82BE55, 92D1AA1D30B6B9F4E5B351C2, DEF8151467A88AC9C0FACDF5, 795A02A63DC9C1E86758E98F, 6D123AE8AB04EEE632CC6C18, 535E07509D3851C3F3447DA4); path = Journal; sourceTree = "<group>"; };
-    0BB0765602CC9BA993BEA866 /* Main Group */ = { isa = PBXGroup; children = (7269FE783136867FA5C681AE, D9AEC377A370572FEF345B39); sourceTree = "<group>"; };
+    0BB0765602CC9BA993BEA866 /* Main Group */ = { isa = PBXGroup; children = (7269FE783136867FA5C681AE, D9AEC377A370572FEF345B39, 4E10A1922BB60A9EA2BAF616); sourceTree = "<group>"; };
     978354DB0C00FC78C3A5524F /* Target */ = { isa = PBXNativeTarget; buildConfigurationList = BC2D77390B7C73D5E568783D; buildPhases = (CAF85B0888D78F1F83771A07, CAFD6B725820BD8EFB592E21, E89B30AA1DC30A6AD8C34610); buildRules = (); dependencies = (); name = HrtJournal; productName = HrtJournal; productReference = 020498C5802BE18487F8E1A6; productType = "com.apple.product-type.application"; };
     BC2D77390B7C73D5E568783D /* Target Config */ = { isa = XCConfigurationList; buildConfigurations = (49CF2059FC089A383331E989, 85DB3EA4977AD2ACA15445C7); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
     49CF2059FC089A383331E989 /* Target Debug */ = { isa = XCBuildConfiguration; name = Debug; buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic;
@@ -60,7 +84,7 @@
     buildConfigurationList = 1CA4B82649D5215847B62B9F; compatibilityVersion = "Xcode 14.0";
     developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base, "zh-Hans", "zh-Hant");
     mainGroup = 0BB0765602CC9BA993BEA866; productRefGroup = D9AEC377A370572FEF345B39;
-    projectDirPath = ""; projectRoot = ""; targets = (978354DB0C00FC78C3A5524F); };
+    projectDirPath = ""; projectRoot = ""; targets = (978354DB0C00FC78C3A5524F, D75B7F76211C008393AF65FB); };
  };
  rootObject = 985959785319747668373CC6;
 }
