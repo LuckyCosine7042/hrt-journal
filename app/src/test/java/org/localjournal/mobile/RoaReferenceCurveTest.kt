@@ -99,6 +99,19 @@ class RoaReferenceCurveTest {
         assertEquals(listOf(55f, 160f), visible.map { it.distanceFromStart })
     }
 
+    @Test fun widerAxisLabelsUseFewerTicksWithEvenSpacing() {
+        val seconds = 16 * 3600f
+        val axis = com.isaakhanimann.journal.ui.tabs.journal.experience.timeline.drawables.AxisDrawable(
+            Instant.parse("2026-12-07T10:30:00Z"), seconds
+        )
+        val width = 900f
+        val narrow = axis.getFullHours(width / seconds, width, minLabelSpacingPixels = 90f)
+        val wide = axis.getFullHours(width / seconds, width, minLabelSpacingPixels = 155f)
+        assertTrue(wide.size in 3 until narrow.size)
+        val gaps = wide.zipWithNext { previous, next -> next.distanceFromStart - previous.distanceFromStart }
+        assertTrue(gaps.all { kotlin.math.abs(it - gaps.first()) < .01f })
+    }
+
     @Test fun prescribingLabelDoesNotCreateLightToHeavyClassifications() {
         val route = substance("Citalopram").roas.single()
         val label = route.doseLabels.single()

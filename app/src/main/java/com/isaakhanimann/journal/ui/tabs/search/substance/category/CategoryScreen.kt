@@ -47,6 +47,7 @@ import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -58,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import com.isaakhanimann.journal.data.substances.classes.Category
 import com.isaakhanimann.journal.localization.i18n
 import com.isaakhanimann.journal.ui.tabs.search.SubstanceModel
+import com.isaakhanimann.journal.ui.tabs.search.CategoryCountText
 import com.isaakhanimann.journal.ui.tabs.search.substancerow.SubstanceRow
 import com.isaakhanimann.journal.ui.tabs.stats.EmptyScreenDisclaimer
 import com.isaakhanimann.journal.ui.theme.horizontalPadding
@@ -77,6 +79,7 @@ fun CategoryScreen(
         navigateToURL = navigateToURL,
         onSubstanceTap = onSubstanceTap,
         substanceModels = substanceModels,
+        totalCount = viewModel.totalCount,
         isSearchEnabled = isSearchEnabled,
         onChangeIsSearchEnabled = { viewModel.toggleIsSearchEnabled() },
         searchText = searchText,
@@ -90,6 +93,7 @@ fun CategoryScreen(
     category: Category?,
     navigateToURL: (url: String) -> Unit,
     substanceModels: List<SubstanceModel>,
+    totalCount: Int = substanceModels.size,
     onSubstanceTap: (substanceModel: SubstanceModel) -> Unit,
     isSearchEnabled: Boolean = false,
     onChangeIsSearchEnabled: (Boolean) -> Unit = {},
@@ -109,7 +113,12 @@ fun CategoryScreen(
                 val displayName = category.getLocalizedName(context)
 
                 JournalTopBar(
-                    title = { Text(displayName) },
+                    title = {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(displayName)
+                            CategoryCountText(totalCount)
+                        }
+                    },
                     actions = {
                         IconToggleButton(
                             checked = isSearchEnabled,

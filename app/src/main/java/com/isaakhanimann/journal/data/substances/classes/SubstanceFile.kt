@@ -23,6 +23,12 @@ class SubstanceFile(categories: List<Category>, substances: List<Substance>) {
     val substances: List<Substance> = substances
     val substancesMap: Map<String, Substance> = substances.associateBy { it.name }
     val categoriesMap: Map<String, Category> = categories.associateBy { it.name }
+    val categoryCounts: Map<String, Int> by lazy {
+        substancesMap.values.asSequence()
+            .flatMap { it.categories.asSequence().distinct() }
+            .groupingBy { it }
+            .eachCount()
+    }
     val allSubstancesWithCategories: List<SubstanceWithCategories> by lazy {
         substances.map { substance ->
             SubstanceWithCategories(

@@ -25,9 +25,10 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import java.time.format.DateTimeFormatter
-import kotlin.math.roundToLong
-import kotlin.time.DurationUnit
-import kotlin.time.toDuration
+import kotlin.math.ceil
+
+private val subhourTickSeconds = longArrayOf(1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600)
+private val wholeHourTicks = longArrayOf(1, 2, 3, 4, 6, 8, 12, 24, 48, 72, 120, 168, 240, 336, 720, 1440, 2160, 4320, 8760)
 
 data class AxisDrawable(
     val startTime: Instant,
@@ -38,12 +39,19 @@ data class AxisDrawable(
     fun formatDateAndTime(time: Instant): String =
         DateTimeFormatter.ofPattern("M/d HH:mm").withZone(ZoneId.systemDefault()).format(time)
 
-    fun getFullHours(pixelsPerSec: Float, widthInPixels: Float): List<FullHour> {
+    fun getFullHours(
+        pixelsPerSec: Float,
+        widthInPixels: Float,
+        minLabelSpacingPixels: Float = when {
+            widthInSeconds < 3 * 3600 -> widthInPixels / 5
+            useDates -> 125f
+            else -> 80f
+        }
+    ): List<FullHour> {
         if (widthInPixels <= 0f || pixelsPerSec <= 0f) return emptyList()
+        val desiredSeconds = widthInSeconds / (widthInPixels / minLabelSpacingPixels).coerceAtLeast(1f)
         if (widthInSeconds < 3 * 3600) {
-            val desiredStep = widthInSeconds / 5
-            val step = listOf(1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600)
-                .first { it >= desiredStep }.toLong()
+            val step = subhourTickSeconds.firstOrNull { it >= desiredSeconds } ?: subhourTickSeconds.last()
             val first = (Math.floorDiv(startTime.epochSecond, step) + 1) * step
             val formatter = DateTimeFormatter.ofPattern(if (step < 60) "HH:mm:ss" else "HH:mm")
                 .withZone(ZoneId.systemDefault())
@@ -51,13 +59,8 @@ data class AxisDrawable(
                 FullHour((sec - startTime.epochSecond) * pixelsPerSec, formatter.format(Instant.ofEpochSecond(sec)))
             }
         }
-        val widthInWholeHours = widthInSeconds.toLong().toDuration(DurationUnit.SECONDS).inWholeHours
-        val widthPerHour = widthInPixels / widthInWholeHours
-        val minWidthPerHour = if (useDates) 125.0 else 80.0
-        var stepSize = (minWidthPerHour / widthPerHour).roundToLong()
-        if (stepSize == 0.toLong()) {
-            stepSize = 1
-        }
+        val desiredHours = desiredSeconds / 3600
+        val stepSize = wholeHourTicks.firstOrNull { it >= desiredHours } ?: ceil(desiredHours).toLong()
         val dates = getInstantsBetween(
             startTime = startTime,
             endTime = startTime.plusSeconds(widthInSeconds.toLong()),

@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -63,9 +64,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import com.isaakhanimann.journal.ui.theme.journalTitle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -166,6 +167,10 @@ fun SubstanceScreen(
     personalDoseScaleContent: (@Composable (Roa) -> Unit)? = null
 ) {
     val substance = substanceWithCategories.substance
+    val profile = substance.profile
+    val wikiUrl = substance.psychonautWikiUrl
+    val originalUrl = substance.url.takeIf { it.startsWith("https://") }
+    val mainArticle = wikiUrl ?: originalUrl
     val currentLang = I18n.getPreferredLanguageKey() ?: I18n.getCurrentLanguageKey()
     val isNonEnUs = !currentLang.equals("en_us", ignoreCase = true)
     val showBilingual = isNonEnUs && (substance.displayName != substance.name)
@@ -177,7 +182,6 @@ fun SubstanceScreen(
                         Column {
                             Text(
                                 text = substance.displayName,
-                                modifier = Modifier.journalTitle("substance:${substance.name}"),
                                 style = MaterialTheme.typography.titleLarge,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -193,7 +197,6 @@ fun SubstanceScreen(
                     } else {
                         Text(
                             text = substance.displayName,
-                            modifier = Modifier.journalTitle("substance:${substance.name}"),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -202,22 +205,26 @@ fun SubstanceScreen(
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { navigateToURL(substance.url) },
-                icon = {
-                    Icon(
-                        Icons.Outlined.Newspaper,
-                        contentDescription = i18n("substance_open_article")
-                    )
-                },
-                text = { Text(i18n("substance_more_info")) }
-            )
+            mainArticle?.let { url ->
+                ExtendedFloatingActionButton(
+                    onClick = { navigateToURL(url) },
+                    icon = {
+                        Icon(
+                            Icons.Outlined.Newspaper,
+                            contentDescription = i18n("substance_open_article")
+                        )
+                    },
+                    text = { Text(i18n("substance_more_info")) }
+                )
+            }
         }
     ) { padding ->
         Column(
             modifier = Modifier
-                .verticalScroll(rememberScrollState())
+                .fillMaxSize()
                 .padding(padding)
+                .clipToBounds()
+                .verticalScroll(rememberScrollState())
         ) {
             reminderContent?.invoke(
                 substance.name,
@@ -248,26 +255,30 @@ fun SubstanceScreen(
                 }
             }
             val categories = substanceWithCategories.categories
-            if (substance.summary != null || categories.isNotEmpty()) {
-                VerticalSpace()
-                JournalCard(
-                    modifier = Modifier.padding(
-                        horizontal = horizontalPadding,
-                        vertical = verticalPaddingCards
-                    )
+            val existingSummary = substance.summary?.takeIf(String::isNotBlank)
+            val existingEffects = substance.effectsSummary?.takeIf(String::isNotBlank)
+            val identity = substance.catalogIdentity?.takeIf { profile == null && existingSummary == null }
+            SectionWithTitle(title = i18n("substance_intro_title")) {
+                Column(
+                    modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .padding(
-                                horizontal = horizontalPadding,
-                                vertical = 10.dp
-                            )
-                            .fillMaxWidth()
-                    ) {
-                        if (substance.summary != null) {
-                            Text(text = substance.summary)
-                            VerticalSpace()
+                    Text(
+                        text = profile?.summary
+                            ?: existingSummary
+                            ?: identity?.description
+                            ?: i18n("substance_intro_unavailable")
+                    )
+                    if (identity != null) {
+                        TextButton(onClick = { navigateToURL(identity.source) }) {
+                            Text(i18n("substance_wikidata_source"))
                         }
+                    }
+                    if (profile != null && existingSummary != null) {
+                        Text(i18n("substance_existing_description"), style = MaterialTheme.typography.titleSmall)
+                        Text(existingSummary)
+                    }
+                    if (categories.isNotEmpty()) {
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(5.dp),
                             verticalArrangement = Arrangement.spacedBy(5.dp)
@@ -276,6 +287,67 @@ fun SubstanceScreen(
                                 CategoryChipFromSubstanceScreen(category, navigateToCategoryScreen)
                             }
                         }
+                    }
+                    if (substance.commonNames.isNotEmpty()) {
+                        Text(
+                            i18n("substance_aliases", mapOf("aliases" to substance.commonNames.joinToString(" · "))),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    if (wikiUrl != null) {
+                        TextButton(onClick = { navigateToURL(wikiUrl) }) {
+                            Text(i18n("substance_wiki_source"))
+                        }
+                    }
+                    if (originalUrl != null && originalUrl != wikiUrl) {
+                        TextButton(onClick = { navigateToURL(originalUrl) }) {
+                            Text(i18n("substance_original_source"))
+                        }
+                    }
+                    substance.supplementalCatalogUrl?.let { url ->
+                        TextButton(onClick = { navigateToURL(url) }) {
+                            Text(i18n("substance_oyama_source"))
+                        }
+                    }
+                }
+            }
+            SubstanceReferenceSection(substance.name, substance.supplementalReferences, navigateToURL)
+            SectionWithTitle(title = i18n("substance_experience_title")) {
+                Column(
+                    modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (profile != null) {
+                        Text(i18n("substance_clinical_experience"), style = MaterialTheme.typography.titleSmall)
+                        Text(profile.felt)
+                        Text(i18n("substance_risks_title"), style = MaterialTheme.typography.titleSmall)
+                        Text(profile.safety)
+                        TextButton(onClick = { navigateToURL(profile.source) }) {
+                            Text(i18n("substance_clinical_source"))
+                        }
+                    }
+                    if (existingEffects != null) {
+                        Text(i18n("substance_existing_effects"), style = MaterialTheme.typography.titleSmall)
+                        Text(existingEffects)
+                    }
+                    val community = profile?.community
+                    if (community != null) {
+                        Text(i18n("substance_community_experience"), style = MaterialTheme.typography.titleSmall)
+                        Text(community.text)
+                        Text(
+                            i18n("substance_community_limit"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        TextButton(onClick = { navigateToURL(community.source) }) {
+                            Text(i18n("substance_community_source"))
+                        }
+                    } else if (existingEffects == null) {
+                        Text(
+                            i18n("substance_experience_unavailable"),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
@@ -482,6 +554,14 @@ fun SubstanceScreen(
                 }
             }
             val roasWithTimingInfo = substance.roas.filter { it.roaDuration != null || it.kinetics.isNotEmpty() }
+            if (roasWithTimingInfo.isEmpty() && substance.supplementalCatalogUrl != null) {
+                SectionWithTitle(title = i18n("substance_duration_title")) {
+                    Text(
+                        i18n("substance_no_verified_curve"),
+                        modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 12.dp)
+                    )
+                }
+            }
             if (roasWithTimingInfo.isNotEmpty()) {
                 SectionWithTitle(title = i18n("substance_duration_title")) {
                     Column(Modifier.padding(horizontal = horizontalPadding)) {
@@ -569,12 +649,16 @@ fun SubstanceScreen(
                                 model = timelineModel,
                                 isShowingCurrentTime = false,
                                 timeDisplayOption = TimeDisplayOption.REGULAR,
+                                prioritizePageScroll = true,
                                 chartModifier = Modifier
                                     .fillMaxWidth()
                                     .height(200.dp)
                             )
                             if (timelineModel.referenceTimelines.isNotEmpty()) {
                                 Text(i18n("pk_curve_note"), style = MaterialTheme.typography.bodySmall)
+                            }
+                            if (roasWithTimingInfo.any { it.durationSource != null }) {
+                                Text(i18n("substance_sourced_curve_note"), style = MaterialTheme.typography.bodySmall)
                             }
                             Spacer(modifier = Modifier.height(8.dp))
                             HorizontalDivider()
@@ -603,6 +687,11 @@ fun SubstanceScreen(
                                 if (roaDuration != null) {
                                     Spacer(modifier = Modifier.height(3.dp))
                                     RoaDurationView(roaDuration = roaDuration)
+                                    roa.durationSource?.let { url ->
+                                        TextButton(onClick = { navigateToURL(url) }) {
+                                            Text(i18n("substance_duration_source"))
+                                        }
+                                    }
                                     if (roa.route == AdministrationRoute.ORAL) {
                                         Text(
                                             text = i18n("FULL_STOMACH_DISCLAIMER"),
@@ -643,18 +732,7 @@ fun SubstanceScreen(
                     }
                 }
             }
-            if (substance.effectsSummary != null) {
-                SectionWithTitle(title = i18n("substance_effects_title")) {
-                    Column {
-                        Text(
-                            text = substance.effectsSummary,
-                            modifier = Modifier.padding(horizontal = horizontalPadding)
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-                }
-            }
-            if (substance.generalRisks != null && substance.longtermRisks != null) {
+            if (substance.generalRisks != null) {
                 SectionWithTitle(title = i18n("substance_risks_title")) {
                     Column {
                         Text(
@@ -664,6 +742,8 @@ fun SubstanceScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                     }
                 }
+            }
+            if (substance.longtermRisks != null) {
                 SectionWithTitle(title = i18n("substance_long_term_title")) {
                     Column {
                         Text(

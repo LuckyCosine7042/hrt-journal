@@ -22,6 +22,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.INTERNET" />
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -100,6 +101,7 @@
                 android:value="androidx.startup"
                 tools:node="remove" />
         </provider>
+        <activity android:name="org.localjournal.mobile.updates.UpdateActivity" android:exported="false" />
         <receiver android:name="org.localjournal.mobile.MedicationReminderReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

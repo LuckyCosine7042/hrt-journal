@@ -19,8 +19,7 @@
 package com.isaakhanimann.journal.ui.tabs.search.substancerow
 
 import androidx.compose.foundation.background
-import com.isaakhanimann.journal.ui.theme.journalAction
-import com.isaakhanimann.journal.ui.theme.journalTitle
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -43,6 +42,7 @@ import com.isaakhanimann.journal.localization.i18n
 import com.isaakhanimann.journal.localization.i18nOrDefault
 import com.isaakhanimann.journal.ui.tabs.search.CategoryModel
 import com.isaakhanimann.journal.ui.tabs.search.SubstanceModel
+import com.isaakhanimann.journal.ui.theme.libraryCard
 import com.isaakhanimann.journal.ui.utils.categoryNameKey
 
 @Preview(showBackground = true)
@@ -55,19 +55,19 @@ fun SubstanceRowPreview(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SubstanceRow(substanceModel: SubstanceModel, sharedTitle: Boolean = false, onTap: (substanceName: String) -> Unit) {
+fun SubstanceRow(substanceModel: SubstanceModel, cardItem: String = "substance:${substanceModel.name}", onTap: (substanceName: String) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
+            .libraryCard(cardItem)
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .journalAction { onTap(substanceModel.name) }
+            .clickable { onTap(substanceModel.name) }
             .padding(horizontal = 16.dp, vertical = 11.dp)
     ) {
         Text(
             text = substanceModel.displayName,
-            modifier = Modifier.journalTitle(if (sharedTitle) "substance:${substanceModel.name}" else null),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold
         )

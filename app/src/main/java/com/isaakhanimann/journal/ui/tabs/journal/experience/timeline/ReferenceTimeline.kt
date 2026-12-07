@@ -1,6 +1,5 @@
 package com.isaakhanimann.journal.ui.tabs.journal.experience.timeline
 
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.isaakhanimann.journal.data.room.experiences.entities.AdaptiveColor
@@ -27,10 +26,13 @@ data class ReferenceTimeline(
             if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
         val lineColor = color.getComposeColor(isDark)
+        val fillPath = Path().apply {
+            addPath(path)
+            lineTo((offset + curve.points.last().seconds) * pixelsPerSec, height)
+            lineTo(offset * pixelsPerSec, height)
+            close()
+        }
+        scope.drawPath(fillPath, lineColor.copy(alpha = shapeAlpha))
         scope.drawPath(path, lineColor, style = scope.normalStroke)
-        path.lineTo((offset + curve.points.last().seconds) * pixelsPerSec, height)
-        path.lineTo(offset * pixelsPerSec, height)
-        path.close()
-        scope.drawPath(path, lineColor.copy(alpha = shapeAlpha))
     }
 }

@@ -27,7 +27,8 @@ data class Roa(
     val roaDuration: RoaDuration?,
     val bioavailability: Bioavailability?,
     val kinetics: List<RoaKineticReference> = emptyList(),
-    val doseLabels: List<RoaDoseLabel> = emptyList()
+    val doseLabels: List<RoaDoseLabel> = emptyList(),
+    val durationSource: String? = null
 )
 
 /** Published timing for a specific formulation; separate from experienced effect duration. */

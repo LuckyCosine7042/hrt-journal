@@ -26,7 +26,9 @@ import com.isaakhanimann.journal.ui.tabs.settings.combinations.UserPreferences
 import com.isaakhanimann.journal.data.substances.classes.Category
 import com.isaakhanimann.journal.data.substances.classes.Substance
 import com.isaakhanimann.journal.data.substances.classes.SubstanceFile
+import com.isaakhanimann.journal.data.substances.classes.SubstanceReferenceGroup
 import com.isaakhanimann.journal.data.substances.classes.SubstanceWithCategories
+import com.isaakhanimann.journal.data.substances.parse.CatalogProfiles
 import com.isaakhanimann.journal.data.substances.parse.SubstanceParserInterface
 import com.isaakhanimann.journal.data.substances.search.DefaultSubstanceSearcher
 import com.isaakhanimann.journal.data.substances.search.PinyinSubstanceSearcher
@@ -109,6 +111,14 @@ class SubstanceRepository @Inject constructor(
     // and a reload swaps the in-memory substanceFile reference. Substance objects are
     // immutable snapshots, so old references held by the UI stay valid after a swap.
     private val reloadLock = Any()
+    private val oyamaCatalog by lazy { readCatalogMetadata("oyama_catalog.json") }
+    private val profiles by lazy {
+        CatalogProfiles(
+            clinical = readCatalogMetadata("clinical_profiles.json"),
+            wikiLinks = readCatalogMetadata("psychonautwiki_links.json"),
+            identities = readCatalogMetadata("wikidata_identities.json")
+        )
+    }
 
     init {
         val languageKey = I18n.getPreferredLanguageKey() ?: I18n.getCurrentLanguageKey()
@@ -167,7 +177,18 @@ class SubstanceRepository @Inject constructor(
             mergeSubstanceJsonMaps(v0, loadSubstanceJsonFromExtensions(key, appContext))
         }
 
-        val substances = parseSubstancesFromJsonMap(substancesByFile)
+        val existing = parseSubstancesFromJsonMap(substancesByFile, languageKey)
+        val existingNames = existing.mapTo(hashSetOf()) { it.name.lowercase() }
+        val additions = oyamaCatalog.optJSONObject("entries")
+        val newSubstances = additions?.keys()?.asSequence()?.mapNotNull { name ->
+            if (name.lowercase() in existingNames) return@mapNotNull null
+            val entry = additions.getJSONObject(name)
+            val localizedName = entry.optJSONObject("localizedNames")?.optString(languageKey)
+                ?.takeIf(String::isNotBlank)
+            substanceParser.parseSubstance(entry)?.copy(localizedName = localizedName)
+                ?.let { profiles.attachTo(it, languageKey) }
+        }?.toList().orEmpty()
+        val substances = (existing + newSubstances).sortedBy { it.name }
 
         return SubstanceFile(categories = categories, substances = substances)
     }
@@ -339,13 +360,44 @@ class SubstanceRepository @Inject constructor(
     }
 
     private fun parseSubstancesFromJsonMap(
-        substancesByFile: Map<String, JSONObject>
+        substancesByFile: Map<String, JSONObject>,
+        languageKey: String
     ): List<Substance> = substancesByFile.toSortedMap().mapNotNull { (key, json) ->
         if (!json.has("name")) {
             json.put("name", key)
         }
         substanceParser.parseSubstance(json)
+            ?.let(::attachOyamaTimings)
+            ?.let { profiles.attachTo(it, languageKey) }
     }
+
+    private fun attachOyamaTimings(substance: Substance): Substance {
+        val supplement = oyamaCatalog.optJSONObject("supplements")?.optJSONObject(substance.name)
+            ?: return substance
+        if (supplement.optJSONArray("roas")?.length() == 0) {
+            return substance.copy(supplementalCatalogUrl = supplement.optString("supplementalCatalogUrl"))
+        }
+        val parsed = substanceParser.parseSubstance(supplement) ?: return substance
+        val routes = substance.roas.associateByTo(linkedMapOf()) { it.route }
+        parsed.roas.forEach { published ->
+            val current = routes[published.route]
+            if (current == null) {
+                routes[published.route] = published
+            } else if (current.roaDuration == null && current.kinetics.isEmpty()) {
+                routes[published.route] = current.copy(
+                    roaDuration = published.roaDuration,
+                    durationSource = published.durationSource
+                )
+            }
+        }
+        return substance.copy(roas = routes.values.toList(), supplementalCatalogUrl = parsed.supplementalCatalogUrl)
+    }
+
+    private fun readCatalogMetadata(fileName: String): JSONObject = runCatching {
+        appContext.assets.open("$SUBSTANCES_DIR/$fileName").bufferedReader().use {
+            JSONObject(it.readText())
+        }
+    }.getOrElse { JSONObject() }
 
     override fun getAllSubstances(): List<Substance> {
         ensureLanguageLoaded()
@@ -362,6 +414,16 @@ class SubstanceRepository @Inject constructor(
         return substanceFile.categories
     }
 
+    fun getCatalogSize(): Int {
+        ensureLanguageLoaded()
+        return substanceFile.substancesMap.size
+    }
+
+    fun getCategoryCounts(): Map<String, Int> {
+        ensureLanguageLoaded()
+        return substanceFile.categoryCounts
+    }
+
     override fun getSubstance(substanceName: String): Substance? {
         ensureLanguageLoaded()
         return substanceFile.substancesMap[substanceName]
@@ -376,8 +438,31 @@ class SubstanceRepository @Inject constructor(
         ensureLanguageLoaded()
         val substance = substanceFile.substancesMap[substanceName] ?: return null
         return SubstanceWithCategories(
-            substance = substance,
+            substance = substance.copy(supplementalReferences = getSupplementalReferences(substanceName)),
             categories = substance.categories.mapNotNull { substanceFile.categoriesMap[it] }
         )
+    }
+
+    private fun getSupplementalReferences(substanceName: String): List<SubstanceReferenceGroup> {
+        val entry = oyamaCatalog.optJSONObject("entries")?.optJSONObject(substanceName)
+            ?: oyamaCatalog.optJSONObject("supplements")?.optJSONObject(substanceName)
+        val groups = entry?.optJSONArray("references") ?: return emptyList()
+        return (0 until groups.length()).mapNotNull { index ->
+            val group = groups.optJSONObject(index) ?: return@mapNotNull null
+            val label = group.optString("label").takeIf(String::isNotBlank) ?: return@mapNotNull null
+            val url = group.optString("url").takeIf { it.startsWith("https://") } ?: return@mapNotNull null
+            val facts = group.optJSONObject("facts")
+            SubstanceReferenceGroup(
+                label = label,
+                url = url,
+                facts = facts?.keys()?.asSequence()?.sortedBy { key ->
+                    when (key) {
+                        "formula", "class" -> 0
+                        "molar_mass", "half_life" -> 1
+                        else -> 2
+                    }
+                }?.associateWith { facts.optString(it) }.orEmpty(),
+            )
+        }
     }
 }

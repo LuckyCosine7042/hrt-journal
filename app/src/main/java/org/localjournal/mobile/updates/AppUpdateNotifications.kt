@@ -4,8 +4,6 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.Constraints
@@ -69,8 +67,12 @@ class AppUpdateWorker(context: Context, parameters: WorkerParameters) : Coroutin
             if (release == null) {
                 applicationContext.getSystemService(NotificationManager::class.java).cancel(NOTICE_ID)
             } else {
+                if (release.apkUrl == null || release.sha256 == null) return Result.success()
+                prepareUpdate(applicationContext, release)
+                if (!preferences.getBoolean(UPDATES_ENABLED, true) || configuredUpdateSource(applicationContext) != source)
+                    return Result.success()
                 val token = "$source\n${release.code ?: release.version}\n${release.url}"
-                if (preferences.getString(LAST_NOTICE, null) != token && showNotification(release)) {
+                if (preferences.getString(LAST_NOTICE, null) != token && showNotification(release, source)) {
                     preferences.edit().putString(LAST_NOTICE, token).apply()
                 }
             }
@@ -84,19 +86,19 @@ class AppUpdateWorker(context: Context, parameters: WorkerParameters) : Coroutin
         }
     }
 
-    private fun showNotification(release: AppRelease): Boolean {
+    private fun showNotification(release: AppRelease, source: String): Boolean {
         val context = applicationContext
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel(CHANNEL_ID, I18n.translate(context, "app_updates"), NotificationManager.IMPORTANCE_DEFAULT))
         if (manager.getNotificationChannel(CHANNEL_ID)?.importance == NotificationManager.IMPORTANCE_NONE) return false
-        val open = Intent(Intent.ACTION_VIEW, Uri.parse(release.url)).addCategory(Intent.CATEGORY_BROWSABLE)
+        val open = UpdateActivity.intent(context, release, source)
         val action = PendingIntent.getActivity(context, NOTICE_ID, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         return try {
             manager.notify(NOTICE_ID, NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.stat_sys_download_done)
                 .setContentTitle(I18n.translate(context, "app_update_found", mapOf("version" to release.version)))
-                .setContentText(I18n.translate(context, "app_update_open"))
+                .setContentText(I18n.translate(context, "app_update_ready"))
                 .setContentIntent(action)
                 .setAutoCancel(true)
                 .build())

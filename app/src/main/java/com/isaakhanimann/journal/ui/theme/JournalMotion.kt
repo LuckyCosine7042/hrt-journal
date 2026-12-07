@@ -41,20 +41,6 @@ import kotlinx.coroutines.launch
 internal val LocalJournalMotion = staticCompositionLocalOf { true }
 internal val LocalJournalSharedScope = staticCompositionLocalOf<SharedTransitionScope?> { null }
 
-@Composable
-internal fun Modifier.journalTitle(key: String?): Modifier {
-    val scope = LocalJournalSharedScope.current ?: return this
-    if (key == null) return this
-    val scene = LocalNavAnimatedContentScope.current
-    return with(scope) {
-        this@journalTitle.sharedBounds(
-            sharedContentState = rememberSharedContentState(key),
-            animatedVisibilityScope = scene,
-            boundsTransform = { _, _ -> spring(dampingRatio = 0.95f, stiffness = 570f) }
-        )
-    }
-}
-
 internal val journalSettleEasing = CubicBezierEasing(.28f, .06f, .18f, 1f)
 private val dateCloseEasing = CubicBezierEasing(.34f, .04f, .22f, 1f)
 private const val DATE_OPEN_MILLIS = 580
@@ -80,16 +66,44 @@ private class DateRevealShape(private val fullWidth: Float) : Shape {
     }
 }
 
+// Rows are almost as wide as the reader. Height tracks their expansion even in a narrow window.
+private class LibraryRevealShape(private val fullHeight: Float) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val tileHeight = with(density) { 104.dp.toPx() }
+        val remaining = ((fullHeight - size.height) / (fullHeight - tileHeight).coerceAtLeast(1f)).coerceIn(0f, 1f)
+        val radius = with(density) { 16.dp.toPx() } * remaining
+        return Outline.Rounded(RoundRect(0f, 0f, size.width, size.height, CornerRadius(radius)))
+    }
+}
+
 @Composable
 internal fun Modifier.journalDateBounds(id: Int?, isReader: Boolean = false): Modifier {
-    val scope = LocalJournalSharedScope.current ?: return this
     if (id == null) return this
+    return revealBounds("experience-date:$id", isReader)
+}
+
+internal data class LibraryCardKey(val list: String, val item: String)
+
+internal val LocalLibraryList = staticCompositionLocalOf<String?> { null }
+
+@Composable
+internal fun Modifier.libraryCard(item: String): Modifier {
+    val list = LocalLibraryList.current ?: return this
+    return revealBounds(LibraryCardKey(list, item), isReader = false)
+}
+
+@Composable
+internal fun Modifier.revealBounds(key: Any, isReader: Boolean): Modifier {
+    val scope = LocalJournalSharedScope.current ?: return this
     val scene = LocalNavAnimatedContentScope.current
-    val windowWidth = LocalWindowInfo.current.containerSize.width
-    val revealShape = remember(windowWidth) { DateRevealShape(windowWidth.toFloat()) }
+    val window = LocalWindowInfo.current.containerSize
+    val library = key is LibraryCardKey
+    val revealShape = remember(window, library) {
+        if (library) LibraryRevealShape(window.height.toFloat()) else DateRevealShape(window.width.toFloat())
+    }
     return with(scope) {
-        this@journalDateBounds.sharedBounds(
-            sharedContentState = rememberSharedContentState("experience-date:$id"),
+        this@revealBounds.sharedBounds(
+            sharedContentState = rememberSharedContentState(key),
             animatedVisibilityScope = scene,
             enter = fadeIn(if (isReader) tween(DATE_OPEN_MILLIS, easing = readerAppears)
                 else tween(DATE_CLOSE_MILLIS, easing = tileAppears)),
@@ -98,7 +112,7 @@ internal fun Modifier.journalDateBounds(id: Int?, isReader: Boolean = false): Mo
             resizeMode = scaleToBounds(ContentScale.Crop, androidx.compose.ui.Alignment.Center),
             clipInOverlayDuringTransition = OverlayClip(revealShape),
             boundsTransform = { start, end ->
-                if (end.width > start.width) tween(DATE_OPEN_MILLIS, easing = journalSettleEasing)
+                if (end.width * end.height > start.width * start.height) tween(DATE_OPEN_MILLIS, easing = journalSettleEasing)
                 else tween(DATE_CLOSE_MILLIS, easing = dateCloseEasing)
             }
         )

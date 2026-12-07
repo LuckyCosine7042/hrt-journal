@@ -159,7 +159,8 @@ class SubstanceParser @Inject constructor() : SubstanceParserInterface {
             ),
             oralReleaseForms = parseJsonArrayToStringArray(
                 jsonSubstance.getOptionalJSONArray("oralReleaseForms")
-            ).mapNotNull(ReleaseForm::fromName).distinct()
+            ).mapNotNull(ReleaseForm::fromName).distinct(),
+            supplementalCatalogUrl = jsonSubstance.getOptionalString("supplementalCatalogUrl")
         )
     }
 
@@ -253,7 +254,8 @@ class SubstanceParser @Inject constructor() : SubstanceParserInterface {
             roaDuration = roaDuration,
             bioavailability = bioavailability,
             kinetics = parseKinetics(oneJsonRoa.getOptionalJSONArray("kinetics")),
-            doseLabels = parseDoseLabels(oneJsonRoa.getOptionalJSONArray("doseLabels"))
+            doseLabels = parseDoseLabels(oneJsonRoa.getOptionalJSONArray("doseLabels")),
+            durationSource = oneJsonRoa.getOptionalString("durationSource")
         )
     }
 

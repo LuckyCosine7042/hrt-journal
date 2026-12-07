@@ -8,6 +8,8 @@ import com.isaakhanimann.journal.ui.main.navigation.routes.ChooseRouteOfAddInges
 import com.isaakhanimann.journal.ui.main.navigation.routes.ExperienceRoute
 import com.isaakhanimann.journal.ui.main.navigation.routes.FAQRoute
 import com.isaakhanimann.journal.ui.main.navigation.routes.JournalRoute
+import com.isaakhanimann.journal.ui.main.navigation.routes.IngestionRoute
+import com.isaakhanimann.journal.ui.main.navigation.routes.LibraryCategoryRoute
 import com.isaakhanimann.journal.ui.main.navigation.routes.StatsRoute
 import com.isaakhanimann.journal.ui.main.navigation.routes.SubstanceCompanionRoute
 import com.isaakhanimann.journal.ui.main.navigation.routes.SubstanceRoute
@@ -111,5 +113,28 @@ class TestNav3TabManager {
 
         assertEquals(listOf(JournalRoute), manager.currentBackStack.toList())
         assertFalse(manager.dismissFlow(AddIngestionRoute))
+    }
+
+    @Test
+    fun returnsFromSubstanceToItsLibraryCategory() {
+        val manager = manager()
+        val category = LibraryCategoryRoute("Stimulants")
+        manager.navigate(category)
+        manager.navigate(SubstanceRoute("Caffeine"))
+        assertTrue(manager.pop())
+        assertEquals(TopLevelDestinations.Substances, manager.selectedTab)
+        assertEquals(category, manager.currentBackStack.last())
+    }
+
+    @Test
+    fun intakeOpenedFromHrtReturnsToHrt() {
+        val manager = manager()
+        manager.switchToTab(TopLevelDestinations.Hrt)
+        manager.navigateWithinTab(IngestionRoute(23))
+        assertEquals(IngestionRoute(23), manager.currentBackStack.last())
+        assertEquals(listOf(JournalRoute), manager.backStack(TopLevelDestinations.Journal).toList())
+        assertTrue(manager.pop())
+        assertEquals(TopLevelDestinations.Hrt, manager.selectedTab)
+        assertEquals(TopLevelDestinations.Hrt.startRoute, manager.currentBackStack.last())
     }
 }

@@ -82,7 +82,10 @@ try {
     if ($tag -notin $releaseTags) {
         $notes = [IO.Path]::GetTempFileName()
         try {
-            $body = @('Android Debug APK for the public update channel.', '', "SHA-256: $hash", '', "Source commit: $commit") -join [Environment]::NewLine
+            $log = Get-Content -LiteralPath 'CHANGELOG.md' -Raw -Encoding UTF8
+            $heading = [regex]::Escape("## $name · $code")
+            $section = [regex]::Match($log, "(?ms)^$heading\s*\r?\n(.*?)(?=^## |\z)")
+            $body = @($section.Groups[1].Value.Trim(), '', "SHA-256: $hash", '', "Source commit: $commit") -join [Environment]::NewLine
             [IO.File]::WriteAllText($notes, $body, [Text.UTF8Encoding]::new($false))
             Invoke-Checked gh @('release', 'create', $tag, $apk, '--repo', $sourceRepo,
                 '--target', $commit, '--title', "hrt＆Journal $name ($code)", '--notes-file', $notes, '--latest') | Out-Host
@@ -96,11 +99,13 @@ try {
         throw 'Published APK failed verification. The update manifest was not changed.'
     }
 
-    if ($existing -and [int]$current.versionCode -eq $code -and $current.versionName -eq $name -and $current.url -eq $releaseUrl) {
+    $apkUrl = $asset[0].browser_download_url
+    if ($apkUrl -ne "https://github.com/$sourceRepo/releases/download/$tag/app-debug.apk") { throw 'Unexpected download URL.' }
+    if ($existing -and [int]$current.versionCode -eq $code -and $current.versionName -eq $name -and $current.url -eq $apkUrl -and $current.PSObject.Properties["apkUrl"] -and $current.apkUrl -eq $apkUrl) {
         Write-Output $releaseUrl
         return
     }
-    $metadata = [ordered]@{ versionName = $name; versionCode = $code; url = $releaseUrl; sha256 = $hash }
+    $metadata = [ordered]@{ versionName = $name; versionCode = $code; url = $apkUrl; apkUrl = $apkUrl; releasePage = $releaseUrl; sha256 = $hash }
     $content = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(($metadata | ConvertTo-Json) + [Environment]::NewLine))
     $apiArgs = @('api', '--method', 'PUT', "repos/$feedRepo/contents/update.json",
         '-f', "message=Publish update $tag", '-f', "content=$content", '-f', 'branch=main')

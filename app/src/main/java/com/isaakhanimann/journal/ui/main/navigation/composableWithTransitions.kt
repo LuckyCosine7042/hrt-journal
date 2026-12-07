@@ -40,6 +40,16 @@ import androidx.navigation3.scene.Scene
 internal const val DATE_MOTION_ROLE = "journal.dateMotion"
 internal enum class DateMotionRole { List, Reader }
 
+private const val SUBSTANCE_MOTION_KEY = "journal.substanceMotion"
+internal enum class LibraryRole { Root, GridCategory, RelatedCategory, Reader }
+internal fun libraryMotion(role: LibraryRole) = mapOf(SUBSTANCE_MOTION_KEY to role)
+
+private fun LibraryRole.opensCard(target: LibraryRole) =
+    (this == LibraryRole.Root && target == LibraryRole.GridCategory) ||
+        (this != LibraryRole.Reader && target == LibraryRole.Reader)
+
+internal val substanceMotionMetadata = mapOf(SUBSTANCE_MOTION_KEY to true)
+
 private fun AnimatedContentTransitionScope<Scene<NavKey>>.directionalTransition(
     direction: Int,
 ): ContentTransform {
@@ -52,6 +62,30 @@ private fun AnimatedContentTransitionScope<Scene<NavKey>>.directionalTransition(
         return fadeIn(tween(100)) togetherWith ExitTransition.KeepUntilTransitionsFinished
     }
     val horizontalDirection = if (direction < 0) -1 else 1
+    val source = initialState.metadata[SUBSTANCE_MOTION_KEY]
+    val target = targetState.metadata[SUBSTANCE_MOTION_KEY]
+    if (source is LibraryRole && target is LibraryRole &&
+        (source.opensCard(target) || target.opensCard(source))
+    ) {
+        return fadeIn(tween(100)) togetherWith ExitTransition.KeepUntilTransitionsFinished
+    }
+    if (source != null && target != null
+    ) {
+        // NavDisplay orders the detail above its source on both push and pop.
+        return if (direction < 0) {
+            val exit = slideOutHorizontally(
+                animationSpec = tween(180, easing = LinearOutSlowInEasing),
+                targetOffsetX = { it / 26 }
+            ) + fadeOut(tween(155, easing = LinearOutSlowInEasing))
+            EnterTransition.None togetherWith exit
+        } else {
+            val enter = slideInHorizontally(
+                animationSpec = tween(220, easing = LinearOutSlowInEasing),
+                initialOffsetX = { it / 26 }
+            ) + fadeIn(tween(175, easing = LinearOutSlowInEasing))
+            enter togetherWith ExitTransition.KeepUntilTransitionsFinished
+        }
+    }
     val enterMotion = spring(dampingRatio = .96f, stiffness = 300f, visibilityThreshold = IntOffset(1, 1))
     val exitMotion = spring(dampingRatio = 1f, stiffness = 455f, visibilityThreshold = IntOffset(1, 1))
     val settle = spring<Float>(dampingRatio = .96f, stiffness = 410f)

@@ -7,7 +7,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
 
-internal data class AppRelease(val version: String, val url: String, val code: Int?)
+@kotlinx.serialization.Serializable
+internal data class AppRelease(
+    val version: String,
+    val url: String,
+    val code: Int?,
+    val apkUrl: String?,
+    val sha256: String?
+)
 
 internal fun secureUri(text: String): URI? = runCatching { URI(text.trim()) }.getOrNull()
     ?.takeIf { it.scheme.equals("https", ignoreCase = true) && !it.host.isNullOrBlank() && it.userInfo == null }
@@ -32,9 +39,10 @@ internal fun parseRelease(raw: String, installedVersion: String, installedCode: 
     val github = "tag_name" in json
     if (github && listOf("draft", "prerelease").any { (json[it] as? JsonPrimitive)?.booleanOrNull == true }) return null
     val name = requireNotNull(string(if (github) "tag_name" else "versionName"))
-    val latest = requireNotNull(versionParts(name))
+    val buildTag = if (github) Regex("""[vV]?(\d+\.\d+\.\d+)-(\d+)""").matchEntire(name) else null
+    val latest = requireNotNull(versionParts(buildTag?.groupValues?.get(1) ?: name))
     val url = requireNotNull(secureUri(requireNotNull(string(if (github) "html_url" else "url"))))
-    val code = if (github) null else requireNotNull((json["versionCode"] as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull)
+    val code = if (github) buildTag?.groupValues?.get(2)?.toInt() else requireNotNull((json["versionCode"] as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull)
     val newer = if (code == null) {
         val installed = requireNotNull(versionParts(installedVersion))
         latest.zip(installed).map { (a, b) -> a.compareTo(b) }.firstOrNull { it != 0 } == 1
@@ -42,7 +50,18 @@ internal fun parseRelease(raw: String, installedVersion: String, installedCode: 
         require(code > 0)
         code > installedCode
     }
-    return if (newer) AppRelease(latest.joinToString("."), url.toASCIIString(), code) else null
+    if (!newer) return null
+    val assets = (json["assets"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
+    val apkAssets = assets.filter { it["name"]?.jsonPrimitive?.contentOrNull?.endsWith(".apk", true) == true }
+    val asset = apkAssets.firstOrNull { it["name"]?.jsonPrimitive?.contentOrNull == "app-debug.apk" }
+        ?: apkAssets.singleOrNull()
+    val download = if (github) asset?.get("browser_download_url")?.jsonPrimitive?.contentOrNull
+        else string("apkUrl") ?: url.toASCIIString().takeIf { url.path.endsWith(".apk", true) }
+    val hash = if (github) asset?.get("digest")?.jsonPrimitive?.contentOrNull?.removePrefix("sha256:")
+        else string("sha256")
+    return AppRelease(latest.joinToString("."), url.toASCIIString(), code,
+        download?.let { secureUri(it)?.toASCIIString() }, hash?.lowercase()?.takeIf { it.matches(Regex("[0-9a-f]{64}")) })
+
 }
 
 internal suspend fun fetchAppRelease(source: String, installedVersion: String, installedCode: Int): AppRelease? =

@@ -34,6 +34,7 @@ import com.isaakhanimann.journal.ui.main.navigation.routes.ExtensionPackRoute
 import com.isaakhanimann.journal.ui.main.navigation.routes.FAQRoute
 import com.isaakhanimann.journal.ui.main.navigation.routes.FeedbackRoute
 import com.isaakhanimann.journal.ui.main.navigation.routes.FinishAddCustomUnitRoute
+import com.isaakhanimann.journal.ui.main.navigation.routes.LibraryCategoryRoute
 import com.isaakhanimann.journal.ui.main.navigation.routes.IconPickerRoute
 import com.isaakhanimann.journal.ui.main.navigation.routes.PreferencesRoute
 import com.isaakhanimann.journal.ui.main.navigation.routes.ReagentTestingRoute
@@ -111,6 +112,11 @@ class Nav3TabManager(
     /** Pushes [key] onto the stack of the tab it belongs to, switching tabs when necessary. */
     fun navigate(key: NavKey) {
         tabFor(key)?.let(::switchToTab)
+        navigateWithinTab(key)
+    }
+
+    /** Push a detail onto the current tab so Back reveals the card that opened it. */
+    fun navigateWithinTab(key: NavKey) {
         val stack = currentBackStack
         if (stack.lastOrNull() != key) {
             navigationDirection = 1
@@ -166,7 +172,7 @@ class Nav3TabManager(
     private fun tabFor(key: NavKey): TopLevelDestination? = when (key) {
         is StatsRoute, is SubstanceCompanionRoute -> TopLevelDestinations.Stats
         is HrtTrackerRoute -> TopLevelDestinations.Hrt
-        is SubstancesRoute, is SubstanceRoute, is CategoryRoute, is EditCustomSubstanceRoute,
+        is SubstancesRoute, is SubstanceRoute, is CategoryRoute, is LibraryCategoryRoute, is EditCustomSubstanceRoute,
         is AddCustomSubstanceRoute, is SubstancesTabUrlRoute,
         is ExplainTimelineOnSubstancesTabRoute, is DosageExplanationOnSubstancesTabRoute,
         is VolumetricDosingOnSubstancesTabRoute, is SaferHallucinogensOnSubstancesTabRoute,

@@ -1,0 +1,392 @@
+{
+  "Amantadine": {
+    "descriptions": {
+      "en_us": "medication to treat dyskinesia associated with parkinsonism"
+    },
+    "source": "https://www.wikidata.org/wiki/Q409761"
+  },
+  "Amineptine": {
+    "descriptions": {
+      "en_us": "tricyclic antidepressant, it was never approved in the US and was withdrawn from the French market in 1999 due to concerns over abuse, dependence and severe acne"
+    },
+    "source": "https://www.wikidata.org/wiki/Q44822059"
+  },
+  "Amisulpride": {
+    "descriptions": {
+      "zh_cn": "抗精神病药物"
+    },
+    "source": "https://www.wikidata.org/wiki/Q418785"
+  },
+  "Amitriptyline": {
+    "descriptions": {
+      "en_us": "medicine used to treat cyclic vomiting syndrome (CVS), depression and a variety of pain syndromes"
+    },
+    "source": "https://www.wikidata.org/wiki/Q58397"
+  },
+  "Aripiprazole": {
+    "descriptions": {
+      "zh_cn": "一种非典型的抗精神病药",
+      "zh_tw": "抗精神病藥物"
+    },
+    "source": "https://www.wikidata.org/wiki/Q411188"
+  },
+  "Asenapine": {
+    "descriptions": {
+      "en_us": "atypical antipsychotic medication used to treat schizophrenia and acute mania associated with bipolar disorder"
+    },
+    "source": "https://www.wikidata.org/wiki/Q416545"
+  },
+  "Brotizolam": {
+    "descriptions": {
+      "en_us": "benzodiazepine analog medication"
+    },
+    "source": "https://www.wikidata.org/wiki/Q850074"
+  },
+  "Bupropion": {
+    "descriptions": {
+      "en_us": "substituted cathinone medication mainly for depression and smoking cessation",
+      "zh_cn": "主要用於憂鬱症與戒菸的卡西酮替代藥物",
+      "zh_tw": "主要用於憂鬱症與戒菸的卡西酮替代藥物"
+    },
+    "source": "https://www.wikidata.org/wiki/Q834280"
+  },
+  "Buspirone": {
+    "descriptions": {
+      "en_us": "medication used to treat anxiety disorders"
+    },
+    "source": "https://www.wikidata.org/wiki/Q412194"
+  },
+  "Camazepam": {
+    "descriptions": {
+      "en_us": "benzodiazepine sedative"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3651150"
+  },
+  "Carbamazepine": {
+    "descriptions": {
+      "en_us": "anticonvulsant medication"
+    },
+    "source": "https://www.wikidata.org/wiki/Q410412"
+  },
+  "Chlordiazepoxide": {
+    "descriptions": {
+      "en_us": "benzodiazepine class sedative and hypnotic medication"
+    },
+    "source": "https://www.wikidata.org/wiki/Q178566"
+  },
+  "Cinolazepam": {
+    "descriptions": {
+      "en_us": "benzodiazepine sedative"
+    },
+    "source": "https://www.wikidata.org/wiki/Q667184"
+  },
+  "Clobazam": {
+    "descriptions": {
+      "en_us": "benzodiazepine class medication"
+    },
+    "source": "https://www.wikidata.org/wiki/Q412164"
+  },
+  "Clorazepate": {
+    "descriptions": {
+      "en_us": "benzodiazepine sedative"
+    },
+    "source": "https://www.wikidata.org/wiki/Q418850"
+  },
+  "Cloxazolam": {
+    "descriptions": {
+      "en_us": "benzodiazepine sedative"
+    },
+    "source": "https://www.wikidata.org/wiki/Q4385221"
+  },
+  "Clozapine": {
+    "descriptions": {
+      "en_us": "an atypical antipsychotic medication mainly used for schizophrenia",
+      "zh_cn": "抗精神病药物",
+      "zh_tw": "抗精神病药物"
+    },
+    "source": "https://www.wikidata.org/wiki/Q221361"
+  },
+  "Desvenlafaxine": {
+    "descriptions": {
+      "zh_cn": "立体异构体集合",
+      "zh_tw": "立体异构体集合"
+    },
+    "source": "https://www.wikidata.org/wiki/Q2419445"
+  },
+  "Dezocine": {
+    "descriptions": {
+      "en_us": "opioid medication"
+    },
+    "source": "https://www.wikidata.org/wiki/Q1109018"
+  },
+  "Escitalopram": {
+    "descriptions": {
+      "en_us": "antidepressant of the selective serotonin reuptake inhibitor (SSRI) class"
+    },
+    "source": "https://www.wikidata.org/wiki/Q423757"
+  },
+  "Estazolam": {
+    "descriptions": {
+      "en_us": "benzodiazepine derivative drug"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3045264"
+  },
+  "Fluoxetine": {
+    "descriptions": {
+      "en_us": "selective serotonin reuptake inhibitor invented by Eli Lilly and Company in 1972"
+    },
+    "source": "https://www.wikidata.org/wiki/Q422244"
+  },
+  "Flurazepam": {
+    "descriptions": {
+      "en_us": "benzodiazepine derivative medication"
+    },
+    "source": "https://www.wikidata.org/wiki/Q418998"
+  },
+  "Ginkgo biloba": {
+    "descriptions": {
+      "en_us": "species of ginkgo tree",
+      "zh_cn": "銀杏科銀杏属植物",
+      "zh_tw": "原產於中國南部的一種落葉喬木"
+    },
+    "source": "https://www.wikidata.org/wiki/Q43284"
+  },
+  "Glutethimide": {
+    "descriptions": {
+      "zh_cn": "立体异构体集合",
+      "zh_tw": "立体异构体集合"
+    },
+    "source": "https://www.wikidata.org/wiki/Q414236"
+  },
+  "Halazepam": {
+    "descriptions": {
+      "en_us": "benzodiazepine sedative"
+    },
+    "source": "https://www.wikidata.org/wiki/Q5641126"
+  },
+  "Imipramine": {
+    "descriptions": {
+      "en_us": "tricyclic antidepressant medication"
+    },
+    "source": "https://www.wikidata.org/wiki/Q58396"
+  },
+  "Iprindole": {
+    "descriptions": {
+      "en_us": "unsaturated, tricyclic compound, a tricyclic antidepressant"
+    },
+    "source": "https://www.wikidata.org/wiki/Q904673"
+  },
+  "Ketazolam": {
+    "descriptions": {
+      "en_us": "benzodiazepine sedative"
+    },
+    "source": "https://www.wikidata.org/wiki/Q2397253"
+  },
+  "Lacosamide": {
+    "descriptions": {
+      "en_us": "anticonvulsant compound"
+    },
+    "source": "https://www.wikidata.org/wiki/Q420077"
+  },
+  "Lamotrigine": {
+    "descriptions": {
+      "en_us": "anticonvulsant drug used in the treatment of epilepsy and bipolar disorder",
+      "zh_cn": "一種抗驚厥藥，用於治療癲癇和雙相情感障礙。",
+      "zh_tw": "一種抗驚厥藥，用於治療癲癇和雙相情感障礙。"
+    },
+    "source": "https://www.wikidata.org/wiki/Q410346"
+  },
+  "Lavender oil": {
+    "descriptions": {
+      "en_us": "essential oil obtained by distillation from the flower spikes of lavender flower"
+    },
+    "source": "https://www.wikidata.org/wiki/Q900534"
+  },
+  "Loprazolam": {
+    "descriptions": {
+      "en_us": "imidazolobenzodiazepine derivative medication"
+    },
+    "source": "https://www.wikidata.org/wiki/Q411806"
+  },
+  "Lormetazepam": {
+    "descriptions": {
+      "en_us": "benzodiazepine derivative medication"
+    },
+    "source": "https://www.wikidata.org/wiki/Q186257"
+  },
+  "Lumateperone": {
+    "descriptions": {
+      "en_us": "antipsychotic used to treat schizophrenia"
+    },
+    "source": "https://www.wikidata.org/wiki/Q21098913"
+  },
+  "Medazepam": {
+    "descriptions": {
+      "en_us": "benzodiazepine sedative"
+    },
+    "source": "https://www.wikidata.org/wiki/Q572796"
+  },
+  "Methylphenobarbital": {
+    "descriptions": {
+      "zh_cn": "立体异构体集合",
+      "zh_tw": "立体异构体集合"
+    },
+    "source": "https://www.wikidata.org/wiki/Q411697"
+  },
+  "Nalbuphine": {
+    "descriptions": {
+      "en_us": "opioid medication"
+    },
+    "source": "https://www.wikidata.org/wiki/Q277979"
+  },
+  "Naltrexone": {
+    "descriptions": {
+      "en_us": "medication used in the management of alcohol and opioid use disorders"
+    },
+    "source": "https://www.wikidata.org/wiki/Q409587"
+  },
+  "Nimetazepam": {
+    "descriptions": {
+      "en_us": "benzodiazepine sedative"
+    },
+    "source": "https://www.wikidata.org/wiki/Q6149812"
+  },
+  "Nitrazepam": {
+    "descriptions": {
+      "en_us": "benzodiazepine sedative"
+    },
+    "source": "https://www.wikidata.org/wiki/Q410078"
+  },
+  "Nordazepam": {
+    "descriptions": {
+      "en_us": "benzodiazepine derivative medication"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3180288"
+  },
+  "Olanzapine": {
+    "descriptions": {
+      "en_us": "atypical antipsychotic used for the treatment of acute mania, schizophrenia, and other psychotic disorders in adults"
+    },
+    "source": "https://www.wikidata.org/wiki/Q201872"
+  },
+  "Oxazepam": {
+    "descriptions": {
+      "en_us": "benzodiazepine sedative"
+    },
+    "source": "https://www.wikidata.org/wiki/Q412299"
+  },
+  "Paliperidone": {
+    "descriptions": {
+      "zh_cn": "非典型抗精神失常药",
+      "zh_tw": "非典型抗精神失常药"
+    },
+    "source": "https://www.wikidata.org/wiki/Q423292"
+  },
+  "Paroxetine": {
+    "descriptions": {
+      "zh_tw": "抗抑郁药物"
+    },
+    "source": "https://www.wikidata.org/wiki/Q408471"
+  },
+  "Pentazocine": {
+    "descriptions": {
+      "en_us": "opioid medication"
+    },
+    "source": "https://www.wikidata.org/wiki/Q415793"
+  },
+  "Perphenazine": {
+    "descriptions": {
+      "en_us": "antipsychotic medication"
+    },
+    "source": "https://www.wikidata.org/wiki/Q423520"
+  },
+  "Phenazepam": {
+    "descriptions": {
+      "en_us": "benzodiazepine sedative"
+    },
+    "source": "https://www.wikidata.org/wiki/Q421138"
+  },
+  "Phenytoin": {
+    "descriptions": {
+      "en_us": "anti-seizure medication"
+    },
+    "source": "https://www.wikidata.org/wiki/Q410400"
+  },
+  "Prazepam": {
+    "descriptions": {
+      "en_us": "benzodiazepine sedative"
+    },
+    "source": "https://www.wikidata.org/wiki/Q2149443"
+  },
+  "Quinupramine": {
+    "descriptions": {
+      "en_us": "tricyclic antidepressant"
+    },
+    "source": "https://www.wikidata.org/wiki/Q7272541"
+  },
+  "Safinamide": {
+    "descriptions": {
+      "en_us": "drug indicated for the treatment of Parkinson's disease"
+    },
+    "source": "https://www.wikidata.org/wiki/Q2211523"
+  },
+  "Sertraline": {
+    "descriptions": {
+      "zh_cn": "SSRI类抗抑郁药",
+      "zh_tw": "SSRI类抗抑郁药"
+    },
+    "source": "https://www.wikidata.org/wiki/Q407617"
+  },
+  "Solriamfetol": {
+    "descriptions": {
+      "en_us": "a medicine for alertness"
+    },
+    "source": "https://www.wikidata.org/wiki/Q39059979"
+  },
+  "Stiripentol": {
+    "descriptions": {
+      "en_us": "anticonvulsant medication"
+    },
+    "source": "https://www.wikidata.org/wiki/Q412182"
+  },
+  "Topiramate": {
+    "descriptions": {
+      "en_us": "an anticonvulsant (antiepilepsy) drug",
+      "zh_cn": "抗驚厥藥（抗癲癇藥）",
+      "zh_tw": "抗驚厥藥（抗癲癇藥）"
+    },
+    "source": "https://www.wikidata.org/wiki/Q221174"
+  },
+  "Trazodone": {
+    "descriptions": {
+      "en_us": "chemical compound, antidepressant medication"
+    },
+    "source": "https://www.wikidata.org/wiki/Q411457"
+  },
+  "Triazolam": {
+    "descriptions": {
+      "en_us": "benzodiazepine class medication"
+    },
+    "source": "https://www.wikidata.org/wiki/Q412143"
+  },
+  "Vigabatrin": {
+    "descriptions": {
+      "en_us": "an antiepileptic drug"
+    },
+    "source": "https://www.wikidata.org/wiki/Q421663"
+  },
+  "Vinylbital": {
+    "descriptions": {
+      "zh_cn": "立体异构体集合",
+      "zh_tw": "立体异构体集合"
+    },
+    "source": "https://www.wikidata.org/wiki/Q410157"
+  },
+  "Vortioxetine": {
+    "descriptions": {
+      "zh_cn": "抗抑郁药物",
+      "zh_tw": "抗抑郁药物"
+    },
+    "source": "https://www.wikidata.org/wiki/Q3563148"
+  }
+}

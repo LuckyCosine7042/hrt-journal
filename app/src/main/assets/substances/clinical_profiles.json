@@ -1,0 +1,638 @@
+{
+  "Sertraline": {
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7b5c29ff-25c8-4b68-844d-b8e95be7d09b",
+    "zh_cn": {
+      "summary": "SSRI 用于抑郁症，也可用于某些焦虑相关疾病，例如惊恐障碍和强迫症。疗效通常需要一段时间观察。",
+      "felt": "有人会感觉恶心、腹泻、手抖或出汗变多，也可能出现性欲或性功能变化。",
+      "safety": "初期或调整治疗后若明显烦躁、情绪恶化或出现自伤念头，应尽快联系医疗人员。"
+    },
+    "en_us": {
+      "summary": "An SSRI used for depression and conditions including panic disorder and OCD. Benefits can take time to assess.",
+      "felt": "Nausea, loose stools, tremor, increased sweating and changes in sexual function can occur.",
+      "safety": "Seek prompt help for marked agitation, worsening mood or thoughts of self-harm."
+    },
+    "zh_tw": {
+      "summary": "SSRI 用于抑郁癥，也可用于某些焦慮相關疾病，例如驚恐障礙和強迫癥。療效通常需要一段時間觀察。",
+      "felt": "有人會感覺惡心、腹瀉、手抖或出汗變多，也可能出現性欲或性功能變化。",
+      "safety": "初期或調整治療后若明顯煩躁、情緒惡化或出現自傷念頭，應盡快聯系醫療人員。"
+    }
+  },
+  "Fluoxetine": {
+    "source": "https://www.nhs.uk/medicines/fluoxetine/",
+    "zh_cn": {
+      "summary": "SSRI 抗抑郁药，也用于强迫症等疾病。它及活性代谢物在体内停留较久，换药时仍可能有相互作用。",
+      "felt": "有人会出现胃部不适、头痛、睡眠改变、头晕或性功能变化。",
+      "safety": "换用其他抗抑郁药前要核对相互作用和转换安排。"
+    },
+    "en_us": {
+      "summary": "An SSRI used for depression and conditions such as OCD. Its active metabolite persists, which matters when changing medicines.",
+      "felt": "Stomach upset, headache, sleep changes, dizziness and sexual side effects are reported.",
+      "safety": "Check interactions and the transition plan before switching to another antidepressant."
+    },
+    "zh_tw": {
+      "summary": "SSRI 抗抑郁藥，也用于強迫癥等疾病。它及活性代謝物在體內停留較久，換藥時仍可能有相互作用。",
+      "felt": "有人會出現胃部不適、頭痛、睡眠改變、頭暈或性功能變化。",
+      "safety": "換用其他抗抑郁藥前要核對相互作用和轉換安排。"
+    }
+  },
+  "Escitalopram": {
+    "source": "https://www.rdash.nhs.uk/documents/depression-formulary-guidance/",
+    "zh_cn": {
+      "summary": "SSRI，用于抑郁症和广泛性焦虑障碍。治疗初期的体感可能先变化，情绪改善通常需要更长时间。",
+      "felt": "可能出现恶心、出汗增加、失眠或困倦，以及性功能改变。",
+      "safety": "与其他影响心律或血清素的药物同用时，应由医疗人员核对。"
+    },
+    "en_us": {
+      "summary": "An SSRI used for depression and generalized anxiety disorder. Early side effects and improvement can occur on different timelines.",
+      "felt": "Nausea, sweating, sleep changes and sexual side effects can occur.",
+      "safety": "Review co-medications that affect heart rhythm or serotonin with a clinician."
+    },
+    "zh_tw": {
+      "summary": "SSRI，用于抑郁癥和廣泛性焦慮障礙。治療初期的體感可能先變化，情緒改善通常需要更長時間。",
+      "felt": "可能出現惡心、出汗增加、失眠或困倦，以及性功能改變。",
+      "safety": "與其他影響心律或血清素的藥物同用時，應由醫療人員核對。"
+    }
+  },
+  "Citalopram": {
+    "source": "https://www.rdash.nhs.uk/documents/depression-formulary-guidance/",
+    "zh_cn": {
+      "summary": "SSRI 抗抑郁药，主要用于抑郁症。与艾司西酞普兰是不同的药品条目。",
+      "felt": "可能出现恶心、出汗、睡眠改变或性功能变化。",
+      "safety": "有延长心电图 QT 间期的风险，心律异常和其他影响心律的药物值得单独核对。"
+    },
+    "en_us": {
+      "summary": "An SSRI used primarily for depression. Citalopram and escitalopram are separate medicines.",
+      "felt": "Nausea, sweating, sleep changes and sexual side effects can occur.",
+      "safety": "Its QT-interval risk matters when evaluating arrhythmia and other medicines that affect heart rhythm."
+    },
+    "zh_tw": {
+      "summary": "SSRI 抗抑郁藥，主要用于抑郁癥。與艾司西酞普蘭是不同的藥品條目。",
+      "felt": "可能出現惡心、出汗、睡眠改變或性功能變化。",
+      "safety": "有延長心電圖 QT 間期的風險，心律異常和其他影響心律的藥物值得單獨核對。"
+    }
+  },
+  "Paroxetine": {
+    "source": "https://medlineplus.gov/druginfo/meds/a698032.html",
+    "zh_cn": {
+      "summary": "SSRI，处方用途包括抑郁症、惊恐障碍、强迫症和部分焦虑障碍。",
+      "felt": "可能感到困倦或睡不好，也可能出现胃肠不适、出汗及性功能变化。",
+      "safety": "突然停药可能出现头晕、异常梦境或感觉异常，停药安排应与开药人员讨论。"
+    },
+    "en_us": {
+      "summary": "An SSRI prescribed for depression and conditions including panic disorder and OCD.",
+      "felt": "Sleep changes, stomach upset, sweating or sexual side effects may occur.",
+      "safety": "Abrupt discontinuation can cause dizziness, unusual dreams and sensory disturbances."
+    },
+    "zh_tw": {
+      "summary": "SSRI，處方用途包括抑郁癥、驚恐障礙、強迫癥和部分焦慮障礙。",
+      "felt": "可能感到困倦或睡不好，也可能出現胃腸不適、出汗及性功能變化。",
+      "safety": "突然停藥可能出現頭暈、異常夢境或感覺異常，停藥安排應與開藥人員討論。"
+    }
+  },
+  "Venlafaxine": {
+    "source": "https://www.rdash.nhs.uk/documents/depression-formulary-guidance/",
+    "zh_cn": {
+      "summary": "SNRI，影响血清素和去甲肾上腺素的再摄取，用于抑郁症及部分焦虑障碍。",
+      "felt": "有些人报告恶心、出汗、口干、睡眠改变或性功能变化。",
+      "safety": "血压可能升高；漏服或突然停药后也可能出现不适。"
+    },
+    "en_us": {
+      "summary": "An SNRI used for depression and some anxiety disorders.",
+      "felt": "Nausea, sweating, dry mouth, changes in sleep or sexual side effects may occur.",
+      "safety": "Blood pressure can rise, and symptoms may occur after missed doses or abrupt discontinuation."
+    },
+    "zh_tw": {
+      "summary": "SNRI，影響血清素和去甲腎上腺素的再攝取，用于抑郁癥及部分焦慮障礙。",
+      "felt": "有些人報告惡心、出汗、口干、睡眠改變或性功能變化。",
+      "safety": "血壓可能升高；漏服或突然停藥后也可能出現不適。"
+    }
+  },
+  "Duloxetine": {
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00628e5e-4c5b-2573-e063-6294a90a0e3b",
+    "zh_cn": {
+      "summary": "SNRI，处方用途还包括部分慢性疼痛和糖尿病周围神经痛。疼痛、睡眠和情绪的变化可以分别记录。",
+      "felt": "可能出现恶心、口干、头晕、头痛、困倦或睡眠改变。",
+      "safety": "存在肝脏疾病或合并用药时，应核对说明书并请医疗人员评估。"
+    },
+    "en_us": {
+      "summary": "An SNRI used for depression, anxiety and certain pain conditions, including diabetic nerve pain.",
+      "felt": "Nausea, dry mouth, dizziness, headache and sleep changes are reported.",
+      "safety": "Prescribing information has precautions for liver disease and drug interactions."
+    },
+    "zh_tw": {
+      "summary": "SNRI，處方用途還包括部分慢性疼痛和糖尿病周圍神經痛。疼痛、睡眠和情緒的變化可以分別記錄。",
+      "felt": "可能出現惡心、口干、頭暈、頭痛、困倦或睡眠改變。",
+      "safety": "存在肝臟疾病或合并用藥時，應核對說明書并請醫療人員評估。"
+    }
+  },
+  "Desvenlafaxine": {
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ff837eb1-24c3-4c63-9b4b-c6b5935a9b47",
+    "zh_cn": {
+      "summary": "SNRI，是文拉法辛的活性代谢物，也作为独立药物用于成人抑郁症。",
+      "felt": "可能出现恶心、头晕、出汗、失眠或困倦，以及性功能变化。",
+      "safety": "血压和停药反应是说明书中的注意事项。"
+    },
+    "en_us": {
+      "summary": "An SNRI and active metabolite of venlafaxine, prescribed separately for depression in adults.",
+      "felt": "Nausea, dizziness, sweating, sleep changes and sexual side effects are reported.",
+      "safety": "The prescribing information highlights blood pressure and discontinuation symptoms."
+    },
+    "zh_tw": {
+      "summary": "SNRI，是文拉法辛的活性代謝物，也作為獨立藥物用于成人抑郁癥。",
+      "felt": "可能出現惡心、頭暈、出汗、失眠或困倦，以及性功能變化。",
+      "safety": "血壓和停藥反應是說明書中的注意事項。"
+    }
+  },
+  "Bupropion": {
+    "source": "https://medlineplus.gov/druginfo/meds/a695033.html",
+    "zh_cn": {
+      "summary": "用于抑郁症和季节性情感障碍；某些制剂用于戒烟。它作用于去甲肾上腺素和多巴胺系统。",
+      "felt": "可能出现口干、失眠、头痛或焦躁。睡眠和注意力变化可分开记录。",
+      "safety": "可增加癫痫发作风险，有相关病史时应由医疗人员评估。"
+    },
+    "en_us": {
+      "summary": "Used for depression and seasonal affective disorder. Some formulations are used for smoking cessation.",
+      "felt": "Dry mouth, insomnia, headache or feeling restless may occur.",
+      "safety": "Seizure risk is an important prescribing consideration."
+    },
+    "zh_tw": {
+      "summary": "用于抑郁癥和季節性情感障礙；某些制劑用于戒煙。它作用于去甲腎上腺素和多巴胺系統。",
+      "felt": "可能出現口干、失眠、頭痛或焦躁。睡眠和注意力變化可分開記錄。",
+      "safety": "可增加癲癇發作風險，有相關病史時應由醫療人員評估。"
+    }
+  },
+  "Mirtazapine": {
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d6fbe837-988a-7c75-e053-2995a90a599a",
+    "zh_cn": {
+      "summary": "用于抑郁症的处方药，和 SSRI 的作用方式不同。",
+      "felt": "困倦、食欲增加和体重变化是有记录的体验。情绪、睡眠和食欲可能在不同时间发生变化。",
+      "safety": "出现明显困倦或其他妨碍日常活动的反应时，联系开药人员。"
+    },
+    "en_us": {
+      "summary": "A prescription antidepressant with a different mechanism from SSRIs.",
+      "felt": "Drowsiness, increased appetite and weight changes are reported. Mood and sleep can change on different timelines.",
+      "safety": "Contact the prescriber if sedation interferes with daily activities."
+    },
+    "zh_tw": {
+      "summary": "用于抑郁癥的處方藥，和 SSRI 的作用方式不同。",
+      "felt": "困倦、食欲增加和體重變化是有記錄的體驗。情緒、睡眠和食欲可能在不同時間發生變化。",
+      "safety": "出現明顯困倦或其他妨礙日常活動的反應時，聯系開藥人員。"
+    }
+  },
+  "Trazodone": {
+    "source": "https://medlineplus.gov/druginfo/meds/a681038.html",
+    "zh_cn": {
+      "summary": "具有血清素相关作用的抗抑郁药。镇静感和情绪改善是不同的体验，可以分别记录。",
+      "felt": "可能出现困倦、头晕、恶心，或站起时眼前发黑。",
+      "safety": "严重晕厥、心跳异常或持续疼痛性勃起需要及时就医。"
+    },
+    "en_us": {
+      "summary": "A serotonergic antidepressant. Sedation and improvement in depression are distinct experiences.",
+      "felt": "Sleepiness, dizziness, nausea or lightheadedness when standing can occur.",
+      "safety": "Seek urgent care for severe fainting, an abnormal heartbeat or a prolonged painful erection."
+    },
+    "zh_tw": {
+      "summary": "具有血清素相關作用的抗抑郁藥。鎮靜感和情緒改善是不同的體驗，可以分別記錄。",
+      "felt": "可能出現困倦、頭暈、惡心，或站起時眼前發黑。",
+      "safety": "嚴重暈厥、心跳異常或持續疼痛性勃起需要及時就醫。"
+    }
+  },
+  "Estradiol": {
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=59a4b68d-a507-4809-a0c8-fd9799986d12",
+    "zh_cn": {
+      "summary": "雌二醇本身是一种雌激素。不同制剂和给药途径的吸收不同，记录时可区分剂型、用药时间与化验时间。",
+      "felt": "说明书记录过乳房触痛、头痛、恶心或局部皮肤不适，具体取决于制剂。",
+      "safety": "胸痛、突然气短或单侧腿肿痛需尽快接受医疗评估。"
+    },
+    "en_us": {
+      "summary": "Estradiol is an estrogen. Formulation and route affect exposure, so treatment records should identify the exact product.",
+      "felt": "Breast tenderness, headache, nausea or application-site irritation can occur, depending on the product.",
+      "safety": "Seek urgent evaluation for chest pain, sudden breathlessness or one-sided leg swelling."
+    },
+    "zh_tw": {
+      "summary": "雌二醇本身是一種雌激素。不同制劑和給藥途徑的吸收不同，記錄時可區分劑型、用藥時間與化驗時間。",
+      "felt": "說明書記錄過乳房觸痛、頭痛、惡心或局部皮膚不適，具體取決于制劑。",
+      "safety": "胸痛、突然氣短或單側腿腫痛需盡快接受醫療評估。"
+    }
+  },
+  "Estradiol valerate": {
+    "source": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/009402s063lbl.pdf",
+    "zh_cn": {
+      "summary": "戊酸雌二醇是雌二醇酯，进入体内后可转化为雌二醇。制剂和给药途径决定如何解读化验与用药记录。",
+      "felt": "说明书记录过乳房触痛、恶心、头痛或情绪变化。体感与血检结果应分别记录。",
+      "safety": "注意雌激素相关的血栓警示；出现突然气短、胸痛或单侧腿肿痛要就医。"
+    },
+    "en_us": {
+      "summary": "Estradiol valerate is an ester that releases estradiol. The exact formulation and route matter when interpreting records.",
+      "felt": "Breast tenderness, nausea, headache or mood changes have been reported. Record symptoms separately from lab values.",
+      "safety": "Estrogen labeling warns about blood clots. Seek urgent help for sudden breathlessness, chest pain or unilateral leg swelling."
+    },
+    "zh_tw": {
+      "summary": "戊酸雌二醇是雌二醇酯，進入體內后可轉化為雌二醇。制劑和給藥途徑決定如何解讀化驗與用藥記錄。",
+      "felt": "說明書記錄過乳房觸痛、惡心、頭痛或情緒變化。體感與血檢結果應分別記錄。",
+      "safety": "注意雌激素相關的血栓警示；出現突然氣短、胸痛或單側腿腫痛要就醫。"
+    }
+  },
+  "Estradiol cypionate": {
+    "source": "https://dailymed.nlm.nih.gov/dailymed/downloadpdffile.cfm?setId=9a4229fd-fecd-4ac1-9c4f-6d442533457f",
+    "zh_cn": {
+      "summary": "环戊丙酸雌二醇是长效雌二醇酯，常见于油性注射制剂。与戊酸雌二醇是不同制剂，记录时应区分。",
+      "felt": "说明书列出的部分体验包括乳房触痛、头痛、恶心和情绪变化。",
+      "safety": "出现血栓相关症状，例如突然气短或单侧腿肿痛，要及时就医。"
+    },
+    "en_us": {
+      "summary": "Estradiol cypionate is a long-acting estradiol ester available as an oil-based injection. It is distinct from estradiol valerate.",
+      "felt": "Breast tenderness, headache, nausea and mood changes are described in the label.",
+      "safety": "Seek urgent care for possible clot symptoms such as sudden breathlessness or unilateral leg swelling."
+    },
+    "zh_tw": {
+      "summary": "環戊丙酸雌二醇是長效雌二醇酯，常見于油性注射制劑。與戊酸雌二醇是不同制劑，記錄時應區分。",
+      "felt": "說明書列出的部分體驗包括乳房觸痛、頭痛、惡心和情緒變化。",
+      "safety": "出現血栓相關癥狀，例如突然氣短或單側腿腫痛，要及時就醫。"
+    }
+  },
+  "Spironolactone": {
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0fed2822-3a03-4b64-9857-c682fcd462bc",
+    "zh_cn": {
+      "summary": "螺内酯是一种保钾利尿剂，也有抗雄激素作用。记录血压、电解质化验与体感时宜分别标注。",
+      "felt": "可能出现排尿增多、头晕、疲倦或乳房不适。",
+      "safety": "高钾是重要风险。肾功能、钾补充剂及相关合用药物需要核对。"
+    },
+    "en_us": {
+      "summary": "A potassium-sparing diuretic with antiandrogen activity. Blood pressure and lab results are useful alongside symptom records.",
+      "felt": "More frequent urination, dizziness, fatigue or breast discomfort may occur.",
+      "safety": "High potassium is a major risk, especially with kidney problems or other potassium-raising medicines."
+    },
+    "zh_tw": {
+      "summary": "螺內酯是一種保鉀利尿劑，也有抗雄激素作用。記錄血壓、電解質化驗與體感時宜分別標注。",
+      "felt": "可能出現排尿增多、頭暈、疲倦或乳房不適。",
+      "safety": "高鉀是重要風險。腎功能、鉀補充劑及相關合用藥物需要核對。"
+    }
+  },
+  "Cyproterone acetate": {
+    "source": "https://www.medicines.org.uk/emc/product/15996/smpc",
+    "zh_cn": {
+      "summary": "醋酸环丙孕酮具有抗雄激素和孕激素活性，处方适应症及警示因地区而异。",
+      "felt": "说明书记录过疲倦、情绪低落和性欲变化。",
+      "safety": "需关注脑膜瘤和肝损伤警示，特别是有相关病史时。"
+    },
+    "en_us": {
+      "summary": "Cyproterone acetate has antiandrogen and progestogenic actions. Indications and warnings vary by country.",
+      "felt": "Fatigue, low mood and changes in libido are listed in product information.",
+      "safety": "Its product information warns about meningioma and liver injury."
+    },
+    "zh_tw": {
+      "summary": "醋酸環丙孕酮具有抗雄激素和孕激素活性，處方適應癥及警示因地區而異。",
+      "felt": "說明書記錄過疲倦、情緒低落和性欲變化。",
+      "safety": "需關注腦膜瘤和肝損傷警示，特別是有相關病史時。"
+    }
+  },
+  "Pregabalin": {
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3ab4efb3-1ae5-2504-e063-6294a90a6d1d",
+    "zh_cn": {
+      "summary": "普瑞巴林属于加巴喷丁类药物，可用于部分神经病理性疼痛和癫痫辅助治疗。",
+      "felt": "说明书记录过头晕、嗜睡、视物模糊、注意力变差和水肿。",
+      "safety": "与苯二氮䓬类、阿片类或其他中枢抑制剂合用时可能发生危及生命的呼吸抑制。"
+    },
+    "en_us": {
+      "summary": "A gabapentinoid used for certain neuropathic pain conditions and as an adjunct for seizures.",
+      "felt": "Dizziness, sleepiness, blurred vision, poor concentration and swelling have been reported.",
+      "safety": "Respiratory depression can be life-threatening when combined with opioids, benzodiazepines or other CNS depressants."
+    },
+    "community": {
+      "url": "https://psychonautwiki.org/wiki/Pregabalin#Subjective_effects",
+      "zh_cn": "有人形容身体放松、困倦，或动作变得不协调。社区报告中的强弱差异很大。",
+      "en_us": "Reports describe bodily relaxation, sleepiness or less steady coordination, with wide variation between accounts.",
+      "zh_tw": "有人形容身體放松、困倦，或動作變得不協調。社區報告中的強弱差異很大。"
+    },
+    "zh_tw": {
+      "summary": "普瑞巴林屬于加巴噴丁類藥物，可用于部分神經病理性疼痛和癲癇輔助治療。",
+      "felt": "說明書記錄過頭暈、嗜睡、視物模糊、注意力變差和水腫。",
+      "safety": "與苯二氮䓬類、阿片類或其他中樞抑制劑合用時可能發生危及生命的呼吸抑制。"
+    }
+  },
+  "Clonazepam": {
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=939dee35-3987-4ce2-9985-3751ceffa20e",
+    "zh_cn": {
+      "summary": "氯硝西泮是苯二氮䓬类处方药，用于部分癫痫发作及惊恐障碍。",
+      "felt": "可能出现嗜睡、动作不协调、反应变慢或记忆受影响。",
+      "safety": "与阿片类、酒精或其他中枢抑制剂可能产生严重镇静和呼吸抑制。持续使用后突然停药也有风险。"
+    },
+    "en_us": {
+      "summary": "A benzodiazepine prescribed for some seizure disorders and panic disorder.",
+      "felt": "Sleepiness, poor coordination, slower reactions and problems with memory may occur.",
+      "safety": "Combining with opioids, alcohol or other CNS depressants can suppress breathing. Abrupt withdrawal also carries risks."
+    },
+    "community": {
+      "url": "https://psychonautwiki.org/wiki/Clonazepam#Subjective_effects",
+      "zh_cn": "有报告提到紧张感减轻，也有人记下反应变慢、异常困倦或事后想不起经过。",
+      "en_us": "Accounts describe reduced tension alongside slowed reactions, marked sleepiness or gaps in recall.",
+      "zh_tw": "有報告提到緊張感減輕，也有人記下反應變慢、異常困倦或事后想不起經過。"
+    },
+    "zh_tw": {
+      "summary": "氯硝西泮是苯二氮䓬類處方藥，用于部分癲癇發作及驚恐障礙。",
+      "felt": "可能出現嗜睡、動作不協調、反應變慢或記憶受影響。",
+      "safety": "與阿片類、酒精或其他中樞抑制劑可能產生嚴重鎮靜和呼吸抑制。持續使用后突然停藥也有風險。"
+    }
+  },
+  "Oxycodone": {
+    "source": "https://medlineplus.gov/druginfo/meds/a682132.html",
+    "zh_cn": {
+      "summary": "羟考酮是用于重度疼痛的处方阿片类镇痛药。有不同释放特性的制剂，药名相同也应记录具体剂型。",
+      "felt": "可能出现嗜睡、头晕、恶心、瘙痒和便秘。",
+      "safety": "阿片类会抑制呼吸，与氯硝西泮等镇静药或酒精合用时危险更高。呼吸变慢或叫不醒属于急症。"
+    },
+    "en_us": {
+      "summary": "A prescription opioid for severe pain. Products with different release properties should be distinguished in records.",
+      "felt": "Sleepiness, dizziness, nausea, itching or constipation may occur.",
+      "safety": "Breathing can slow dangerously, especially with sedatives or alcohol. Unresponsiveness or abnormal breathing is an emergency."
+    },
+    "community": {
+      "url": "https://en.psychonautwiki.org/wiki/Oxycodone#Subjective_effects",
+      "zh_cn": "社区资料中有人描述镇静、皮肤发痒和恶心。困倦程度无法用来判断呼吸是否安全。",
+      "en_us": "Community reports include sedation, itching and nausea. How sleepy someone feels does not indicate whether their breathing is safe.",
+      "zh_tw": "社區資料中有人描述鎮靜、皮膚發癢和惡心。困倦程度無法用來判斷呼吸是否安全。"
+    },
+    "zh_tw": {
+      "summary": "羥考酮是用于重度疼痛的處方阿片類鎮痛藥。有不同釋放特性的制劑，藥名相同也應記錄具體劑型。",
+      "felt": "可能出現嗜睡、頭暈、惡心、瘙癢和便秘。",
+      "safety": "阿片類會抑制呼吸，與氯硝西泮等鎮靜藥或酒精合用時危險更高。呼吸變慢或叫不醒屬于急癥。"
+    }
+  },
+  "Diphenhydramine": {
+    "source": "https://medlineplus.gov/druginfo/meds/a682539.html",
+    "zh_cn": {
+      "summary": "苯海拉明是有镇静作用的第一代抗组胺药，见于部分过敏和感冒药，复方产品可能含同一成分。",
+      "felt": "可能出现困倦、口干和头晕。明显混乱或幻觉可能提示中毒。",
+      "safety": "怀疑过量时应及时求助，尤其是出现心跳异常、抽搐或意识改变时。"
+    },
+    "en_us": {
+      "summary": "A sedating first-generation antihistamine found in some allergy and cold remedies. Combination products may contain the same ingredient.",
+      "felt": "Sleepiness, dry mouth or dizziness can occur. Marked confusion or hallucinations can indicate toxicity.",
+      "safety": "Seek urgent help for a suspected overdose, especially with an abnormal heartbeat, seizures or altered consciousness."
+    },
+    "community": {
+      "url": "https://en.psychonautwiki.org/wiki/Diphenhydramine#Subjective_effects",
+      "zh_cn": "社区资料记录过困倦、思路混乱、记忆断片和幻觉。出现明显意识变化应按可能中毒处理。",
+      "en_us": "Community reports describe sleepiness, disorganized thinking, memory gaps and hallucinations. Marked mental changes can indicate poisoning.",
+      "zh_tw": "社區資料記錄過困倦、思路混亂、記憶斷片和幻覺。出現明顯意識變化應按可能中毒處理。"
+    },
+    "zh_tw": {
+      "summary": "苯海拉明是有鎮靜作用的第一代抗組胺藥，見于部分過敏和感冒藥，復方產品可能含同一成分。",
+      "felt": "可能出現困倦、口干和頭暈。明顯混亂或幻覺可能提示中毒。",
+      "safety": "懷疑過量時應及時求助，尤其是出現心跳異常、抽搐或意識改變時。"
+    }
+  },
+  "Fluvoxamine": {
+    "source": "https://medlineplus.gov/druginfo/meds/a695004.html",
+    "zh_cn": {
+      "summary": "SSRI，常用于治疗强迫症，也用于社交焦虑；部分地区也用于抑郁症。",
+      "felt": "可能感觉恶心、困倦、紧张、出汗增多，或出现睡眠和性功能改变。",
+      "safety": "联用药物可能相互影响。若新出现严重躁动、发热、意识混乱或肌肉僵硬，需尽快就医。"
+    },
+    "en_us": {
+      "summary": "An SSRI used for obsessive-compulsive disorder and social anxiety and, in some settings, depression.",
+      "felt": "Nausea, sleepiness, nervousness, sweating and changes in sleep or sexual function can occur.",
+      "safety": "Check potential interactions. Severe agitation, fever, confusion or muscle stiffness needs urgent assessment."
+    },
+    "zh_tw": {
+      "summary": "SSRI，常用于治療強迫癥，也用于社交焦慮；部分地區也用于抑郁癥。",
+      "felt": "可能感覺惡心、困倦、緊張、出汗增多，或出現睡眠和性功能改變。",
+      "safety": "聯用藥物可能相互影響。若新出現嚴重躁動、發熱、意識混亂或肌肉僵硬，需盡快就醫。"
+    }
+  },
+  "Vortioxetine": {
+    "source": "https://medlineplus.gov/druginfo/meds/a614003.html",
+    "zh_cn": {
+      "summary": "作用于血清素系统的抗抑郁药，用于成人抑郁症。",
+      "felt": "可有恶心、便秘或呕吐；部分人会注意到性欲或性功能变化。",
+      "safety": "和其他影响血清素的药物合用可能增加血清素综合征风险，也应注意异常出血。"
+    },
+    "en_us": {
+      "summary": "A serotonin-modulating antidepressant used for major depression in adults.",
+      "felt": "Nausea, constipation or vomiting may occur, and some people notice changes in sexual function.",
+      "safety": "Other serotonergic medicines can increase the risk of serotonin syndrome. Unusual bleeding also warrants attention."
+    },
+    "zh_tw": {
+      "summary": "作用于血清素系統的抗抑郁藥，用于成人抑郁癥。",
+      "felt": "可有惡心、便秘或嘔吐；部分人會注意到性欲或性功能變化。",
+      "safety": "和其他影響血清素的藥物合用可能增加血清素綜合征風險，也應注意異常出血。"
+    }
+  },
+  "Amitriptyline": {
+    "source": "https://www.nhs.uk/medicines/amitriptyline-for-pain/",
+    "zh_cn": {
+      "summary": "三环类抗抑郁药。除抑郁症外，在某些情况下也用于神经性疼痛或预防偏头痛。",
+      "felt": "可能出现困倦、口干、便秘，或站起时头晕。",
+      "safety": "摄入过量可严重影响心率和意识。疑似过量需立即求助。"
+    },
+    "en_us": {
+      "summary": "A tricyclic antidepressant also used for some forms of nerve pain and to prevent migraine.",
+      "felt": "Sleepiness, dry mouth, constipation and dizziness on standing can occur.",
+      "safety": "Overdose can seriously affect heart rhythm and consciousness. Suspected overdose needs immediate help."
+    },
+    "zh_tw": {
+      "summary": "三環類抗抑郁藥。除抑郁癥外，在某些情況下也用于神經性疼痛或預防偏頭痛。",
+      "felt": "可能出現困倦、口干、便秘，或站起時頭暈。",
+      "safety": "攝入過量可嚴重影響心率和意識。疑似過量需立即求助。"
+    }
+  },
+  "Nortriptyline": {
+    "source": "https://www.medicines.org.uk/emc/product/13905/smpc",
+    "zh_cn": {
+      "summary": "三环类抗抑郁药。与阿米替林有关联，但它是单独的药物条目。",
+      "felt": "可能出现口干、便秘、视物模糊、困倦或头晕。",
+      "safety": "有心律和药物相互作用方面的风险。出现昏厥或心跳明显不规则需要评估。"
+    },
+    "en_us": {
+      "summary": "A tricyclic antidepressant related to amitriptyline, listed as a separate medicine.",
+      "felt": "Dry mouth, constipation, blurred vision, sleepiness or dizziness can occur.",
+      "safety": "Heart rhythm and interaction risks are important. Fainting or a markedly irregular heartbeat needs assessment."
+    },
+    "zh_tw": {
+      "summary": "三環類抗抑郁藥。與阿米替林有關聯，但它是單獨的藥物條目。",
+      "felt": "可能出現口干、便秘、視物模糊、困倦或頭暈。",
+      "safety": "有心律和藥物相互作用方面的風險。出現昏厥或心跳明顯不規則需要評估。"
+    }
+  },
+  "Clomipramine": {
+    "source": "https://medlineplus.gov/druginfo/meds/a697002.html",
+    "zh_cn": {
+      "summary": "用于强迫症的三环类药物。症状改善通常需要数周观察。",
+      "felt": "可能出现口干、困倦、头晕、恶心、便秘或性功能变化。",
+      "safety": "与某些药物联用可能引起严重反应。若出现抽搐、昏厥或心跳明显不规则，应尽快求助。"
+    },
+    "en_us": {
+      "summary": "A tricyclic medicine used for obsessive-compulsive disorder. Changes in symptoms may take weeks to assess.",
+      "felt": "Dry mouth, sleepiness, dizziness, nausea, constipation or sexual changes can occur.",
+      "safety": "Some interactions can be serious. Seizures, fainting or a markedly irregular heartbeat require prompt help."
+    },
+    "zh_tw": {
+      "summary": "用于強迫癥的三環類藥物。癥狀改善通常需要數周觀察。",
+      "felt": "可能出現口干、困倦、頭暈、惡心、便秘或性功能變化。",
+      "safety": "與某些藥物聯用可能引起嚴重反應。若出現抽搐、昏厥或心跳明顯不規則，應盡快求助。"
+    }
+  },
+  "Progesterone": {
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5743b2e4-093f-c59a-e063-6394a90aae2b",
+    "zh_cn": {
+      "summary": "天然孕酮是孕激素的一种。此处参考口服微粒化孕酮说明书，常见获批用途包括某些情况下的子宫内膜保护。",
+      "felt": "说明书记载短暂的头晕和困倦，也可能出现乳房触痛或头痛。",
+      "safety": "这些资料来自特定适应证。用于性别肯定医疗时，说明书不足以预测长期获益或个人体验。"
+    },
+    "en_us": {
+      "summary": "Progesterone is a progestogen. The linked oral micronized formulation is used for indications including endometrial protection in some settings.",
+      "felt": "The label describes transient dizziness and sleepiness. Breast tenderness or headache can also occur.",
+      "safety": "The label covers specific approved indications and cannot establish long-term benefits or individual experiences in gender-affirming care."
+    },
+    "zh_tw": {
+      "summary": "天然孕酮是孕激素的一種。此處參考口服微粒化孕酮說明書，常見獲批用途包括某些情況下的子宮內膜保護。",
+      "felt": "說明書記載短暫的頭暈和困倦，也可能出現乳房觸痛或頭痛。",
+      "safety": "這些資料來自特定適應證。用于性別肯定醫療時，說明書不足以預測長期獲益或個人體驗。"
+    }
+  },
+  "Medroxyprogesterone acetate": {
+    "source": "https://medlineplus.gov/druginfo/meds/a682470.html",
+    "zh_cn": {
+      "summary": "合成孕激素。口服制剂用于部分月经相关疾病，也可用于特定雌激素治疗中的子宫内膜保护。",
+      "felt": "可能出现乳房触痛、头痛、胃部不适或出血模式变化。",
+      "safety": "此处参考口服制剂。注射制剂有不同用途和风险，需要另外核对说明书。"
+    },
+    "en_us": {
+      "summary": "A synthetic progestogen. Oral formulations are used for some menstrual conditions and for endometrial protection in specific estrogen regimens.",
+      "felt": "Breast tenderness, headaches, stomach upset or a change in bleeding pattern may occur.",
+      "safety": "This reference is for tablets. Injectable formulations have different uses and risks, which need their own reference."
+    },
+    "zh_tw": {
+      "summary": "合成孕激素。口服制劑用于部分月經相關疾病，也可用于特定雌激素治療中的子宮內膜保護。",
+      "felt": "可能出現乳房觸痛、頭痛、胃部不適或出血模式變化。",
+      "safety": "此處參考口服制劑。注射制劑有不同用途和風險，需要另外核對說明書。"
+    }
+  },
+  "Estradiol benzoate": {
+    "source": "https://mtf.wiki/zh-cn/docs/medicine/estrogen/injection/estrogen-injection",
+    "zh_cn": {
+      "summary": "一种雌二醇酯。部分地区有注射制剂，油溶液和混悬液需要分开理解。",
+      "felt": "缺少足以把主观体验单独归因于这种雌二醇酯的可靠资料。",
+      "safety": "这一来源汇总了制剂和研究资料。不同酯型或剂型的资料不能直接互换。"
+    },
+    "en_us": {
+      "summary": "An estradiol ester available in some injectable preparations. Oil solutions and suspensions require separate references.",
+      "felt": "Reliable data isolating subjective experiences specific to this ester are sparse.",
+      "safety": "The linked resource covers formulations and studies. Findings are not interchangeable across esters and formulations."
+    },
+    "zh_tw": {
+      "summary": "一種雌二醇酯。部分地區有注射制劑，油溶液和混懸液需要分開理解。",
+      "felt": "缺少足以把主觀體驗單獨歸因于這種雌二醇酯的可靠資料。",
+      "safety": "這一來源匯總了制劑和研究資料。不同酯型或劑型的資料不能直接互換。"
+    }
+  },
+  "Estradiol enanthate": {
+    "source": "https://tfsci.mtf.wiki/zh-cn/articles/injectable-e2-meta-analysis/",
+    "zh_cn": {
+      "summary": "一种长效雌二醇酯，在部分地区与孕激素同制于复方注射剂。",
+      "felt": "现有资料主要记录血药浓度。复方中的其他成分也可能影响个人感受。",
+      "safety": "来源是社区整理的研究汇总。若使用复方，应按包装核对全部成分和相应说明书。"
+    },
+    "en_us": {
+      "summary": "A long-acting estradiol ester found in some combination injectables with a progestogen.",
+      "felt": "Available data focus on measured levels. Other ingredients in combination products can also influence personal experiences.",
+      "safety": "The reference is a community research review. Check the ingredients and leaflet for the exact combination product."
+    },
+    "zh_tw": {
+      "summary": "一種長效雌二醇酯，在部分地區與孕激素同制于復方注射劑。",
+      "felt": "現有資料主要記錄血藥濃度。復方中的其他成分也可能影響個人感受。",
+      "safety": "來源是社區整理的研究匯總。若使用復方，應按包裝核對全部成分和相應說明書。"
+    }
+  },
+  "Estradiol undecylate": {
+    "source": "https://tfsci.mtf.wiki/zh-cn/articles/injectable-e2-meta-analysis/",
+    "zh_cn": {
+      "summary": "一种长效雌二醇酯。公开报道主要涉及特定的油性注射制剂。",
+      "felt": "现有资料不足以描述这种酯型常见的主观体验。",
+      "safety": "参考资料中的历史研究适用于当时的具体制剂，不能据此推定其他产品或个人的反应。"
+    },
+    "en_us": {
+      "summary": "A long-acting estradiol ester. Published data mainly describe specific oil-based injections.",
+      "felt": "Available data are insufficient to characterize typical subjective experiences for this ester.",
+      "safety": "The historical studies apply to the preparations investigated and cannot predict effects of other products or individual responses."
+    },
+    "zh_tw": {
+      "summary": "一種長效雌二醇酯。公開報道主要涉及特定的油性注射制劑。",
+      "felt": "現有資料不足以描述這種酯型常見的主觀體驗。",
+      "safety": "參考資料中的歷史研究適用于當時的具體制劑，不能據此推定其他產品或個人的反應。"
+    }
+  },
+  "Diazepam": {
+    "source": "https://medlineplus.gov/druginfo/meds/a682047.html",
+    "zh_cn": {
+      "summary": "苯二氮䓬类药物，用于部分焦虑、肌肉痉挛和癫痫等情况。",
+      "felt": "可能感觉困倦、疲劳、肌肉无力或不稳。",
+      "safety": "与阿片类药物联用可能造成危及生命的呼吸抑制。长期用药后突然停药也有风险。"
+    },
+    "en_us": {
+      "summary": "A benzodiazepine used for some anxiety conditions, muscle spasms and seizures.",
+      "felt": "Sleepiness, tiredness, muscle weakness or unsteadiness may occur.",
+      "safety": "Combining it with opioids can cause life-threatening respiratory depression. Abrupt discontinuation after ongoing use also carries risk."
+    },
+    "community": {
+      "url": "https://psychonautwiki.org/wiki/Diazepam/Summary#Cognitive_effects",
+      "zh_cn": "有报告提到放松或困倦，也有对事情记不清、对风险判断变弱的描述。",
+      "en_us": "Community descriptions include relaxation or sleepiness as well as impaired recall and reduced inhibition.",
+      "zh_tw": "有報告提到放松或困倦，也有對事情記不清、對風險判斷變弱的描述。"
+    },
+    "zh_tw": {
+      "summary": "苯二氮䓬類藥物，用于部分焦慮、肌肉痙攣和癲癇等情況。",
+      "felt": "可能感覺困倦、疲勞、肌肉無力或不穩。",
+      "safety": "與阿片類藥物聯用可能造成危及生命的呼吸抑制。長期用藥后突然停藥也有風險。"
+    }
+  },
+  "Alprazolam": {
+    "source": "https://medlineplus.gov/druginfo/meds/a684001.html",
+    "zh_cn": {
+      "summary": "苯二氮䓬类药物，用于焦虑和惊恐障碍。",
+      "felt": "有人感觉更困、头晕、注意力下降或动作变慢。",
+      "safety": "与阿片类药物联用可能使呼吸变慢，甚至危及生命。长期使用后突然停药也有风险。"
+    },
+    "en_us": {
+      "summary": "A benzodiazepine used for anxiety and panic disorders.",
+      "felt": "Some people feel drowsy or lightheaded or have reduced concentration or slower coordination.",
+      "safety": "Combining it with opioids can cause life-threatening slowing of breathing. Abrupt discontinuation after ongoing use also carries risk."
+    },
+    "community": {
+      "url": "https://psychonautwiki.org/wiki/Alprazolam#Subjective_effects",
+      "zh_cn": "有报告提到紧张感减轻，同时描述困倦、反应变慢或判断力下降。",
+      "en_us": "Accounts mention reduced tension, alongside drowsiness, slowed reactions or impaired judgment.",
+      "zh_tw": "有報告提到緊張感減輕，同時描述困倦、反應變慢或判斷力下降。"
+    },
+    "zh_tw": {
+      "summary": "苯二氮䓬類藥物，用于焦慮和驚恐障礙。",
+      "felt": "有人感覺更困、頭暈、注意力下降或動作變慢。",
+      "safety": "與阿片類藥物聯用可能使呼吸變慢，甚至危及生命。長期使用后突然停藥也有風險。"
+    }
+  },
+  "Zolpidem": {
+    "source": "https://medlineplus.gov/druginfo/meds/a693025.html",
+    "zh_cn": {
+      "summary": "非苯二氮䓬类催眠药，用于失眠。普通片与缓释片的特性不同。",
+      "felt": "可能很快感觉困倦，部分人次日仍感到昏沉或头晕。",
+      "safety": "完全清醒前可能发生梦游、进食或驾驶，醒后可能无记忆。出现这种情况应立即联系医疗人员。"
+    },
+    "en_us": {
+      "summary": "A non-benzodiazepine hypnotic for insomnia. Immediate-release and extended-release products differ.",
+      "felt": "Sleepiness can come on quickly. Some people remain drowsy or dizzy the next day.",
+      "safety": "Sleepwalking, eating or driving while not fully awake can occur and may not be remembered. Seek medical advice immediately if this happens."
+    },
+    "community": {
+      "url": "https://psychonautwiki.org/wiki/Zolpidem#Subjective_effects",
+      "zh_cn": "主观报告从单纯困倦到明显迷糊、思路混乱或事后记忆缺失都有。",
+      "en_us": "Accounts range from ordinary sleepiness to pronounced confusion and gaps in recall.",
+      "zh_tw": "主觀報告從單純困倦到明顯迷糊、思路混亂或事后記憶缺失都有。"
+    },
+    "zh_tw": {
+      "summary": "非苯二氮䓬類催眠藥，用于失眠。普通片與緩釋片的特性不同。",
+      "felt": "可能很快感覺困倦，部分人次日仍感到昏沉或頭暈。",
+      "safety": "完全清醒前可能發生夢游、進食或駕駛，醒后可能無記憶。出現這種情況應立即聯系醫療人員。"
+    }
+  }
+}

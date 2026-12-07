@@ -142,6 +142,7 @@ fun AllTimelines(
     windowStart: Instant? = null,
     windowSeconds: Float? = null,
     onTransform: ((zoom: Float, pan: Float, anchor: Float) -> Unit)? = null,
+    prioritizePageScroll: Boolean = false,
 ) {
     val displayedStart = windowStart ?: model.startTime
     val displayedSeconds = windowSeconds ?: model.widthInSeconds
@@ -192,7 +193,7 @@ fun AllTimelines(
     val verticalDistanceFromFinger = LocalDensity.current.run { 60.dp.toPx() }
 
     val transform by rememberUpdatedState(onTransform)
-    val pointing = Modifier.pointerInput(model) {
+    val pointing = Modifier.pointerInput(model, prioritizePageScroll) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
             var scrubbing = false
@@ -214,8 +215,14 @@ fun AllTimelines(
                     event.changes.forEach { it.consume() }
                 } else if (!multitouch && finger != null) {
                     val travel = finger.position - down.position
-                    if (!scrubbing && abs(travel.y) > viewConfiguration.touchSlop && abs(travel.y) > abs(travel.x)) break
-                    if (abs(travel.x) > viewConfiguration.touchSlop) scrubbing = true
+                    val horizontal = abs(travel.x)
+                    val vertical = abs(travel.y)
+                    val slop = viewConfiguration.touchSlop
+                    if (!scrubbing && prioritizePageScroll && vertical > slop && horizontal <= vertical * 1.5f) break
+                    if (!scrubbing && vertical > slop && vertical > horizontal) break
+                    if (horizontal > slop &&
+                        (!prioritizePageScroll || horizontal > vertical * 1.5f)
+                    ) scrubbing = true
                     if (scrubbing || !finger.pressed) {
                         dragPoint = finger.position
                         finger.consume()
@@ -587,10 +594,23 @@ fun DrawScope.drawAxis(
     canvasHeight: Float,
     textPaint: Paint
 ) {
+    val labelSpacing = 10.dp.toPx()
+    val widestLabel = when {
+        axisDrawable.useDates && axisDrawable.widthInSeconds <= 7 * 86_400f -> "12/31 00:00"
+        axisDrawable.useDates -> "12/31"
+        axisDrawable.widthInSeconds < 5 * 60 -> "00:00:00"
+        axisDrawable.widthInSeconds < 3 * 3600 -> "00:00"
+        else -> "00"
+    }
+    val minimumTickSpacing = maxOf(44.dp.toPx(), textPaint.measureText(widestLabel) + labelSpacing)
     val fullHours = fitAxisLabels(
-        ticks = axisDrawable.getFullHours(pixelsPerSec = pixelsPerSec, widthInPixels = canvasWidth),
+        ticks = axisDrawable.getFullHours(
+            pixelsPerSec = pixelsPerSec,
+            widthInPixels = canvasWidth,
+            minLabelSpacingPixels = minimumTickSpacing
+        ),
         width = canvasWidth,
-        spacing = 8.dp.toPx(),
+        spacing = labelSpacing,
         measureText = { textPaint.measureText(it) }
     )
     drawContext.canvas.nativeCanvas.apply {

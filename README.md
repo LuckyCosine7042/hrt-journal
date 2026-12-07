@@ -33,7 +33,7 @@ Debug APK 生成在 `app/build/outputs/apk/debug/app-debug.apk`，应用 ID 为 
 
 ## 应用更新
 
-应用默认从 [版本清单](https://raw.githubusercontent.com/LuckyCosine7042/hrt-journal-updates/main/update.json)读取公开的版本号和发布链接。启动时发现新版本会弹窗，可前往发布页下载或稍后处理。后台约每 12 小时检查一次，系统允许通知时会发出通知。可在「设置 → 应用更新」立即检查或关闭自动检查。APK 可以从 [公开发布页](https://github.com/LuckyCosine7042/hrt-journal/releases/latest)下载。
+从 2.5.0 起，应用在启动时和后台约每 12 小时检查公开版本清单。发现新版会通过当前网络下载 APK，核对 SHA-256、版本、应用标识和签名。打开应用或点更新通知即可进入系统安装确认。首次使用时 Android 可能要求允许此应用安装更新。「设置 → 应用更新」可关闭自动检查和下载，也可手动检查。旧版也可以直接[下载安装包](https://github.com/LuckyCosine7042/hrt-journal/releases/latest/download/app-debug.apk)覆盖安装。
 
 维护者每次提高 `versionCode`、提交并推送 `main` 后，可在具备原调试签名的电脑上运行以下发布命令。脚本会构建 APK、检查签名、上传到 GitHub Releases，然后更新只包含版本信息和校验值的公开清单。
 

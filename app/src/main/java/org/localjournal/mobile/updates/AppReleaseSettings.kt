@@ -27,7 +27,6 @@ import com.isaakhanimann.journal.BuildConfig
 import com.isaakhanimann.journal.localization.i18n
 import com.isaakhanimann.journal.ui.tabs.journal.experience.components.CardWithTitle
 import com.isaakhanimann.journal.ui.tabs.settings.SettingsButton
-import com.isaakhanimann.journal.ui.utils.rememberOpenLink
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -42,7 +41,6 @@ internal fun AppReleaseSettings() {
     var checking by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<AppRelease?>(null) }
     var status by remember { mutableStateOf<String?>(null) }
-    val openLink = rememberOpenLink()
     val scope = rememberCoroutineScope()
     var notificationsEnabled by remember { mutableStateOf(NotificationManagerCompat.from(context).areNotificationsEnabled()) }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -88,10 +86,7 @@ internal fun AppReleaseSettings() {
         if (checking) LinearProgressIndicator(Modifier.fillMaxWidth())
         status?.let { Text(i18n(it), Modifier.padding(16.dp), style = MaterialTheme.typography.bodySmall) }
         result?.let { release ->
-            Column(Modifier.padding(horizontal = 16.dp)) {
-                Text(i18n("app_update_found", mapOf("version" to release.version)))
-                TextButton(onClick = { openLink(release.url) }) { Text(i18n("app_update_open")) }
-            }
+            StartupUpdateDialog(release) { result = null }
         }
         HorizontalDivider()
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {

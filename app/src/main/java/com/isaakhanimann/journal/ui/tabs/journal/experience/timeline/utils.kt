@@ -20,6 +20,7 @@ package com.isaakhanimann.journal.ui.tabs.journal.experience.timeline
 
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -27,31 +28,28 @@ import androidx.compose.ui.unit.dp
 val journalCurveWidth = 4.dp
 
 val Density.normalStroke: Stroke
-    get() {
-        val width = journalCurveWidth.toPx()
-        return Stroke(
-            width = width,
-            cap = StrokeCap.Round,
-            join = androidx.compose.ui.graphics.StrokeJoin.Round
-        )
-    }
+    get() = curveStroke(PathEffect.cornerPathEffect(6.dp.toPx()))
 
 val Density.strokeWidth: Float get() = journalCurveWidth.toPx()
 
 val Density.dottedStroke: Stroke
-    get() {
-        val length = strokeWidth * 4
-        val space = strokeWidth * 3
-        return Stroke(
-            width = strokeWidth,
-            cap = StrokeCap.Round,
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(space, length))
+    get() = curveStroke(
+        PathEffect.chainPathEffect(
+            outer = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 9.5.dp.toPx())),
+            inner = PathEffect.cornerPathEffect(6.dp.toPx())
         )
-    }
+    )
+
+private fun Density.curveStroke(effect: PathEffect): Stroke = Stroke(
+    width = strokeWidth,
+    cap = StrokeCap.Round,
+    join = StrokeJoin.Round,
+    pathEffect = effect
+)
 
 private val ingestionDotRadiusInDp = 4.dp
 
 val Density.ingestionDotRadius: Float get() = ingestionDotRadiusInDp.toPx()
 
 
-const val shapeAlpha = 0.14f
+const val shapeAlpha = 0.10f

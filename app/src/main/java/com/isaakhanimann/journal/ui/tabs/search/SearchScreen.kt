@@ -44,7 +44,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.lerp
-import com.isaakhanimann.journal.ui.theme.journalAction
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -75,13 +74,17 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.isaakhanimann.journal.localization.i18n
 import com.isaakhanimann.journal.localization.i18nOrDefault
 import com.isaakhanimann.journal.ui.main.bottomBarNestedScroll
 import com.isaakhanimann.journal.ui.main.bottomBarOverlayDp
 import com.isaakhanimann.journal.ui.main.bottomBarOverlayPadding
 import com.isaakhanimann.journal.ui.tabs.search.substancerow.SubstanceRow
+import com.isaakhanimann.journal.ui.theme.libraryCard
+import com.isaakhanimann.journal.ui.theme.JournalTopBar
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.fillMaxSize
 import com.isaakhanimann.journal.ui.theme.JournalTheme
 import com.isaakhanimann.journal.ui.theme.horizontalPadding
 import com.isaakhanimann.journal.ui.utils.categoryNameKey
@@ -89,22 +92,55 @@ import com.isaakhanimann.journal.ui.utils.categoryNameKey
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
-    searchViewModel: SearchViewModel = hiltViewModel(),
+    searchViewModel: SearchViewModel,
     onSubstanceTap: (substanceModel: SubstanceModel) -> Unit,
     onCustomSubstanceTap: (customSubstanceId: Int) -> Unit,
-    navigateToAddCustomSubstanceScreen: () -> Unit
+    navigateToAddCustomSubstanceScreen: () -> Unit,
+    initialCategory: String? = null,
+    onCategoryTap: (String) -> Unit = {},
+    onLeaveCategory: (() -> Unit)? = null
 ) {
     val focusRequester = remember { FocusRequester() }
     var isFocused by remember { mutableStateOf(false) }
     var showAll by rememberSaveable { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
+    val totalCount by searchViewModel.totalCount.collectAsState()
+    val chipCategories by searchViewModel.chipCategoriesFlow.collectAsState()
 
-    val toolbar = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    // Attach the collapsing scroll connection only when its app bar is present.
+    val toolbar = if (initialCategory == null) TopAppBarDefaults.exitUntilCollapsedScrollBehavior() else null
+    val toolbarScroll = if (toolbar != null) {
+        Modifier.bottomBarNestedScroll().nestedScroll(toolbar.nestedScrollConnection)
+    } else {
+        Modifier
+    }
     Scaffold(
         containerColor = org.localjournal.mobile.appearance.wallpaperScaffoldColor(),
-        modifier = Modifier.bottomBarNestedScroll().nestedScroll(toolbar.nestedScrollConnection),
+        modifier = Modifier.fillMaxSize().then(toolbarScroll),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = { MainTabTopAppBar(title = i18n("substances"), scrollBehavior = toolbar) },
+        topBar = {
+            if (toolbar != null) {
+                MainTabTopAppBar(title = i18n("substances"), scrollBehavior = toolbar)
+            } else {
+                JournalTopBar(
+                    title = {
+                        initialCategory?.let { name ->
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(libraryCategoryLabel(name))
+                                chipCategories.firstOrNull { it.rawName == name }?.let {
+                                    CategoryCountText(it.count)
+                                }
+                            }
+                        }
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = { onLeaveCategory?.invoke() }) {
+                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = i18n("common_back"))
+                        }
+                    }
+                )
+            }
+        },
         floatingActionButton = {
             if (!isFocused) {
                 FloatingActionButton(
@@ -117,12 +153,20 @@ fun SearchScreen(
         },
     ) { padding ->
         val searchText by searchViewModel.searchTextFlow.collectAsState()
-        val chipCategories by searchViewModel.chipCategoriesFlow.collectAsState()
         val activeFilters = remember(chipCategories) { chipCategories.filter { it.isActive } }
-        val onFilterTapped = searchViewModel::onFilterTapped
+        val onFilterTapped: (String) -> Unit = { category ->
+            if (onLeaveCategory != null && !showAll && searchText.isBlank() &&
+                activeFilters.singleOrNull()?.rawName == category
+            ) {
+                focusManager.clearFocus()
+                onLeaveCategory()
+            } else {
+                searchViewModel.onFilterTapped(category)
+            }
+        }
         val customColor = searchViewModel.customColor
 
-        Column(modifier = Modifier.padding(padding)) {
+        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             SearchField(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -137,18 +181,25 @@ fun SearchScreen(
             )
 
 
-            val showingCategories = !showAll && searchText.isBlank() && activeFilters.isEmpty()
+            val showingCategories = initialCategory == null && !showAll && searchText.isBlank() && activeFilters.isEmpty()
             Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = showingCategories, onClick = {
                     focusManager.clearFocus()
-                    showAll = false
-                    searchViewModel.clearSearchAndFilters()
+                    if (onLeaveCategory != null) onLeaveCategory()
+                    else {
+                        showAll = false
+                        searchViewModel.clearSearchAndFilters()
+                    }
                 }, label = { Text(i18n("search_browse_categories")) })
                 FilterChip(selected = !showingCategories && showAll && activeFilters.isEmpty() && searchText.isBlank(), onClick = {
                     focusManager.clearFocus()
                     searchViewModel.clearSearchAndFilters()
                     showAll = true
-                }, label = { Text(i18n("search_show_all")) })
+                }, label = {
+                    val count = totalCount
+                    Text(if (count == null) i18n("search_show_all") else
+                        i18n("search_show_all_count", mapOf("count" to count.toString())))
+                })
             }
 
             if (activeFilters.isNotEmpty()) {
@@ -170,22 +221,20 @@ fun SearchScreen(
             if (showingCategories) {
                 if (chipCategories.isEmpty()) LinearProgressIndicator(Modifier.fillMaxWidth())
                 else LazyVerticalGrid(columns = GridCells.Adaptive(148.dp),
-                    modifier = Modifier.padding(horizontal = 12.dp), contentPadding = bottomBarOverlayPadding()) {
+                    modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+                    contentPadding = bottomBarOverlayPadding()) {
                     items(chipCategories, key = { it.rawName }) { category ->
                         LibraryCategoryRow(category, onClick = {
                             focusManager.clearFocus()
-                            showAll = false
-                            searchViewModel.showCategory(category.rawName)
+                            onCategoryTap(category.rawName)
                         })
                     }
                     item(span = { GridItemSpan(maxLineSpan) }) { AddCustomSubstanceButton(navigateToAddCustomSubstanceScreen) }
                 }
             } else {
                 val builtins by searchViewModel.filteredSubstancesFlow.collectAsState()
-                val customs by searchViewModel.filteredCustomSubstancesFlow.collectAsState()
+                val filteredCustomSubstances by searchViewModel.filteredCustomSubstancesFlow.collectAsState()
                 val filteredSubstances = builtins.orEmpty()
-                val filteredCustomSubstances =
-                    if (activeFilters.isEmpty() || activeFilters.any { it.rawName == "custom" }) customs else emptyList()
                 if (builtins == null && filteredCustomSubstances.isEmpty()) {
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                 } else if (filteredSubstances.isEmpty() && filteredCustomSubstances.isEmpty()) {
@@ -194,7 +243,7 @@ fun SearchScreen(
                         navigateToAddCustomSubstanceScreen = navigateToAddCustomSubstanceScreen
                     )
                 } else {
-                    LazyColumn(contentPadding = bottomBarOverlayPadding()) {
+                    LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth(), contentPadding = bottomBarOverlayPadding()) {
                         items(filteredCustomSubstances, key = { "custom_${it.id}" }) { customSubstance ->
                             SubstanceRow(
                                 substanceModel = SubstanceModel(
@@ -207,12 +256,13 @@ fun SearchScreen(
                                     hasSaferUse = false,
                                     hasInteractions = false
                                 ),
+                                cardItem = "custom:${customSubstance.id}",
                                 onTap = { onCustomSubstanceTap(customSubstance.id) }
                             )
                         }
 
                         items(filteredSubstances, key = { it.name }) { substance ->
-                            SubstanceRow(substanceModel = substance, sharedTitle = true, onTap = {
+                            SubstanceRow(substanceModel = substance, onTap = {
                                 onSubstanceTap(substance)
                             })
                         }
@@ -227,22 +277,44 @@ fun SearchScreen(
 
 @Composable
 private fun LibraryCategoryRow(category: CategoryChipModel, onClick: () -> Unit) {
-    val name = if (category.rawName == "custom") i18n("search_custom")
-        else i18nOrDefault(categoryNameKey(category.rawName), category.rawName)
+    val name = libraryCategoryLabel(category.rawName)
     val scheme = MaterialTheme.colorScheme
-    Surface(shape = MaterialTheme.shapes.large, modifier = Modifier.padding(4.dp)) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.padding(4.dp).libraryCard("category:${category.rawName}")
+    ) {
         Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(
             lerp(scheme.surfaceContainerLow, category.color, .18f), scheme.surfaceContainerLow)))
-            .journalAction(onClick).heightIn(min = 88.dp).padding(14.dp),
+            .clickable(onClick = onClick).heightIn(min = 104.dp).padding(14.dp),
             verticalArrangement = Arrangement.SpaceBetween) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Box(Modifier.size(15.dp).background(category.color, CircleShape))
                 Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, Modifier.size(16.dp), tint = scheme.onSurfaceVariant)
             }
-            Text(name, style = MaterialTheme.typography.titleMedium, color = scheme.onSurface)
+            Column {
+                Text(name, style = MaterialTheme.typography.titleMedium, color = scheme.onSurface)
+                CategoryCountText(category.count)
+            }
         }
     }
 }
+
+@Composable
+internal fun CategoryCountText(count: Int) {
+    Text(
+        text = i18n(
+            if (count == 1) "search_category_count_one" else "search_category_count_many",
+            mapOf("count" to count.toString())
+        ),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+@Composable
+private fun libraryCategoryLabel(rawName: String): String =
+    if (rawName == "custom") i18n("search_custom")
+    else i18nOrDefault(categoryNameKey(rawName), rawName)
 
 @Preview
 @Composable

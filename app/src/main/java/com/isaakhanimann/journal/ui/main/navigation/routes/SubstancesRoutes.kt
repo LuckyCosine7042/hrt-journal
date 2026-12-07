@@ -26,13 +26,16 @@ import kotlinx.serialization.Serializable
 data object SubstancesRoute : NavKey
 
 @Serializable
-data class SubstanceRoute(val substanceName: String) : NavKey
+data class LibraryCategoryRoute(val categoryName: String) : NavKey
+
+@Serializable
+data class SubstanceRoute(val substanceName: String, val libraryList: String? = null) : NavKey
 
 @Serializable
 data class CategoryRoute(val categoryName: String) : NavKey
 
 @Serializable
-data class EditCustomSubstanceRoute(val customSubstanceId: Int) : NavKey
+data class EditCustomSubstanceRoute(val customSubstanceId: Int, val libraryList: String? = null) : NavKey
 
 @Serializable
 data object AddCustomSubstanceRoute : NavKey

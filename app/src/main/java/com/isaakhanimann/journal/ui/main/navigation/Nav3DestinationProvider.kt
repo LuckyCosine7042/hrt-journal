@@ -1,5 +1,13 @@
 package com.isaakhanimann.journal.ui.main.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import com.isaakhanimann.journal.ui.theme.LibraryCardKey
+import com.isaakhanimann.journal.ui.theme.LocalLibraryList
+import com.isaakhanimann.journal.ui.theme.revealBounds
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -67,6 +75,7 @@ import com.isaakhanimann.journal.ui.main.navigation.routes.EnhancedMedicationBac
 import com.isaakhanimann.journal.ui.main.navigation.routes.SettingsRoute
 import com.isaakhanimann.journal.ui.main.navigation.routes.HrtTrackerRoute
 import org.localjournal.mobile.hrt.HrtTrackerScreen
+import com.isaakhanimann.journal.ui.main.navigation.routes.LibraryCategoryRoute
 import com.isaakhanimann.journal.ui.main.navigation.routes.StatsRoute
 import com.isaakhanimann.journal.ui.main.navigation.routes.SubstanceColorsRoute
 import com.isaakhanimann.journal.ui.main.navigation.routes.SubstanceCompanionRoute
@@ -125,6 +134,7 @@ import com.isaakhanimann.journal.ui.tabs.safer.SaferHallucinogensScreen
 import com.isaakhanimann.journal.ui.tabs.safer.SaferUseScreen
 import com.isaakhanimann.journal.ui.tabs.safer.VolumetricDosingScreen
 import com.isaakhanimann.journal.ui.tabs.search.SearchScreen
+import com.isaakhanimann.journal.ui.tabs.search.SearchViewModel
 import com.isaakhanimann.journal.ui.tabs.search.custom.AddCustomSubstance
 import com.isaakhanimann.journal.ui.tabs.search.custom.EditCustomSubstance
 import com.isaakhanimann.journal.ui.tabs.search.custom.EditCustomSubstanceViewModel
@@ -154,6 +164,7 @@ import com.isaakhanimann.journal.ui.tabs.settings.customunits.edit.EditCustomUni
 import com.isaakhanimann.journal.ui.tabs.stats.StatsScreen
 import com.isaakhanimann.journal.ui.tabs.stats.substancecompanion.SubstanceCompanionScreen
 import com.isaakhanimann.journal.ui.tabs.stats.substancecompanion.SubstanceCompanionViewModel
+import com.isaakhanimann.journal.ui.utils.rememberOpenLink
 
 /**
  * Registers every app destination with Nav3's key-to-content provider.
@@ -389,57 +400,88 @@ fun nav3EntryProvider(manager: Nav3TabManager, onJournalSaved: () -> Unit) = ent
         SubstanceCompanionScreen(
             navigateToCategoryScreen = { manager.navigate(CategoryRoute(it)) },
             navigateToSubstanceScreen = { manager.navigate(SubstanceRoute(it)) },
-            navigateToIngestion = { manager.navigate(IngestionRoute(it)) },
+            navigateToIngestion = { manager.navigateWithinTab(IngestionRoute(it)) },
             viewModel = hiltViewModel<SubstanceCompanionViewModel, SubstanceCompanionViewModel.Factory>(
                 creationCallback = { it.create(route) }
             )
         )
     }
 
-    entry<SubstancesRoute> {
-        SearchScreen(
-            onSubstanceTap = { manager.navigate(SubstanceRoute(it.name)) },
-            onCustomSubstanceTap = { manager.navigate(EditCustomSubstanceRoute(it)) },
-            navigateToAddCustomSubstanceScreen = { manager.navigate(AddCustomSubstanceRoute) }
-        )
-    }
-    entry<SubstanceRoute> { route ->
-        SubstanceScreen(
-            navigateToDosageExplanationScreen = { manager.navigate(DosageExplanationOnSubstancesTabRoute) },
-            navigateToSaferHallucinogensScreen = { manager.navigate(SaferHallucinogensOnSubstancesTabRoute) },
-            navigateToSaferStimulantsScreen = { manager.navigate(SaferStimulantsOnSubstancesTabRoute) },
-            navigateToExplainTimeline = { manager.navigate(ExplainTimelineOnSubstancesTabRoute) },
-            navigateToCategoryScreen = { manager.navigate(CategoryRoute(it)) },
-            navigateToVolumetricDosingScreen = { manager.navigate(VolumetricDosingOnSubstancesTabRoute) },
-            navigateToArticle = { manager.navigate(SubstancesTabUrlRoute(it)) },
-            navigateToSubstanceScreen = { manager.navigate(SubstanceRoute(it)) },
-            reminderContent = { name, modifier ->
-                SubstanceReminderCard(substanceReminderKey(name), modifier)
-            },
-            viewModel = hiltViewModel<SubstanceViewModel, SubstanceViewModel.Factory>(
-                creationCallback = { it.create(route) }
+    entry<SubstancesRoute>(metadata = libraryMotion(LibraryRole.Root)) {
+        val list = "library"
+        LibraryPage(list = list) {
+            SearchScreen(
+                searchViewModel = hiltViewModel<SearchViewModel, SearchViewModel.Factory>(
+                    creationCallback = { it.create(null) }
+                ),
+                onSubstanceTap = { manager.navigate(SubstanceRoute(it.name, list)) },
+                onCustomSubstanceTap = { manager.navigate(EditCustomSubstanceRoute(it, list)) },
+                navigateToAddCustomSubstanceScreen = { manager.navigate(AddCustomSubstanceRoute) },
+                onCategoryTap = { manager.navigate(LibraryCategoryRoute(it)) }
             )
-        )
+        }
+    }
+    entry<LibraryCategoryRoute>(metadata = libraryMotion(LibraryRole.GridCategory)) { route ->
+        val list = "grid:${route.categoryName}"
+        LibraryPage(list = list, tile = LibraryCardKey("library", "category:${route.categoryName}")) {
+            SearchScreen(
+                searchViewModel = hiltViewModel<SearchViewModel, SearchViewModel.Factory>(
+                    creationCallback = { it.create(route.categoryName) }
+                ),
+                initialCategory = route.categoryName,
+                onSubstanceTap = { manager.navigate(SubstanceRoute(it.name, list)) },
+                onCustomSubstanceTap = { manager.navigate(EditCustomSubstanceRoute(it, list)) },
+                navigateToAddCustomSubstanceScreen = { manager.navigate(AddCustomSubstanceRoute) },
+                onLeaveCategory = { manager.pop() }
+            )
+        }
+    }
+    entry<SubstanceRoute>(metadata = libraryMotion(LibraryRole.Reader)) { route ->
+        LibraryPage(tile = route.libraryList?.let { LibraryCardKey(it, "substance:${route.substanceName}") }) {
+            SubstanceScreen(
+                navigateToDosageExplanationScreen = { manager.navigate(DosageExplanationOnSubstancesTabRoute) },
+                navigateToSaferHallucinogensScreen = { manager.navigate(SaferHallucinogensOnSubstancesTabRoute) },
+                navigateToSaferStimulantsScreen = { manager.navigate(SaferStimulantsOnSubstancesTabRoute) },
+                navigateToExplainTimeline = { manager.navigate(ExplainTimelineOnSubstancesTabRoute) },
+                navigateToCategoryScreen = { manager.navigate(CategoryRoute(it)) },
+                navigateToVolumetricDosingScreen = { manager.navigate(VolumetricDosingOnSubstancesTabRoute) },
+                navigateToArticle = rememberOpenLink(),
+                navigateToSubstanceScreen = { manager.navigate(SubstanceRoute(it)) },
+                reminderContent = { name, modifier ->
+                    SubstanceReminderCard(substanceReminderKey(name), modifier)
+                },
+                viewModel = hiltViewModel<SubstanceViewModel, SubstanceViewModel.Factory>(
+                    creationCallback = { it.create(route) }
+                )
+            )
+        }
     }
     entry<SubstancesTabUrlRoute> { route -> UrlScreen(route.url) { manager.pop() } }
-    entry<CategoryRoute> { route ->
-        CategoryScreen(
-            navigateToURL = { manager.navigate(SubstancesTabUrlRoute(it)) },
-            onSubstanceTap = { manager.navigate(SubstanceRoute(it.name)) },
-            viewModel = hiltViewModel<CategoryViewModel, CategoryViewModel.Factory>(
-                creationCallback = { it.create(route) }
+    entry<CategoryRoute>(metadata = libraryMotion(LibraryRole.RelatedCategory)) { route ->
+        val list = "related:${route.categoryName}"
+        LibraryPage(list = list) {
+            CategoryScreen(
+                navigateToURL = rememberOpenLink(),
+                onSubstanceTap = { manager.navigate(SubstanceRoute(it.name, list)) },
+                viewModel = hiltViewModel<CategoryViewModel, CategoryViewModel.Factory>(
+                    creationCallback = { it.create(route) }
+                )
             )
-        )
+        }
     }
-    entry<EditCustomSubstanceRoute> { route ->
-        EditCustomSubstance(
-            navigateBack = { manager.pop() },
-            viewModel = hiltViewModel<EditCustomSubstanceViewModel, EditCustomSubstanceViewModel.Factory>(
-                creationCallback = { it.create(route) }
+    entry<EditCustomSubstanceRoute>(metadata = libraryMotion(LibraryRole.Reader)) { route ->
+        LibraryPage(tile = route.libraryList?.let { LibraryCardKey(it, "custom:${route.customSubstanceId}") }) {
+            EditCustomSubstance(
+                navigateBack = { manager.pop() },
+                viewModel = hiltViewModel<EditCustomSubstanceViewModel, EditCustomSubstanceViewModel.Factory>(
+                    creationCallback = { it.create(route) }
+                )
             )
-        )
+        }
     }
-    entry<AddCustomSubstanceRoute> { AddCustomSubstance(navigateBack = { manager.pop() }) }
+    entry<AddCustomSubstanceRoute>(metadata = substanceMotionMetadata) {
+        AddCustomSubstance(navigateBack = { manager.pop() })
+    }
     entry<VolumetricDosingOnSubstancesTabRoute> {
         VolumetricDosingScreen { manager.navigate(SubstancesTabUrlRoute(VOLUMETRIC_DOSE_ARTICLE_URL)) }
     }
@@ -450,7 +492,7 @@ fun nav3EntryProvider(manager: Nav3TabManager, onJournalSaved: () -> Unit) = ent
 
     entry<HrtTrackerRoute> {
         HrtTrackerScreen(
-            openIntake = { manager.navigate(IngestionRoute(it)) },
+            openIntake = { manager.navigateWithinTab(IngestionRoute(it)) },
             openReminders = { manager.navigate(EnhancedMedicationRoute) },
             openData = { manager.switchToTab(com.isaakhanimann.journal.ui.main.navigation.routes.TopLevelDestinations.Settings) },
         )
@@ -587,5 +629,14 @@ fun nav3EntryProvider(manager: Nav3TabManager, onJournalSaved: () -> Unit) = ent
                 creationCallback = { it.create(route) }
             )
         )
+    }
+}
+
+@Composable
+private fun LibraryPage(list: String? = null, tile: LibraryCardKey? = null, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalLibraryList provides list) {
+        if (tile == null) content() else {
+            Box(Modifier.fillMaxSize().revealBounds(tile, isReader = true)) { content() }
+        }
     }
 }

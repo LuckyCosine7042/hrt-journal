@@ -45,7 +45,12 @@ data class Substance(
     val roas: List<Roa>,
     val metabolism: String? = null,
     val metabolismSources: List<String> = emptyList(),
-    val oralReleaseForms: List<ReleaseForm> = emptyList()
+    val oralReleaseForms: List<ReleaseForm> = emptyList(),
+    val profile: SubstanceProfile? = null,
+    val psychonautWikiUrl: String? = null,
+    val catalogIdentity: CatalogIdentity? = null,
+    val supplementalCatalogUrl: String? = null,
+    val supplementalReferences: List<SubstanceReferenceGroup> = emptyList()
 ) {
     fun getRoa(route: AdministrationRoute, releaseForm: ReleaseForm? = null): Roa? =
         if (releaseForm == ReleaseForm.EXTENDED_RELEASE) {

@@ -54,6 +54,7 @@ fun InteractiveTimeline(
     isShowingCurrentTime: Boolean,
     timeDisplayOption: TimeDisplayOption,
     chartModifier: Modifier = Modifier,
+    prioritizePageScroll: Boolean = false,
     focusStart: Instant = model.startTime,
     onExpand: (() -> Unit)? = null,
 ) {
@@ -86,7 +87,7 @@ fun InteractiveTimeline(
                 }
             }
             AllTimelines(model, isShowingCurrentTime, timeDisplayOption, chartModifier, start, seconds,
-                onTransform = ::change)
+                onTransform = ::change, prioritizePageScroll = prioritizePageScroll)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically) {
                 IconButton({ change(1f, .6f) }, enabled = offset > 0f) {

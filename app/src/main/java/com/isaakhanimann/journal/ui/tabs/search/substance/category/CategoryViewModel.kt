@@ -44,6 +44,7 @@ class CategoryViewModel @AssistedInject constructor(
 ) : ViewModel() {
     private val categoryName = route.categoryName
     val category = substanceRepo.getCategory(categoryName)
+    val totalCount = substanceRepo.getCategoryCounts()[categoryName] ?: 0
 
     val isSearchEnabledFlow = MutableStateFlow(false)
 

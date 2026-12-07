@@ -25,21 +25,24 @@ import com.isaakhanimann.journal.data.room.experiences.ExperienceRepository
 import com.isaakhanimann.journal.data.substances.repositories.SearchRepository
 import com.isaakhanimann.journal.data.substances.repositories.SubstanceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 
-@HiltViewModel
-class SearchViewModel @Inject constructor(
+@HiltViewModel(assistedFactory = SearchViewModel.Factory::class)
+class SearchViewModel @AssistedInject constructor(
     experienceRepo: ExperienceRepository,
     substanceRepo: SubstanceRepository,
-    searchRepository: SearchRepository
+    searchRepository: SearchRepository,
+    @Assisted initialCategory: String?
 ) : ViewModel() {
 
     private val _searchTextFlow = MutableStateFlow("")
     val searchTextFlow = _searchTextFlow.asStateFlow()
 
-    private val filtersFlow = MutableStateFlow(emptyList<String>())
+    private val filtersFlow = MutableStateFlow(listOfNotNull(initialCategory))
 
     private val customChipName = "custom"
 
@@ -47,20 +50,22 @@ class SearchViewModel @Inject constructor(
         filtersFlow.update { filters -> if (filterName in filters) filters - filterName else filters + filterName }
     }
 
-    fun showCategory(category: String) {
-        _searchTextFlow.value = ""
-        filtersFlow.value = listOf(category)
-    }
-
     fun clearSearchAndFilters() {
         _searchTextFlow.value = ""
         filtersFlow.value = emptyList()
     }
 
-    val chipCategoriesFlow = filtersFlow.map { filters ->
-        listOf(CategoryChipModel(customChipName, customColor, customChipName in filters)) +
+    private val customSubstancesFlow = experienceRepo.getCustomSubstancesFlow()
+
+    val totalCount = customSubstancesFlow.map { custom ->
+        substanceRepo.getCatalogSize() + custom.size
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    val chipCategoriesFlow = combine(filtersFlow, customSubstancesFlow) { filters, customSubstances ->
+        val counts = substanceRepo.getCategoryCounts()
+        listOf(CategoryChipModel(customChipName, customColor, customChipName in filters, customSubstances.size)) +
             substanceRepo.getAllCategories().map { category ->
-                CategoryChipModel(category.name, category.color, category.name in filters)
+                CategoryChipModel(category.name, category.color, category.name in filters, counts[category.name] ?: 0)
             }
     }.flowOn(Dispatchers.Default).stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
@@ -87,31 +92,30 @@ class SearchViewModel @Inject constructor(
         .stateIn(
             initialValue = null,
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 0, replayExpirationMillis = 0)
+            started = SharingStarted.WhileSubscribed(5000)
         )
 
     fun filterSubstances(searchText: String) {
         _searchTextFlow.value = searchText
     }
 
-    private val customSubstancesFlow = experienceRepo.getCustomSubstancesFlow()
-
     val filteredCustomSubstancesFlow =
-        customSubstancesFlow.combine(searchTextFlow) { customSubstances, searchText ->
-            customSubstances.filter { custom ->
-                custom.name.contains(
-                    other = searchText,
-                    ignoreCase = true
-                )
-            }
+        combine(customSubstancesFlow, searchTextFlow, filtersFlow) { customSubstances, searchText, filters ->
+            if (filters.isNotEmpty() && customChipName !in filters) emptyList()
+            else customSubstances.filter { it.name.contains(searchText, ignoreCase = true) }
         }.flowOn(Dispatchers.Default).stateIn(
             initialValue = emptyList(),
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000)
         )
+
+    @AssistedFactory
+    interface Factory {
+        fun create(initialCategory: String?): SearchViewModel
+    }
 }
 
-data class CategoryChipModel(val rawName: String, val color: Color, val isActive: Boolean)
+data class CategoryChipModel(val rawName: String, val color: Color, val isActive: Boolean, val count: Int = 0)
 
 data class CategoryModel(val rawName: String, val color: Color)
 

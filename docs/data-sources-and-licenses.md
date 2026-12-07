@@ -62,6 +62,13 @@
 
 ## 如何核对
 
+- `oyama_catalog.json` 对应 [Oyama Journal 数据快照](https://github.com/SmirnovaOyama/journal-mahiro-uk/tree/e9aaee9d0fa0108ef7cc72035ea01c5c9601df50/public/data)，继承其[数据来源说明](https://github.com/SmirnovaOyama/journal-mahiro-uk/blob/e9aaee9d0fa0108ef7cc72035ea01c5c9601df50/README.md#data)。收录时只取可追溯的身份数据、事实性别名与分类，药效时程使用直接从 PsychonautWiki API 核对的路由数据以及标明 FreeODwiki 来源的时程。曲线沿用本应用现有渲染。药效时程及其改编依上游 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 发布，Wikidata 身份数据为 CC0。每个条目附对应页面，时程附原资料链接。生成脚本是 `scripts/import_oyama_catalog.py`。
+- 同一文件的 `references` 字段分别保留资料类型和原始链接。化学式和摩尔质量仅收录有 PubChem 化合物编号的记录，CAS 登记号经原快照跨库核对和本项目校验位核对。药理分类、简单半衰期、代谢酶、商标名及给药途径来自对应维基百科或 PsychonautWiki 条目，保留字段出处并按 CC BY-SA 4.0 共享。IUPHAR/BPS Guide to PHARMACOLOGY 的作用类型及靶点名称为单独标注的数据组，并按其[资料许可](https://www.guidetopharmacology.org/gtopdbAccessPolicy.jsp)使用 CC BY-SA 4.0，数据库许可参见[下载页](https://www.guidetopharmacology.org/download.jsp)。这些字段只供阅读和追溯，半衰期不会自动进入曲线计算。
+
+- `psychonautwiki_links.json` 的文章链接来自 [PsychonautWiki GraphQL API](https://api.psychonautwiki.org/)，按规范名称或已知文章路径匹配。它是离线索引。应用只在用户点开时访问来源。
+- `clinical_profiles.json` 中的药品资料是根据逐条链接的药品说明书、MedlinePlus、NHS 或 MtF.wiki 整理的事实性摘要。标为社区主观体验的内容来自 PsychonautWiki 贡献者，已改写并翻译，按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 发布。每条附原文链接。
+- `wikidata_identities.json` 中的简短物质说明来自逐条链接的 Wikidata 项目（CC0），包括筛选与少数拼写修正。
+
 - 台账 `docs/substance-catalog-expansion.json`：`added`（谁新增了哪个名字）、`excluded`（为什么没收，
   含复方、生物制品、外周药等理由）、`resolved`（来源键 → 规范名）、`normalizationNotes`（改名与规范化）。
 - 每条物质的 `url` 指向其来源页面；代谢与排泄条目的 `metabolismSources` 是逐条说明书链接。
