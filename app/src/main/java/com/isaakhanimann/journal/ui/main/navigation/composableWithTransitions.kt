@@ -37,13 +37,24 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.Scene
 
+internal const val DATE_MOTION_ROLE = "journal.dateMotion"
+internal enum class DateMotionRole { List, Reader }
+
 private fun AnimatedContentTransitionScope<Scene<NavKey>>.directionalTransition(
     direction: Int,
 ): ContentTransform {
+    val from = initialState.metadata[DATE_MOTION_ROLE]
+    val to = targetState.metadata[DATE_MOTION_ROLE]
+    if ((from == DateMotionRole.List && to == DateMotionRole.Reader) ||
+        (from == DateMotionRole.Reader && to == DateMotionRole.List)
+    ) {
+        // Keep the list stationary underneath the expanding or returning date tile.
+        return fadeIn(tween(100)) togetherWith ExitTransition.KeepUntilTransitionsFinished
+    }
     val horizontalDirection = if (direction < 0) -1 else 1
-    val enterMotion = spring(dampingRatio = .92f, stiffness = 410f, visibilityThreshold = IntOffset(1, 1))
-    val exitMotion = spring(dampingRatio = 1f, stiffness = 650f, visibilityThreshold = IntOffset(1, 1))
-    val settle = spring<Float>(dampingRatio = .94f, stiffness = 580f)
+    val enterMotion = spring(dampingRatio = .96f, stiffness = 300f, visibilityThreshold = IntOffset(1, 1))
+    val exitMotion = spring(dampingRatio = 1f, stiffness = 455f, visibilityThreshold = IntOffset(1, 1))
+    val settle = spring<Float>(dampingRatio = .96f, stiffness = 410f)
     return (slideInHorizontally(
         enterMotion,
         initialOffsetX = { width -> width * 19 / 100 * horizontalDirection }

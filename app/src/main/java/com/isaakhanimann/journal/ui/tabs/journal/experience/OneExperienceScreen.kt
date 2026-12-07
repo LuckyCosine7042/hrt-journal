@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,8 +34,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.NoteAdd
 import androidx.compose.material.icons.filled.Add
@@ -187,7 +188,7 @@ fun OneExperienceScreen(
     experienceId: Int? = null
 ) {
     Scaffold(
-        modifier = Modifier.fillMaxSize().journalDateBounds(experienceId),
+        modifier = Modifier.fillMaxSize().journalDateBounds(experienceId, isReader = true),
         topBar = {
             JournalTopBar(
                 title = { Text(oneExperienceScreenModel.title) },
@@ -410,40 +411,29 @@ fun OneExperienceScreen(
             }
         }
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .padding(padding)
-                .padding(horizontal = horizontalPadding)
+        val verticalCardPadding = 4.dp
+        val ingestionElements = oneExperienceScreenModel.ingestionElements
+        val ratings = oneExperienceScreenModel.ratings
+        val timedNotes = oneExperienceScreenModel.timedNotes
+        val dataForRatings = remember(ratings) {
+            ratings.mapNotNull { rating -> rating.time?.let { DataForOneRating(time = it, option = rating.option) } }
+        }
+        val dataForTimedNotes = remember(timedNotes) {
+            timedNotes.filter { it.isPartOfTimeline }.map { DataForOneTimedNote(time = it.time, color = it.color) }
+        }
+        val hasReference = remember(ingestionElements) {
+            ingestionElements.any { it.referenceCurveForTimeline() != null }
+        }
+        val isWorthDrawing = ingestionElements.isNotEmpty() &&
+            (hasReference || ingestionElements.any { it.roaDuration != null } ||
+                dataForRatings.isNotEmpty() || dataForTimedNotes.isNotEmpty())
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(horizontal = horizontalPadding),
+            contentPadding = PaddingValues(bottom = padding.calculateBottomPadding())
         ) {
-            val verticalCardPadding = 4.dp
-            val ingestionElements = oneExperienceScreenModel.ingestionElements
-            val dataForRatings = oneExperienceScreenModel.ratings.mapNotNull {
-                val ratingTime = it.time
-                return@mapNotNull if (ratingTime == null) {
-                    null
-                } else {
-                    DataForOneRating(
-                        time = ratingTime,
-                        option = it.option
-                    )
-                }
-            }
-            val dataForTimedNotes =
-                oneExperienceScreenModel.timedNotes.filter { it.isPartOfTimeline }
-                    .map {
-                        DataForOneTimedNote(time = it.time, color = it.color)
-                    }
-            val hasReference = ingestionElements.any { it.referenceCurveForTimeline() != null }
-            val isWorthDrawing =
-                ingestionElements.isNotEmpty() &&
-                    !(
-                        ingestionElements.all { it.roaDuration == null } &&
-                            !hasReference &&
-                            dataForRatings.isEmpty() &&
-                            dataForTimedNotes.isEmpty()
-                        )
-            if (isWorthDrawing) {
+            // Keep the viewport at the top while the database supplies the first cards.
+            item(key = "top-inset") { Spacer(Modifier.height(padding.calculateTopPadding())) }
+            if (isWorthDrawing) item(key = "timeline") {
                 JournalCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
                     Row(
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -515,7 +505,7 @@ fun OneExperienceScreen(
                     }
                 }
             }
-            if (oneExperienceScreenModel.ingestionElements.isNotEmpty()) {
+            if (oneExperienceScreenModel.ingestionElements.isNotEmpty()) item(key = "ingestions") {
                 JournalCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
                     CardTitle(
                         title = oneExperienceScreenModel.firstIngestionTime.getDateWithWeekdayText()
@@ -557,7 +547,7 @@ fun OneExperienceScreen(
                 }
             }
             val cumulativeDoses = oneExperienceScreenModel.cumulativeDoses
-            if (cumulativeDoses.isNotEmpty()) {
+            if (cumulativeDoses.isNotEmpty()) item(key = "totals") {
                 JournalCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
                     CardTitle(title = i18n("your_cumulative_doses"))
                     if (cumulativeDoses.isNotEmpty()) {
@@ -578,8 +568,7 @@ fun OneExperienceScreen(
                     }
                 }
             }
-            val timedNotes = oneExperienceScreenModel.timedNotes
-            if (timedNotes.isNotEmpty()) {
+            if (timedNotes.isNotEmpty()) item(key = "notes-with-time") {
                 JournalCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
                     CardTitle(title = i18n("timed_notes"))
                     if (timedNotes.isNotEmpty()) {
@@ -603,7 +592,7 @@ fun OneExperienceScreen(
                     }
                 }
             }
-            if (oneExperienceScreenModel.ratings.isNotEmpty()) {
+            if (oneExperienceScreenModel.ratings.isNotEmpty()) item(key = "ratings") {
                 JournalCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
                     CardTitle(title = i18n("shulgin_ratings"))
                     HorizontalDivider()
@@ -646,7 +635,7 @@ fun OneExperienceScreen(
                 }
             }
             val notes = oneExperienceScreenModel.notes
-            if (notes.isNotBlank()) {
+            if (notes.isNotBlank()) item(key = "notes") {
                 JournalCard(
                     modifier = Modifier
                         .padding(vertical = verticalCardPadding)
@@ -667,7 +656,10 @@ fun OneExperienceScreen(
                     }
                 }
             }
-            oneExperienceScreenModel.consumersWithIngestions.forEach { consumerWithIngestions ->
+            items(
+                oneExperienceScreenModel.consumersWithIngestions,
+                key = { "consumer:${it.consumerName}" }
+            ) { consumerWithIngestions ->
                 JournalCard(modifier = Modifier.padding(vertical = verticalCardPadding)) {
                     CardTitleWithAvatar(
                         title = consumerWithIngestions.consumerName,
@@ -725,7 +717,7 @@ fun OneExperienceScreen(
                 }
             }
             val interactions = oneExperienceScreenModel.interactions
-            AnimatedVisibility(visible = interactions.isNotEmpty()) {
+            if (interactions.isNotEmpty()) item(key = "interactions") {
                 JournalCard(
                     modifier = Modifier
                         .padding(vertical = verticalCardPadding)
@@ -761,7 +753,7 @@ fun OneExperienceScreen(
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(60.dp))
+            item(key = "bottom-space") { Spacer(modifier = Modifier.height(60.dp)) }
         }
     }
 }

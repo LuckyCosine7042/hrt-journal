@@ -32,6 +32,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -43,7 +44,9 @@ class EditExperienceViewModel @AssistedInject constructor(
     private val userPreferences: UserPreferences
 ) : ViewModel() {
 
-    var experience: Experience? = null
+    private var experience: Experience? = null
+    var isSaving by mutableStateOf(false)
+        private set
     var enteredTitle by mutableStateOf("")
     val isEnteredTitleOk get() = enteredTitle.isNotEmpty()
     var enteredText by mutableStateOf("")
@@ -69,23 +72,27 @@ class EditExperienceViewModel @AssistedInject constructor(
         }
     }
 
-    fun onDoneTap() {
-        if (enteredTitle.isNotEmpty()) {
-            viewModelScope.launch {
-                experience!!.title = enteredTitle
-                experience!!.text = enteredText
-                val location = if (enteredLocation.isNotBlank()) {
-                    Location(
-                        name = enteredLocation,
-                        longitude = oldLongitude,
-                        latitude = oldLatitude
-                    )
-                } else {
-                    null
-                }
-                experience!!.location = location
-                repository.update(experience = experience!!)
+    fun onDoneTap(onSaved: () -> Unit, onError: () -> Unit) {
+        val loaded = experience ?: return
+        if (!isEnteredTitleOk || isSaving) return
+        val location = enteredLocation.takeIf(String::isNotBlank)?.let {
+            Location(it, longitude = oldLongitude, latitude = oldLatitude)
+        }
+        val updated = loaded.copy(title = enteredTitle, text = enteredText, location = location)
+        isSaving = true
+        viewModelScope.launch {
+            try {
+                repository.update(experience = updated)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                onError()
+                return@launch
+            } finally {
+                isSaving = false
             }
+            experience = updated
+            onSaved()
         }
     }
 

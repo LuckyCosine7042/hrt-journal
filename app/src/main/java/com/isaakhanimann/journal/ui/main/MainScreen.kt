@@ -30,7 +30,13 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -41,6 +47,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -50,6 +57,7 @@ import androidx.core.util.Consumer
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.ui.NavDisplay
 import com.isaakhanimann.journal.localization.I18n
+import com.isaakhanimann.journal.localization.i18n
 import com.isaakhanimann.journal.ui.main.navigation.Nav3TabManager
 import com.isaakhanimann.journal.ui.main.navigation.decoratedEntries
 import com.isaakhanimann.journal.ui.main.navigation.navTransitionSpecForDirection
@@ -81,6 +89,7 @@ import com.isaakhanimann.journal.ui.utils.keyboard.isKeyboardOpen
 import com.isaakhanimann.journal.ui.main.navigation.routes.EnhancedMedicationRoute
 import org.localjournal.mobile.appearance.WallpaperHost
 import org.localjournal.mobile.updates.StartupUpdateDialog
+import kotlinx.coroutines.launch
 
 private const val TAG = "MainScreen"
 
@@ -101,9 +110,7 @@ fun MainScreen(viewModel: MainScreenViewModel = hiltViewModel()) {
     } else if (isAppLockEnabled && !isUnlocked) {
         AppLockScreen(onUnlocked = viewModel::markUnlocked)
     } else {
-        WallpaperHost {
-            MainScreenContent(viewModel, pendingIntent, rootTabTransitionsEnabled)
-        }
+        MainScreenContent(viewModel, pendingIntent, rootTabTransitionsEnabled)
         LaunchedEffect(viewModel) { viewModel.checkStartupUpdate() }
         val newRelease by viewModel.startupRelease.collectAsState()
         newRelease?.let { StartupUpdateDialog(it, viewModel::dismissStartupUpdate) }
@@ -132,7 +139,15 @@ private fun MainScreenContent(
 ) {
     val isBottomBarPinned = viewModel.isBottomBarPinnedFlow.collectAsState().value
     val manager = rememberNav3TabManager()
-    val entryProvider = remember(manager) { nav3EntryProvider(manager) }
+    val saveFeedback = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val savedMessage = i18n("journal_saved")
+    val entryProvider = remember(manager, savedMessage) {
+        nav3EntryProvider(manager) {
+            saveFeedback.currentSnackbarData?.dismiss()
+            scope.launch { saveFeedback.showSnackbar(savedMessage) }
+        }
+    }
     val entries = manager.decoratedEntries(entryProvider)
     val selectedDestination = manager.selectedTab
     val isOnMainTabRoot = manager.isAtRoot()
@@ -149,6 +164,8 @@ private fun MainScreenContent(
     val isKeyboardOpenNow = isKeyboardOpen().value
     val rootTabSwipeThresholdPx = with(LocalDensity.current) { 48.dp.toPx() }
     val isBottomBarShown = shouldShowBottomBar(isOnMainTabRoot, isKeyboardOpenNow)
+    val backdrop = rememberDockBackdrop()
+    val dockPreview = remember { mutableStateOf<Float?>(null) }
     val bottomBarScrollBehavior = rememberBottomBarScrollBehavior {
         shouldShowBottomBar(isOnMainTabRoot, isKeyboardOpenNow)
     }
@@ -170,76 +187,94 @@ private fun MainScreenContent(
             LocalBottomBarOverlayInsetPx provides visibleBarPx
         ) {
             val tabSelectionRevision = manager.tabSelectionRevision
-            SharedTransitionLayout {
-                CompositionLocalProvider(
-                    LocalJournalMotion provides rootTabTransitionsEnabled,
-                    LocalJournalSharedScope provides if (rootTabTransitionsEnabled) this else null
-                ) {
-                    NavDisplay(
-                        entries = entries,
-                        onBack = { if (!manager.pop()) activity?.finish() },
-                        transitionSpec = navTransitionSpecForDirection(
-                            manager.navigationDirection,
-                            agoraStyle = rootTabTransitionsEnabled
-                        ),
-                        popTransitionSpec = popNavTransitionSpecForDirection(
-                            manager.popDirection,
-                            agoraStyle = rootTabTransitionsEnabled
-                        ),
-                        predictivePopTransitionSpec = predictivePopTransitionSpecForDirection(
-                            manager.predictivePopDirection,
-                            agoraStyle = rootTabTransitionsEnabled
-                        ),
-                        modifier = Modifier
-                            .fillMaxSize()
-                            // Cancel an in-flight root swipe as soon as a tab transition starts.
-                            .pointerInput(
-                                manager,
-                                selectedDestination,
-                                isOnMainTabRoot,
-                                isKeyboardOpenNow,
-                                tabSelectionRevision
-                            ) {
-                                if (isOnMainTabRoot && !isKeyboardOpenNow) {
-                                    var horizontalDrag = 0f
-                                    detectHorizontalDragGestures(
-                                        onDragStart = { horizontalDrag = 0f },
-                                        onHorizontalDrag = { _, dragAmount ->
-                                            horizontalDrag += dragAmount
-                                        },
-                                        onDragEnd = {
-                                            if (tabSelectionRevision == manager.tabSelectionRevision) {
-                                                val tabs = TopLevelDestinations.all
-                                                val currentIndex = tabs.indexOf(selectedDestination)
-                                                when {
-                                                    horizontalDrag < -rootTabSwipeThresholdPx && currentIndex < tabs.lastIndex ->
-                                                        manager.switchToTab(tabs[currentIndex + 1])
-                                                    horizontalDrag > rootTabSwipeThresholdPx && currentIndex > 0 ->
-                                                        manager.switchToTab(tabs[currentIndex - 1])
-                                                }
-                                            }
-                                        },
-                                        onDragCancel = { horizontalDrag = 0f }
-                                    )
+            WallpaperHost(modifier = Modifier.recordDockBackdrop(if (isBottomBarShown) backdrop else null)) {
+                SharedTransitionLayout {
+                    CompositionLocalProvider(
+                        LocalJournalMotion provides rootTabTransitionsEnabled,
+                        LocalJournalSharedScope provides if (rootTabTransitionsEnabled) this else null
+                    ) {
+                        NavDisplay(
+                            entries = entries,
+                            onBack = { if (!manager.pop()) activity?.finish() },
+                            transitionSpec = navTransitionSpecForDirection(
+                                manager.navigationDirection,
+                                agoraStyle = rootTabTransitionsEnabled
+                            ),
+                            popTransitionSpec = popNavTransitionSpecForDirection(
+                                manager.popDirection,
+                                agoraStyle = rootTabTransitionsEnabled
+                            ),
+                            predictivePopTransitionSpec = predictivePopTransitionSpecForDirection(
+                                manager.predictivePopDirection,
+                                agoraStyle = rootTabTransitionsEnabled
+                            ),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                // Cancel an in-flight root swipe as soon as a tab transition starts.
+                                .pointerInput(
+                                    manager,
+                                    selectedDestination,
+                                    isOnMainTabRoot,
+                                    isKeyboardOpenNow,
+                                    rootTabTransitionsEnabled,
+                                    tabSelectionRevision
+                                ) {
+                                    if (isOnMainTabRoot && !isKeyboardOpenNow) {
+                                        var horizontalDrag = 0f
+                                        val tabs = TopLevelDestinations.all
+                                        val currentIndex = tabs.indexOf(selectedDestination)
+                                        try {
+                                            detectHorizontalDragGestures(
+                                                onDragStart = { horizontalDrag = 0f },
+                                                onHorizontalDrag = { _, dragAmount ->
+                                                    horizontalDrag += dragAmount
+                                                    if (rootTabTransitionsEnabled) {
+                                                        val offset = (-horizontalDrag / rootTabSwipeThresholdPx).coerceIn(-1f, 1f)
+                                                        dockPreview.value = (currentIndex + offset).coerceIn(0f, tabs.lastIndex.toFloat())
+                                                    }
+                                                },
+                                                onDragEnd = {
+                                                    if (tabSelectionRevision == manager.tabSelectionRevision) {
+                                                        when {
+                                                            horizontalDrag < -rootTabSwipeThresholdPx && currentIndex < tabs.lastIndex ->
+                                                                manager.switchToTab(tabs[currentIndex + 1])
+                                                            horizontalDrag > rootTabSwipeThresholdPx && currentIndex > 0 ->
+                                                                manager.switchToTab(tabs[currentIndex - 1])
+                                                        }
+                                                    }
+                                                    dockPreview.value = null
+                                                },
+                                                onDragCancel = { dockPreview.value = null }
+                                            )
+                                        } finally {
+                                            dockPreview.value = null
+                                        }
+                                    }
                                 }
-                            }
-                    )
+                        )
+                    }
                 }
             }
         }
         BottomNavigationBar(
+            backdrop = backdrop,
             visible = isBottomBarShown,
             selectedDestination = selectedDestination,
             scrollBehavior = bottomBarScrollBehavior,
             isPinned = isBottomBarPinned,
             motionEnabled = rootTabTransitionsEnabled,
+            previewIndex = { dockPreview.value },
             onTabSelected = { destination ->
+                dockPreview.value = null
                 if (destination == selectedDestination) manager.popToRoot(destination)
                 else manager.switchToTab(destination)
             },
             onMeasuredHeightChanged = { barHeightPx.intValue = it },
             modifier = Modifier.align(Alignment.BottomCenter)
         )
+        val navigationInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val dockInset = with(LocalDensity.current) { visibleBarPx.toDp() }
+        SnackbarHost(saveFeedback, Modifier.align(Alignment.BottomCenter).padding(bottom = maxOf(navigationInset, dockInset)))
     }
 }
 

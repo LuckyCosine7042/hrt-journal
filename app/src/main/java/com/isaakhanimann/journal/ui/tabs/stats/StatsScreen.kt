@@ -60,6 +60,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import com.isaakhanimann.journal.ui.theme.journalSettleEasing
 import com.isaakhanimann.journal.ui.theme.LocalJournalMotion
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -210,6 +217,7 @@ private fun MergedStatsScreen(
     val maxBucketColumns = analysisModel.perSubstanceCharts.maxOfOrNull { it.doseBuckets.size } ?: 0
     val shareWidthPx = widthPx.coerceAtLeast(((56 + maxBucketColumns * 62) * density.density).toInt())
 
+    val animateChart = LocalJournalMotion.current
     val overviewConsumerName = statsModel.consumerName
 
     // Highlight focused substance color in BarChart, dim others
@@ -385,77 +393,89 @@ private fun MergedStatsScreen(
                     )
                 }
 
-                if (statsModel.statItems.isEmpty()) {
-                    item {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 64.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                modifier = Modifier.padding(horizontal = 32.dp)
+                item(key = "overview-chart") {
+                    AnimatedContent(
+                        targetState = statsModel,
+                        contentKey = { it.selectedOption to it.statItems.isEmpty() },
+                        transitionSpec = {
+                            if (animateChart) {
+                                fadeIn(tween(285, easing = journalSettleEasing)) togetherWith fadeOut(tween(210))
+                            } else {
+                                EnterTransition.None togetherWith ExitTransition.None
+                            }
+                        },
+                        label = "Statistics range"
+                    ) { chart ->
+                        if (chart.statItems.isEmpty()) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 64.dp),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Text(
-                                    text = i18n(
-                                        "stats_no_ingestions_since",
-                                        replacements = mapOf("period" to statsModel.selectedOption.longDisplayText)
-                                    ),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    textAlign = TextAlign.Center
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = i18n("stats_choose_longer_duration"),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    textAlign = TextAlign.Center,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier.padding(horizontal = 32.dp)
+                                ) {
+                                    Text(
+                                        text = i18n(
+                                            "stats_no_ingestions_since",
+                                            replacements = mapOf("period" to chart.selectedOption.longDisplayText)
+                                        ),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        textAlign = TextAlign.Center
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        text = i18n("stats_choose_longer_duration"),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        textAlign = TextAlign.Center,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        } else {
+                            Surface(
+                                shape = MaterialTheme.shapes.extraLarge,
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                modifier = Modifier
+                                    .padding(horizontal = horizontalPadding)
+                                    .padding(bottom = 8.dp)
+                            ) {
+                                Column(Modifier.background(journalTint())) {
+                                    Text(
+                                        text = i18n(
+                                            if (chart.isByIngestionTime) "stats_ingestions_since" else "stats_experiences_since",
+                                            replacements = mapOf("date" to chart.startDateText)
+                                        ),
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        modifier = Modifier.padding(start = 20.dp, top = 18.dp, end = 16.dp)
+                                    )
+                                    Text(
+                                        text = i18n(
+                                            if (chart.isByIngestionTime) "stats_chart_by_ingestion_time" else "stats_chart_by_experience_time"
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+                                    )
+                                    Text(
+                                        text = i18n(if (chart.chartUsesRelativeDose) "stats_chart_relative_axis" else "stats_chart_count_axis"),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        modifier = Modifier.padding(horizontal = 16.dp)
+                                    )
+                                    BarChart(
+                                        buckets = chart.chartBuckets,
+                                        startDateText = chart.startDateText,
+                                        highlightedColor = focusedColor,
+                                    )
+                                }
                             }
                         }
                     }
-                } else {
-                    // ── Bar chart (scrollable, with focus highlight) ───────────
-                    item {
-                        Surface(
-                            shape = MaterialTheme.shapes.extraLarge,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            modifier = Modifier
-                                .padding(horizontal = horizontalPadding)
-                                .padding(bottom = 8.dp)
-                        ) {
-                            Column(Modifier.background(journalTint())) {
-                                Text(
-                                    text = i18n(
-                                        if (statsModel.isByIngestionTime) "stats_ingestions_since" else "stats_experiences_since",
-                                        replacements = mapOf("date" to statsModel.startDateText)
-                                    ),
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    modifier = Modifier.padding(start = 20.dp, top = 18.dp, end = 16.dp)
-                                )
-                                Text(
-                                    text = i18n(
-                                        if (statsModel.isByIngestionTime) "stats_chart_by_ingestion_time" else "stats_chart_by_experience_time"
-                                    ),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
-                                )
-                                Text(
-                                    text = i18n(if (statsModel.chartUsesRelativeDose) "stats_chart_relative_axis" else "stats_chart_count_axis"),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    modifier = Modifier.padding(horizontal = 16.dp)
-                                )
-                                BarChart(
-                                    buckets = statsModel.chartBuckets,
-                                    startDateText = statsModel.startDateText,
-                                    highlightedColor = focusedColor,
-                                )
-                            }
-                        }
-                    }
+                }
 
+                if (statsModel.statItems.isNotEmpty()) {
                     // ── Focused substance pinned at top ───────────────────────
                     if (focusedSubstance != null) {
                         val focused = statsModel.statItems.firstOrNull { it.substanceName == focusedSubstance }

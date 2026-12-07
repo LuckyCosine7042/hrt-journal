@@ -1048,6 +1048,8 @@
   "hrt_overview_note": "與日誌共用 {count} 筆 HRT 記錄。在此新增的記錄也會出現在日誌和統計中。",
   "hrt_entry": "記錄 HRT 用藥",
   "hrt_saved": "已儲存到本機",
+  "journal_saved": "已儲存到日誌",
+  "journal_save_failed": "日誌儲存失敗，請再試一次。",
   "hrt_duplicate": "日誌裡已有這筆用藥記錄。",
   "hrt_operation_failed": "操作失敗，請檢查輸入後再試。",
   "hrt_no_records": "日誌裡已有的 HRT 用藥會自動出現在這裡。",

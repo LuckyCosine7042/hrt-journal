@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.drawscope.translate
@@ -224,41 +225,51 @@ fun AllTimelines(
         }
     }
     Box(modifier.then(pointing)) {
-        Canvas(Modifier.matchParentSize().graphicsLayer()) {
-            val canvasWithLabelsHeight = size.height
-            val labelsHeight = axisLabelSize.toPx()
-            val canvasWidth = size.width
-            val pixelsPerSec = canvasWidth / displayedSeconds
-            val offsetSeconds = Duration.between(model.startTime, displayedStart).seconds.toFloat()
-            val scrollPixels = offsetSeconds * pixelsPerSec
-            val curveSpan = (model.latestCurveEndInSeconds - offsetSeconds).coerceIn(0f, displayedSeconds)
-            val revealRight = if (reveal.value >= 1f) canvasWidth else curveSpan * pixelsPerSec * reveal.value
-
-            inset(left = 0f, top = strokeWidth, right = 0f, bottom = labelsHeight + strokeWidth) {
-                val canvasHeightWithVerticalLine = size.height
-                if (windowSeconds != null) {
-                    for (step in 1..4) {
-                        val y = size.height * step / 4
-                        drawLine(guideColor, Offset(0f, y), Offset(size.width, y), strokeWidth = .7.dp.toPx())
-                    }
+        // Reveal the recorded curve layer by clipping it. Sampling every path again
+        // on each reveal frame competes with the date tile's navigation animation.
+        Box(Modifier.matchParentSize().drawWithContent {
+            val plotHeight = size.height - axisLabelSize.toPx() - 2 * strokeWidth
+            if (windowSeconds != null) {
+                for (step in 1..4) {
+                    val y = strokeWidth + plotHeight * step / 4
+                    drawLine(guideColor, Offset(0f, y), Offset(size.width, y), strokeWidth = .7.dp.toPx())
                 }
-                clipRect(top = -strokeWidth, bottom = canvasHeightWithVerticalLine + strokeWidth) {
-                    clipRect(top = -strokeWidth, right = revealRight, bottom = canvasHeightWithVerticalLine + strokeWidth) {
-                        translate(left = -scrollPixels) {
-                            model.groupDrawables.forEach { group ->
-                                group.drawTimeLine(
-                                    drawScope = this,
-                                    canvasHeight = canvasHeightWithVerticalLine,
-                                    pixelsPerSec = pixelsPerSec,
-                                    color = group.color.getComposeColor(isDarkTheme),
-                                    density = density
-                                )
-                            }
-                            model.referenceTimelines.forEach { reference ->
-                                reference.draw(this, model.startTime, pixelsPerSec, canvasHeightWithVerticalLine, isDarkTheme)
-                            }
+            }
+            val offsetSeconds = Duration.between(model.startTime, displayedStart).seconds.toFloat()
+            val curveSpan = (model.latestCurveEndInSeconds - offsetSeconds).coerceIn(0f, displayedSeconds)
+            val right = if (reveal.value >= 1f) size.width else size.width * (curveSpan / displayedSeconds) * reveal.value
+            clipRect(right = right, bottom = (size.height - axisLabelSize.toPx()).coerceAtLeast(0f)) { this@drawWithContent.drawContent() }
+        }) {
+            Canvas(Modifier.matchParentSize().graphicsLayer()) {
+                val pixelsPerSec = size.width / displayedSeconds
+                val scrollPixels = Duration.between(model.startTime, displayedStart).seconds * pixelsPerSec
+                inset(left = 0f, top = strokeWidth, right = 0f, bottom = axisLabelSize.toPx() + strokeWidth) {
+                    val canvasHeightWithVerticalLine = size.height
+                    translate(left = -scrollPixels) {
+                        model.groupDrawables.forEach { group ->
+                            group.drawTimeLine(
+                                drawScope = this,
+                                canvasHeight = canvasHeightWithVerticalLine,
+                                pixelsPerSec = pixelsPerSec,
+                                color = group.color.getComposeColor(isDarkTheme),
+                                density = density
+                            )
+                        }
+                        model.referenceTimelines.forEach { reference ->
+                            reference.draw(this, model.startTime, pixelsPerSec, canvasHeightWithVerticalLine, isDarkTheme)
                         }
                     }
+                }
+            }
+        }
+        Canvas(Modifier.matchParentSize().graphicsLayer()) {
+            val canvasWithLabelsHeight = size.height
+            val canvasWidth = size.width
+            val pixelsPerSec = canvasWidth / displayedSeconds
+            val scrollPixels = Duration.between(model.startTime, displayedStart).seconds * pixelsPerSec
+            inset(left = 0f, top = strokeWidth, right = 0f, bottom = axisLabelSize.toPx() + strokeWidth) {
+                val canvasHeightWithVerticalLine = size.height
+                clipRect(top = -strokeWidth, bottom = canvasHeightWithVerticalLine + strokeWidth) {
                     translate(left = -scrollPixels) {
                         model.dataForRatings.forEach { dataForOneRating ->
                             drawRating(

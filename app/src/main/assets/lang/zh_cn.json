@@ -1047,6 +1047,8 @@
   "hrt_overview_note": "与日志共用 {count} 条 HRT 记录。这里添加的记录也会出现在日志和统计中。",
   "hrt_entry": "记录 HRT 用药",
   "hrt_saved": "已保存到本机",
+  "journal_saved": "已保存到日志",
+  "journal_save_failed": "日志保存失败，请重试。",
   "hrt_duplicate": "日志里已有这条用药记录。",
   "hrt_operation_failed": "操作失败，请检查输入后重试。",
   "hrt_no_records": "日志里已有的 HRT 用药会自动出现在这里。",

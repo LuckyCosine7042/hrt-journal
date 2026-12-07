@@ -251,7 +251,7 @@ class UserPreferences @Inject constructor(private val dataStore: DataStore<Prefe
 
     val isBottomBarPinnedFlow: Flow<Boolean> = dataStore.data
         .map { preferences ->
-            preferences[PreferencesKeys.KEY_IS_BOTTOM_BAR_PINNED] ?: false
+            preferences[PreferencesKeys.KEY_IS_BOTTOM_BAR_PINNED] ?: DEFAULT_BOTTOM_BAR_PINNED
         }
 
     suspend fun saveIsBottomBarPinned(value: Boolean) {
@@ -406,6 +406,8 @@ class UserPreferences @Inject constructor(private val dataStore: DataStore<Prefe
     }
 
     companion object {
+        internal const val DEFAULT_BOTTOM_BAR_PINNED = true
+
         internal fun createBackup(source: Preferences): UserPreferencesBackup {
             val booleanValues = linkedMapOf<String, Boolean>()
             val byteArrayValues = linkedMapOf<String, String>()

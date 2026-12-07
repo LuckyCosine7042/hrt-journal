@@ -198,9 +198,9 @@ fun SettingsScreen(
             modifier = Modifier
                 .padding(padding)
                 .padding(horizontal = mainTabHorizontalPadding)
-                .padding(bottom = bottomBarOverlayDp())
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
+                .padding(bottom = bottomBarOverlayDp())
         ) {
             OwnerProfileCard(
                 ownerUserName = ownerUserName,

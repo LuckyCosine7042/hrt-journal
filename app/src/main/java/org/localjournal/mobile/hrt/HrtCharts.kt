@@ -1,5 +1,7 @@
 package org.localjournal.mobile.hrt
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -11,6 +13,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.sp
 import com.isaakhanimann.journal.ui.theme.JournalSegments
+import com.isaakhanimann.journal.ui.theme.LocalJournalMotion
+import com.isaakhanimann.journal.ui.theme.journalSettleEasing
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -20,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.layout.Layout
@@ -40,7 +45,10 @@ import kotlinx.coroutines.ensureActive
 import kotlin.math.abs
 
 private data class TrendPoint(val time: Long, val baseline: Double?, val trial: Double?)
-private data class TrendWindow(val channel: HrtChannel, val from: Long, val to: Long, val now: Long)
+private data class TrendWindow(
+    val channel: HrtChannel, val from: Long, val to: Long, val now: Long,
+    val days: Int, val showsForecast: Boolean
+)
 
 private data class TrendResult(
     val window: TrendWindow,
@@ -67,7 +75,7 @@ internal fun HrtCharts(
     val weight = state.weightKg
     val from = now - days * HRT_DAY_MS
     val to = now + if (showFuture) 14 * HRT_DAY_MS else 0L
-    val window = TrendWindow(requestedChannel, from, to, now)
+    val window = TrendWindow(requestedChannel, from, to, now, days, showFuture)
     val samples by produceState<TrendResult?>(null, window, doses, state, whatIf) {
         value = withContext(Dispatchers.Default) {
             val zone = ZoneId.systemDefault()
@@ -124,7 +132,17 @@ internal fun HrtCharts(
     val chartStart = shownWindow.from
     val chartEnd = shownWindow.to
     val chartNow = shownWindow.now
-    var cursor by rememberSaveable(requestedChannel, days, showFuture) { mutableFloatStateOf(-1f) }
+    var cursor by rememberSaveable(channel, shownWindow.days, shownWindow.showsForecast) { mutableFloatStateOf(-1f) }
+    val motion = LocalJournalMotion.current
+    val plotOpacity = remember { Animatable(1f) }
+    LaunchedEffect(data?.window?.channel, data?.window?.days, data?.window?.showsForecast, motion) {
+        if (motion && data != null) {
+            plotOpacity.snapTo(.84f)
+            plotOpacity.animateTo(1f, tween(270, easing = journalSettleEasing))
+        } else {
+            plotOpacity.snapTo(1f)
+        }
+    }
     val palette = MaterialTheme.colorScheme
     val accent = palette.primary
     val channelName = i18n(when (channel) {
@@ -168,7 +186,7 @@ internal fun HrtCharts(
             Text(if (value != null || point?.trial != null) hrtDate(selectedTime) else " ",
                 style = MaterialTheme.typography.bodyMedium)
             val plotHeight = (170 * LocalDensity.current.fontScale.coerceIn(1f, 1.35f)).dp
-            Box(Modifier.fillMaxWidth().heightIn(min = plotHeight + 46.dp),
+            Box(Modifier.fillMaxWidth().heightIn(min = plotHeight + 46.dp).graphicsLayer { alpha = plotOpacity.value },
                 contentAlignment = Alignment.Center) {
                 if (data == null) CircularProgressIndicator(Modifier.size(24.dp))
                 else if (hasModel || data.labs.isNotEmpty()) {
@@ -182,7 +200,7 @@ internal fun HrtCharts(
             if (data != null && (hasModel || data.labs.isNotEmpty())) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (hasModel) Text("━  " + i18n("hrt_estimate"), color = accent, style = MaterialTheme.typography.labelLarge)
-                    if (showFuture && whatIf != null) Text("┄  " + i18n("hrt_what_if"), color = palette.secondary,
+                    if (data.points.any { it.trial != null }) Text("┄  " + i18n("hrt_what_if"), color = palette.secondary,
                         style = MaterialTheme.typography.labelLarge)
                     if (data.labs.isNotEmpty()) Text("●  " + i18n("trend_measured"), color = palette.tertiary,
                         style = MaterialTheme.typography.labelLarge)

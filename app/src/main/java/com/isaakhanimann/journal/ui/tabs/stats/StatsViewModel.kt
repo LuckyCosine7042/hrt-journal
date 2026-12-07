@@ -37,7 +37,6 @@ import java.time.Period
 import java.time.ZoneOffset
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -72,128 +71,61 @@ class StatsViewModel @Inject constructor(
         }
     }
 
-    private val startDateFlow = _optionFlow.map {
-        return@map Instant.now().getEndOfDay().minus(it.allBucketSizes)
-    }
-
-    private val startDateTextFlow = startDateFlow.map {
-        it.getDateWithWeekdayText()
-    }
-
-    private val allExperiencesSortedFlow: Flow<List<ExperienceWithIngestionsAndCompanions>> =
-        experienceRepo.getSortedExperiencesWithIngestionsAndCustomUnitsFlow()
-
-    private val areThereAnyIngestionsFlow =
-        allExperiencesSortedFlow.combine(consumerFlow) { experiences, consumerName ->
-            experiences.any { experience ->
-                experience.ingestionsWithCompanionAndCustomUnit.any {
-                    it.ingestion.consumerName ==
-                        consumerName
-                }
-            }
-        }
-
-
+    private val allExperiencesSortedFlow = experienceRepo.getSortedExperiencesWithIngestionsAndCustomUnitsFlow()
     private val companionFlow = experienceRepo.getAllSubstanceCompanionsFlow()
-
     private val isStatsByIngestionTimeFlow = userPreferences.isStatsByIngestionTimeFlow
 
-
-    private val experienceChartBucketsFlow: Flow<StatsColorBuckets> =
-        combine(
-            combine(allExperiencesSortedFlow, optionFlow, startDateFlow) { experiences, option, startDate ->
-                Triple(experiences, option, startDate)
-            },
-            combine(isStatsByIngestionTimeFlow, consumerFlow, companionFlow) { byIngestionTime, consumerName, companions ->
-                Triple(byIngestionTime, consumerName, companions)
-            },
-            substanceRepo.personalDoseScales
-        ) { chartInputs, filters, _ ->
-            val (experiences, option, startDate) = chartInputs
-            val (byIngestionTime, consumerName, companions) = filters
-            val nowEndOfDay = Instant.now().getEndOfDay()
-            val companionBySubstance = companions.associateBy { it.substanceName }
-            val buckets = if (byIngestionTime) {
-                val ingestionsNewestFirst = experiences
-                    .asSequence()
-                    .flatMap { it.ingestionsWithCompanionAndCustomUnit }
-                    .filter { it.ingestion.consumerName == consumerName }
-                    .sortedByDescending { it.ingestion.time }
-                    .toList()
-                val inWindow = takeItemsInStatsWindow(
-                    itemsNewestFirst = ingestionsNewestFirst,
-                    instantOf = { it.ingestion.time },
-                    nowEndOfDay = nowEndOfDay,
-                    startExclusive = startDate
-                )
-                bucketNewestFirst(
-                    itemsNewestFirst = inWindow,
-                    instantOf = { it.ingestion.time },
-                    option = option,
-                    nowEndOfDay = nowEndOfDay
-                )
-            } else {
-                val inWindow = takeItemsInStatsWindow(
-                    itemsNewestFirst = experiences,
-                    instantOf = { it.sortInstant },
-                    nowEndOfDay = nowEndOfDay,
-                    startExclusive = startDate
-                )
-                bucketNewestFirst(
-                    itemsNewestFirst = inWindow,
-                    instantOf = { it.sortInstant },
-                    option = option,
-                    nowEndOfDay = nowEndOfDay
-                ).map { experiencesInBucket ->
-                    experiencesInBucket.flatMap { experience ->
-                        experience.ingestionsWithCompanionAndCustomUnit.filter { it.ingestion.consumerName == consumerName }
-                    }
-                }
-            }
-            buildStatsColorBuckets(buckets.map { bucket ->
-                bucket.map { entry ->
-                    val name = entry.ingestion.substanceName
-                    val color = AdaptiveColor.forSubstance(name, companionBySubstance[name]?.color ?: entry.substanceCompanion?.color)
-                    color to relativeDoseOfIngestion(substanceRepo, entry)
-                }
-            })
-        }.flowOn(Dispatchers.Default)
-
-    private val statsFlowItem: Flow<List<StatItem>> = combine(
-        combine(allExperiencesSortedFlow, startDateFlow, isStatsByIngestionTimeFlow) { experiences, startDate, byIngestionTime ->
-            Triple(experiences, startDate, byIngestionTime)
-        },
-        consumerFlow,
-        companionFlow,
-        substanceRepo.personalDoseScales
-    ) { window, consumerName, companions, _ ->
-        val (experiences, startDate, byIngestionTime) = window
+    private fun buildStatsModel(
+        experiences: List<ExperienceWithIngestionsAndCompanions>,
+        option: TimePickerOption,
+        consumerName: String?,
+        companions: List<SubstanceCompanion>,
+        byIngestionTime: Boolean
+    ): StatsModel {
         val nowEndOfDay = Instant.now().getEndOfDay()
-        val relevantIngestions = if (byIngestionTime) {
-            val ingestionsNewestFirst = experiences
-                .asSequence()
-                .flatMap { it.ingestionsWithCompanionAndCustomUnit }
-                .filter { it.ingestion.consumerName == consumerName }
-                .sortedByDescending { it.ingestion.time }
-                .toList()
-            takeItemsInStatsWindow(
-                itemsNewestFirst = ingestionsNewestFirst,
-                instantOf = { it.ingestion.time },
-                nowEndOfDay = nowEndOfDay,
-                startExclusive = startDate
-            )
+        val startDate = nowEndOfDay.minus(option.allBucketSizes)
+        val companionBySubstance = companions.associateBy { it.substanceName }
+        val buckets: List<List<IngestionWithCompanionAndCustomUnit>>
+        val relevantIngestions: List<IngestionWithCompanionAndCustomUnit>
+        fun ingestionsForConsumer(experience: ExperienceWithIngestionsAndCompanions) =
+            experience.ingestionsWithCompanionAndCustomUnit.filter { it.ingestion.consumerName == consumerName }
+
+        if (byIngestionTime) {
+            val newestFirst = experiences.flatMap(::ingestionsForConsumer).sortedByDescending { it.ingestion.time }
+            relevantIngestions = takeItemsInStatsWindow(newestFirst, { it.ingestion.time }, nowEndOfDay, startDate)
+            buckets = bucketNewestFirst(relevantIngestions, { it.ingestion.time }, option, nowEndOfDay)
         } else {
-            takeItemsInStatsWindow(
-                itemsNewestFirst = experiences,
-                instantOf = { it.sortInstant },
-                nowEndOfDay = nowEndOfDay,
-                startExclusive = startDate
-            ).flatMap { experience ->
-                experience.ingestionsWithCompanionAndCustomUnit.filter {
-                    it.ingestion.consumerName == consumerName
-                }
-            }
+            val inWindow = takeItemsInStatsWindow(experiences, { it.sortInstant }, nowEndOfDay, startDate)
+            relevantIngestions = inWindow.flatMap(::ingestionsForConsumer)
+            buckets = bucketNewestFirst(inWindow, { it.sortInstant }, option, nowEndOfDay)
+                .map { bucket -> bucket.flatMap(::ingestionsForConsumer) }
         }
+        val chart = buildStatsColorBuckets(buckets.map { bucket ->
+            bucket.map { entry ->
+                val name = entry.ingestion.substanceName
+                val color = AdaptiveColor.forSubstance(name, companionBySubstance[name]?.color ?: entry.substanceCompanion?.color)
+                color to relativeDoseOfIngestion(substanceRepo, entry)
+            }
+        })
+        return StatsModel(
+            selectedOption = option,
+            areThereAnyIngestions = experiences.any { experience ->
+                experience.ingestionsWithCompanionAndCustomUnit.any { it.ingestion.consumerName == consumerName }
+            },
+            startDateText = startDate.getDateWithWeekdayText(),
+            statItems = buildStatItems(relevantIngestions, companionBySubstance, byIngestionTime),
+            chartBuckets = chart.values,
+            consumerName = consumerName,
+            isByIngestionTime = byIngestionTime,
+            chartUsesRelativeDose = chart.usesRelativeDose
+        )
+    }
+
+    private fun buildStatItems(
+        relevantIngestions: List<IngestionWithCompanionAndCustomUnit>,
+        companionBySubstance: Map<String, SubstanceCompanion>,
+        byIngestionTime: Boolean
+    ): List<StatItem> {
         val experienceCountsBySubstance = if (byIngestionTime) {
             relevantIngestions.groupBy { it.ingestion.substanceName }
                 .mapValues { (_, list) -> list.map { it.ingestion.experienceId }.distinct().size }
@@ -207,9 +139,7 @@ class StatsViewModel @Inject constructor(
                 .groupingBy { it }
                 .eachCount()
         }
-        val companionBySubstance = companions.associateBy { it.substanceName }
-        val map = relevantIngestions.groupBy { it.ingestion.substanceName }
-        map.values.mapNotNull { groupedIngestions ->
+        return relevantIngestions.groupBy { it.ingestion.substanceName }.values.mapNotNull { groupedIngestions ->
             val name =
                 groupedIngestions.firstOrNull()?.ingestion?.substanceName ?: return@mapNotNull null
             val color = AdaptiveColor.forSubstance(name, companionBySubstance[name]?.color)
@@ -227,7 +157,7 @@ class StatsViewModel @Inject constructor(
                 relativeTotalDose = relativeValues.sum().takeIf { relativeValues.isNotEmpty() }
             )
         }.sortedByDescending { it.experienceCount }
-    }.flowOn(Dispatchers.Default)
+    }
 
     private fun getRouteCounts(groupedIngestions: List<Ingestion>): List<RouteCount> {
         val routeMap = groupedIngestions.groupBy { it.administrationRoute }
@@ -255,27 +185,16 @@ class StatsViewModel @Inject constructor(
 
     val statsModelFlow: StateFlow<StatsModel> =
         combine(
-            combine(optionFlow, startDateTextFlow, statsFlowItem) { option, startDateText, substanceStats ->
-                Triple(option, startDateText, substanceStats)
+            allExperiencesSortedFlow,
+            optionFlow,
+            combine(consumerFlow, companionFlow, isStatsByIngestionTimeFlow) { consumerName, companions, byIngestionTime ->
+                Triple(consumerName, companions, byIngestionTime)
             },
-            combine(areThereAnyIngestionsFlow, consumerFlow, experienceChartBucketsFlow) { areThere, consumerName, chartBuckets ->
-                Triple(areThere, consumerName, chartBuckets)
-            },
-            isStatsByIngestionTimeFlow
-        ) { summary, extras, byIngestionTime ->
-            val (option, startDateText, substanceStats) = summary
-            val (areThere, consumerName, chartBuckets) = extras
-            StatsModel(
-                areThereAnyIngestions = areThere,
-                selectedOption = option,
-                startDateText = startDateText,
-                statItems = substanceStats,
-                chartBuckets = chartBuckets.values,
-                chartUsesRelativeDose = chartBuckets.usesRelativeDose,
-                consumerName = consumerName,
-                isByIngestionTime = byIngestionTime
-            )
-        }.stateIn(
+            substanceRepo.personalDoseScales
+        ) { experiences, option, filters, _ ->
+            val (consumerName, companions, byIngestionTime) = filters
+            buildStatsModel(experiences, option, consumerName, companions, byIngestionTime)
+        }.flowOn(Dispatchers.Default).stateIn(
             initialValue = StatsModel(
                 selectedOption = TimePickerOption.WEEKS_26,
                 areThereAnyIngestions = false,

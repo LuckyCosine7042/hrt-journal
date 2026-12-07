@@ -162,8 +162,8 @@ import com.isaakhanimann.journal.ui.tabs.stats.substancecompanion.SubstanceCompa
  * ViewModel's assisted factory; the `NavEntryDecorator`s in `Nav3TabManager.decoratedEntries`
  * scope the resulting ViewModel to the entry it was created for.
  */
-fun nav3EntryProvider(manager: Nav3TabManager) = entryProvider<NavKey> {
-    entry<JournalRoute> {
+fun nav3EntryProvider(manager: Nav3TabManager, onJournalSaved: () -> Unit) = entryProvider<NavKey> {
+    entry<JournalRoute>(metadata = mapOf(DATE_MOTION_ROLE to DateMotionRole.List)) {
         JournalScreen(
             navigateToExperiencePopNothing = { manager.navigate(ExperienceRoute(it)) },
             navigateToAddIngestion = { manager.navigate(AddIngestionRoute) },
@@ -174,7 +174,10 @@ fun nav3EntryProvider(manager: Nav3TabManager) = entryProvider<NavKey> {
     }
     entry<EditExperienceRoute> { route ->
         EditExperienceScreen(
-            navigateBack = { manager.pop() },
+            onSaved = {
+                if (manager.currentBackStack.lastOrNull() == route) manager.pop()
+                onJournalSaved()
+            },
             viewModel = hiltViewModel<EditExperienceViewModel, EditExperienceViewModel.Factory>(
                 creationCallback = { it.create(route) }
             )
@@ -238,7 +241,7 @@ fun nav3EntryProvider(manager: Nav3TabManager) = entryProvider<NavKey> {
             manager.navigate(JournalTabUrlRoute(VOLUMETRIC_DOSE_ARTICLE_URL))
         }
     }
-    entry<ExperienceRoute> { route ->
+    entry<ExperienceRoute>(metadata = mapOf(DATE_MOTION_ROLE to DateMotionRole.Reader)) { route ->
         OneExperienceScreen(
             viewModel = hiltViewModel<OneExperienceViewModel, OneExperienceViewModel.Factory>(
                 creationCallback = { it.create(route) }
@@ -364,7 +367,10 @@ fun nav3EntryProvider(manager: Nav3TabManager) = entryProvider<NavKey> {
     }
     entry<ChooseTimeRoute> { route ->
         FinishIngestionScreen(
-            dismissAddIngestionScreens = { manager.dismissFlow(AddIngestionRoute) },
+            dismissAddIngestionScreens = {
+                manager.dismissFlow(AddIngestionRoute)
+                onJournalSaved()
+            },
             viewModel = hiltViewModel<FinishIngestionScreenViewModel, FinishIngestionScreenViewModel.Factory>(
                 creationCallback = { it.create(route) }
             )

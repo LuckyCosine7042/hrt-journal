@@ -85,7 +85,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     val isBottomBarPinnedFlow = userPreferences.isBottomBarPinnedFlow.stateIn(
-        initialValue = false,
+        initialValue = UserPreferences.DEFAULT_BOTTOM_BAR_PINNED,
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000)
     )

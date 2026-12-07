@@ -33,9 +33,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.activity.compose.BackHandler
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -44,25 +49,30 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.isaakhanimann.journal.localization.i18n
+import kotlinx.coroutines.launch
 
 @Composable
 fun EditExperienceScreen(
-    navigateBack: () -> Unit,
+    onSaved: () -> Unit,
     viewModel: EditExperienceViewModel
 ) {
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val error = i18n("journal_save_failed")
+    BackHandler(enabled = viewModel.isSaving) {}
     EditExperienceScreen(
         enteredTitle = viewModel.enteredTitle,
         onChangeOfEnteredTitle = { viewModel.enteredTitle = it },
-        isEnteredTitleOk = viewModel.isEnteredTitleOk,
+        isEnteredTitleOk = viewModel.isEnteredTitleOk && !viewModel.isSaving,
         onDoneTap = {
-            viewModel.onDoneTap()
-            navigateBack()
+            viewModel.onDoneTap(onSaved) { scope.launch { snackbar.showSnackbar(error) } }
         },
         text = viewModel.enteredText,
         onTextChange = { viewModel.enteredText = it },
         location = viewModel.enteredLocation,
         onLocationChange = { viewModel.enteredLocation = it },
-        ownerUserName = viewModel.ownerUserNameFlow.collectAsState().value ?: "You"
+        ownerUserName = viewModel.ownerUserNameFlow.collectAsState().value ?: "You",
+        snackbar = snackbar
     )
 }
 
@@ -93,9 +103,11 @@ fun EditExperienceScreen(
     onTextChange: (String) -> Unit,
     location: String,
     onLocationChange: (String) -> Unit,
-    ownerUserName: String
+    ownerUserName: String,
+    snackbar: SnackbarHostState = remember { SnackbarHostState() }
 ) {
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             JournalTopBar(
                 title = { Text(i18n("edit_experience")) },

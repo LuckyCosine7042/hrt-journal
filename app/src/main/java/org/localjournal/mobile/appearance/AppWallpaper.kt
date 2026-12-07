@@ -32,12 +32,12 @@ private val LocalWallpaper = staticCompositionLocalOf<WallpaperViewModel?> { nul
 internal val LocalHasAppWallpaper = staticCompositionLocalOf { false }
 
 @Composable
-internal fun WallpaperHost(content: @Composable () -> Unit) {
+internal fun WallpaperHost(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val viewModel: WallpaperViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val bitmap = state.image
     val background = MaterialTheme.colorScheme.background
-    Box(Modifier.fillMaxSize()) {
+    Box(modifier.fillMaxSize()) {
         if (bitmap != null) {
             Image(
                 bitmap = remember(bitmap) { bitmap.asImageBitmap() },

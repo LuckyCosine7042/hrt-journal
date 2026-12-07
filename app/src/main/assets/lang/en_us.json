@@ -1047,6 +1047,8 @@
   "hrt_overview_note": "{count} HRT entries from your journal. Entries added here also appear in Journal and Statistics.",
   "hrt_entry": "Log HRT intake",
   "hrt_saved": "Saved locally",
+  "journal_saved": "Saved to journal",
+  "journal_save_failed": "Could not save the journal entry. Try again.",
   "hrt_duplicate": "This intake is already in the journal.",
   "hrt_operation_failed": "The operation failed. Check the input and try again.",
   "hrt_no_records": "HRT entries already in your journal will appear here.",
