@@ -18,6 +18,8 @@
 
 package com.isaakhanimann.journal.ui.tabs.journal.components
 
+import com.isaakhanimann.journal.ui.main.GuideStep
+import com.isaakhanimann.journal.ui.main.guideTarget
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import com.isaakhanimann.journal.ui.theme.LocalJournalMotion
@@ -300,6 +302,7 @@ fun JournalSatelliteFab(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .size(FAB_SIZE)
+                .guideTarget(GuideStep.Intake)
                 .combinedClickable(
                     onClickLabel = if (isExpanded) i18n("common_close") else i18n("journal_ingestion"),
                     onLongClickLabel = i18n("journal_satellite_actions"),

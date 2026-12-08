@@ -18,6 +18,8 @@
 
 package com.isaakhanimann.journal.ui.tabs.safer
 
+import com.isaakhanimann.journal.ui.main.GuideStep
+import com.isaakhanimann.journal.ui.main.guideTarget
 import com.isaakhanimann.journal.ui.theme.JournalCard
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -113,7 +115,7 @@ fun SaferUseScreen(
                 .padding(bottom = bottomBarOverlayDp())
         ) {
             SectionWithTitle(title = i18n("safety_urgent")) {
-                SaferText(text = i18n("safety_call"))
+                SaferText(text = i18n("safety_call"), modifier = Modifier.guideTarget(GuideStep.Safety))
                 SaferText(text = i18n("safety_wait"))
                 SaferText(text = i18n("safety_handoff"))
                 TextButton(onClick = { navigateToURL("https://github.com/SmirnovaOyama/journal-mahiro-uk/blob/e9aaee9d0fa0108ef7cc72035ea01c5c9601df50/src/pages/Emergency.tsx") }) {
@@ -345,11 +347,11 @@ fun SaferUseScreen(
 }
 
 @Composable
-fun SaferText(text: String) {
+fun SaferText(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         textAlign = TextAlign.Left,
-        modifier = Modifier
+        modifier = modifier
             .padding(horizontal = horizontalPadding)
             .padding(bottom = mainTabContentSpacing)
     )

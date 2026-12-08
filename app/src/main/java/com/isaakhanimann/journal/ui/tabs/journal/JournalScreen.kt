@@ -18,6 +18,8 @@
 
 package com.isaakhanimann.journal.ui.tabs.journal
 
+import com.isaakhanimann.journal.ui.main.GuideStep
+import com.isaakhanimann.journal.ui.main.guideTarget
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -201,7 +203,7 @@ fun JournalScreen(
                             Icon(Icons.Outlined.Medication, contentDescription = i18n("enh_medication_title"))
                         }
                     }
-                    IconButton(onClick = navigateToCalendar) {
+                    IconButton(onClick = navigateToCalendar, modifier = Modifier.guideTarget(GuideStep.Calendar)) {
                         Icon(
                             Icons.Default.CalendarMonth,
                             contentDescription = i18n("journal_navigate_to_calendar")

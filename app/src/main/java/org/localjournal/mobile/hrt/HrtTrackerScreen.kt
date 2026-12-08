@@ -1,5 +1,7 @@
 package org.localjournal.mobile.hrt
 
+import com.isaakhanimann.journal.ui.main.GuideStep
+import com.isaakhanimann.journal.ui.main.guideTarget
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -123,7 +125,7 @@ internal fun HrtTrackerScreen(
             FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 TrackerPage.entries.forEach { section ->
                     val selected = page == section
-                    TextButton(onClick = { page = section }, modifier = Modifier.semantics { this.selected = selected },
+                    TextButton(onClick = { page = section }, modifier = (if (section == TrackerPage.Converter) Modifier.guideTarget(GuideStep.Hormones) else Modifier).semantics { this.selected = selected },
                         colors = ButtonDefaults.textButtonColors(
                             containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
                             contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant),

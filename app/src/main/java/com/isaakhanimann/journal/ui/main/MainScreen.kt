@@ -47,6 +47,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.isaakhanimann.journal.ui.main.navigation.routes.TopLevelDestination
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -117,15 +120,35 @@ fun MainScreen(viewModel: MainScreenViewModel = hiltViewModel()) {
     } else if (isAppLockEnabled && !isUnlocked) {
         AppLockScreen(onUnlocked = viewModel::markUnlocked)
     } else {
-        MainScreenContent(viewModel, pendingIntent, rootTabTransitionsEnabled)
+        val index = rememberSaveable { mutableIntStateOf(0) }
+        val step = if (showGuide.value) GuideStep.entries[index.intValue] else null
+        val targets = remember(step) { step?.let(::GuideTargets) }
+        val close = {
+            guidePrefs.edit().putBoolean("pending", false).apply()
+            showGuide.value = false
+            index.intValue = 0
+        }
+        CompositionLocalProvider(
+            LocalGuideTargets provides targets,
+            LocalReplayGuide provides {
+                index.intValue = 0
+                guidePrefs.edit().putBoolean("pending", true).apply()
+                showGuide.value = true
+            }
+        ) {
+            Box(Modifier.fillMaxSize()) {
+                Box(if (targets == null) Modifier else Modifier.clearAndSetSemantics {}) {
+                    MainScreenContent(viewModel, pendingIntent, rootTabTransitionsEnabled, step?.tab)
+                }
+                if (targets != null) FeatureGuide(targets,
+                    onPrevious = { index.intValue = (index.intValue - 1).coerceAtLeast(0) },
+                    onNext = { if (index.intValue == GuideStep.entries.lastIndex) close() else index.intValue++ },
+                    onClose = close)
+            }
+        }
         LaunchedEffect(viewModel) { viewModel.checkStartupUpdate() }
         val newRelease by viewModel.startupRelease.collectAsState()
-        if (showGuide.value) {
-            FeatureGuide {
-                guidePrefs.edit().putBoolean("pending", false).apply()
-                showGuide.value = false
-            }
-        } else newRelease?.let { StartupUpdateDialog(it, viewModel::dismissStartupUpdate) }
+        if (!showGuide.value) newRelease?.let { StartupUpdateDialog(it, viewModel::dismissStartupUpdate) }
     }
 }
 
@@ -147,7 +170,8 @@ private fun rememberPendingNavigationIntent(): MutableState<Intent?> {
 private fun MainScreenContent(
     viewModel: MainScreenViewModel,
     pendingIntent: MutableState<Intent?>,
-    rootTabTransitionsEnabled: Boolean
+    rootTabTransitionsEnabled: Boolean,
+    guideTab: TopLevelDestination?
 ) {
     val isBottomBarPinned = viewModel.isBottomBarPinnedFlow.collectAsState().value
     val manager = rememberNav3TabManager()
@@ -160,9 +184,9 @@ private fun MainScreenContent(
             scope.launch { saveFeedback.showSnackbar(savedMessage) }
         }
     }
-    val entries = manager.decoratedEntries(entryProvider)
-    val selectedDestination = manager.selectedTab
-    val isOnMainTabRoot = manager.isAtRoot()
+    val entries = manager.decoratedEntries(entryProvider, guideTab)
+    val selectedDestination = guideTab ?: manager.selectedTab
+    val isOnMainTabRoot = guideTab != null || manager.isAtRoot()
     val activity = LocalContext.current as? Activity
 
     val pendingIntentValue = pendingIntent.value
@@ -210,15 +234,15 @@ private fun MainScreenContent(
                             onBack = { if (!manager.pop()) activity?.finish() },
                             transitionSpec = navTransitionSpecForDirection(
                                 manager.navigationDirection,
-                                agoraStyle = rootTabTransitionsEnabled
+                                agoraStyle = rootTabTransitionsEnabled && guideTab == null
                             ),
                             popTransitionSpec = popNavTransitionSpecForDirection(
                                 manager.popDirection,
-                                agoraStyle = rootTabTransitionsEnabled
+                                agoraStyle = rootTabTransitionsEnabled && guideTab == null
                             ),
                             predictivePopTransitionSpec = predictivePopTransitionSpecForDirection(
                                 manager.predictivePopDirection,
-                                agoraStyle = rootTabTransitionsEnabled
+                                agoraStyle = rootTabTransitionsEnabled && guideTab == null
                             ),
                             modifier = Modifier
                                 .fillMaxSize()
@@ -273,7 +297,7 @@ private fun MainScreenContent(
             visible = isBottomBarShown,
             selectedDestination = selectedDestination,
             scrollBehavior = bottomBarScrollBehavior,
-            isPinned = isBottomBarPinned,
+            isPinned = guideTab != null || isBottomBarPinned,
             motionEnabled = rootTabTransitionsEnabled,
             previewIndex = { dockPreview.value },
             onTabSelected = { destination ->

@@ -18,6 +18,8 @@
 
 package com.isaakhanimann.journal.ui.tabs.search
 
+import com.isaakhanimann.journal.ui.main.GuideStep
+import com.isaakhanimann.journal.ui.main.guideTarget
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -171,6 +173,7 @@ fun SearchScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 5.dp)
+                    .guideTarget(GuideStep.Search)
                     .focusRequester(focusRequester)
                     .onFocusChanged { focusState -> isFocused = focusState.isFocused },
                 searchText = searchText,
@@ -183,7 +186,7 @@ fun SearchScreen(
 
             val showingCategories = initialCategory == null && !showAll && searchText.isBlank() && activeFilters.isEmpty()
             Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = showingCategories, onClick = {
+                FilterChip(modifier = Modifier.guideTarget(GuideStep.Categories), selected = showingCategories, onClick = {
                     focusManager.clearFocus()
                     if (onLeaveCategory != null) onLeaveCategory()
                     else {

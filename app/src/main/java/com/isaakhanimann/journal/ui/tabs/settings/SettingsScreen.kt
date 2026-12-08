@@ -18,6 +18,8 @@
 
 package com.isaakhanimann.journal.ui.tabs.settings
 
+import com.isaakhanimann.journal.ui.main.GuideStep
+import com.isaakhanimann.journal.ui.main.guideTarget
 import com.isaakhanimann.journal.ui.theme.JournalField
 import android.net.Uri
 import android.os.Build
@@ -210,7 +212,7 @@ fun SettingsScreen(
 
             if (navigateToMedication != null) {
                 CardWithTitle(title = i18n("enh_medication_section"), innerPaddingHorizontal = 0.dp) {
-                    SettingsButton(Icons.Outlined.Medication, i18n("enh_medication_title"), onClick = navigateToMedication)
+                    SettingsButton(Icons.Outlined.Medication, i18n("enh_medication_title"), modifier = Modifier.guideTarget(GuideStep.Reminders), onClick = navigateToMedication)
                 }
             }
 
@@ -506,10 +508,9 @@ fun SettingsScreen(
                 }
             }
 
-            val guideOpen = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
-            if (guideOpen.value) com.isaakhanimann.journal.ui.main.FeatureGuide { guideOpen.value = false }
+            val replayGuide = com.isaakhanimann.journal.ui.main.LocalReplayGuide.current
             CardWithTitle(title = i18n("settings_feedback"), innerPaddingHorizontal = 0.dp) {
-                SettingsButton(Icons.Outlined.QuestionAnswer, i18n("guide_title")) { guideOpen.value = true }
+                SettingsButton(Icons.Outlined.QuestionAnswer, i18n("guide_title"), onClick = replayGuide)
                 HorizontalDivider()
                 SettingsButton(
                     imageVector = Icons.Outlined.QuestionAnswer,
@@ -556,10 +557,11 @@ fun SettingsButton(
     imageVector: ImageVector,
     text: String,
     iconTint: androidx.compose.ui.graphics.Color = androidx.compose.material3.LocalContentColor.current,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+        modifier = modifier.fillMaxWidth().heightIn(min = 52.dp)
             .journalAction(onClick).padding(horizontal = 14.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically

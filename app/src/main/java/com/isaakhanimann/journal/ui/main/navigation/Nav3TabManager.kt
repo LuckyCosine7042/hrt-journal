@@ -220,6 +220,7 @@ fun rememberNav3TabManager(): Nav3TabManager {
 @Composable
 fun Nav3TabManager.decoratedEntries(
     entryProvider: (NavKey) -> NavEntry<NavKey>,
+    guideTab: TopLevelDestination? = null,
 ): List<NavEntry<NavKey>> {
     val decoratedByTab = TopLevelDestinations.all.associateWith { tab ->
         rememberDecoratedNavEntries(
@@ -231,6 +232,7 @@ fun Nav3TabManager.decoratedEntries(
             entryProvider = entryProvider,
         )
     }
+    if (guideTab != null) return listOf(decoratedByTab.getValue(guideTab).first())
     return listOf(TopLevelDestinations.Journal, selectedTab)
         .distinct()
         .flatMap { decoratedByTab.getValue(it) }

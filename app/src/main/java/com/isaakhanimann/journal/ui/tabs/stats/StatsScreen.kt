@@ -18,6 +18,8 @@
 
 package com.isaakhanimann.journal.ui.tabs.stats
 
+import com.isaakhanimann.journal.ui.main.GuideStep
+import com.isaakhanimann.journal.ui.main.guideTarget
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.Canvas
@@ -375,7 +377,8 @@ private fun MergedStatsScreen(
             Box(Modifier.fillMaxSize().padding(padding)) {
                 EmptyScreenDisclaimer(
                     title = i18n("stats_empty_title"),
-                    description = i18n("stats_empty_description")
+                    description = i18n("stats_empty_description"),
+                    modifier = Modifier.guideTarget(GuideStep.Statistics)
                 )
             }
         } else {
@@ -389,7 +392,8 @@ private fun MergedStatsScreen(
                 item {
                     StatsTimePicker(
                         selectedOption = statsModel.selectedOption,
-                        onSelectOption = onTapOption
+                        onSelectOption = onTapOption,
+                        modifier = Modifier.guideTarget(GuideStep.Statistics)
                     )
                 }
 
@@ -1090,9 +1094,9 @@ private fun AnalysisIngestionListBlock(
 // ---------------------------------------------------------------------------
 
 @Composable
-fun EmptyScreenDisclaimer(title: String, description: String) {
+fun EmptyScreenDisclaimer(title: String, description: String, modifier: Modifier = Modifier) {
     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.padding(horizontal = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(modifier = modifier.padding(horizontal = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(
                 imageVector = Icons.Outlined.BarChart,
                 contentDescription = null,

@@ -190,7 +190,7 @@ internal fun BottomNavigationBar(
                                 )
                                 val tint = if (selected) scheme.primary else scheme.onSurface
                                 Column(
-                                    modifier = Modifier.weight(1f).selectable(
+                                    modifier = Modifier.weight(1f).guideTab(destination).selectable(
                                         selected = selected,
                                         interactionSource = interaction,
                                         indication = null,
