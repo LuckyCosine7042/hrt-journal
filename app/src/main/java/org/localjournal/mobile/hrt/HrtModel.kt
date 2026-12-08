@@ -24,6 +24,13 @@ private val hormones = mapOf(
     "Cyproterone acetate" to Hormone(HrtChannel.Cyproterone, 1.0),
 )
 
+internal fun injectionModelNotice(name: String?, route: AdministrationRoute?): String? {
+    if (route != AdministrationRoute.INTRAMUSCULAR && route != AdministrationRoute.SUBCUTANEOUS) return null
+    if (name == "Estradiol") return "hrt_injection_form_missing"
+    if (route == AdministrationRoute.SUBCUTANEOUS && hormones[name]?.channel == HrtChannel.Estradiol) return "hrt_sc_e2_note"
+    return null
+}
+
 private const val HOUR_MS = 3_600_000.0
 internal const val HRT_DAY_MS = 86_400_000L
 
@@ -109,37 +116,35 @@ internal class HrtModel(doses: List<HrtDose>, private val weight: Double, parame
         val curve: (Double) -> Double = when (dose.route) {
             AdministrationRoute.INTRAMUSCULAR, AdministrationRoute.SUBCUTANEOUS -> {
                 val amount = mg ?: return null
-                val depot = hormone.depot
-                val elimination =
-                    if (e2) 0.041 * p.estradiolClearanceMultiplier else 0.035 * p.testosteroneClearanceMultiplier
-                if (depot == null) {
-                    if (dose.name != "Estradiol") return null
-                    { h -> amount * absorb(h, .5, elimination) }
-                } else {
-                    val fastCurve = conversionCurve(depot.fast, depot.conversion, elimination)
-                    val slowCurve = if (depot.slow == 0.0) null
-                    else conversionCurve(depot.slow, depot.conversion, elimination)
-                    val scale = amount * parentFraction * depot.formation
-                    val depotCurve: (Double) -> Double = { h ->
-                        val fast = depot.fraction * fastCurve(h)
-                        val slow = (1.0 - depot.fraction) * (slowCurve?.invoke(h) ?: 0.0)
-                        scale * (fast + slow)
-                    }
-                    depotCurve
+                // A generic journal entry does not identify an injectable preparation or its depot.
+                val depot = hormone.depot ?: return null
+                val sc = dose.route == AdministrationRoute.SUBCUTANEOUS
+                if (sc && !t) return null
+                val rateFactor = if (sc) 0.5 else 1.0
+                val elimination = if (e2) 0.041 * p.estradiolClearanceMultiplier else 0.035 * p.testosteroneClearanceMultiplier
+                val fastCurve = conversionCurve(depot.fast * rateFactor, depot.conversion, elimination)
+                val slowCurve = if (depot.slow == 0.0) null
+                    else conversionCurve(depot.slow * rateFactor, depot.conversion, elimination)
+                val scale = amount * parentFraction * depot.formation
+                val depotCurve: (Double) -> Double = { h ->
+                    val fast = depot.fraction * fastCurve(h)
+                    val slow = (1.0 - depot.fraction) * (slowCurve?.invoke(h) ?: 0.0)
+                    scale * (fast + slow)
                 }
+                depotCurve
             }
             AdministrationRoute.ORAL, AdministrationRoute.SUBLINGUAL -> {
                 val amount = mg ?: return null
                 val isValerate = dose.name == "Estradiol valerate"
                 if (hormone.channel == HrtChannel.Cyproterone && dose.route == AdministrationRoute.ORAL) {
                     val tail = ln(2.0) / 43.9
-                    { h -> amount * .88 * (5.2786 * absorb(h, .5, .25) + (66.7 - 5.2786 / .25) * tail * absorb(h, .5, tail)) }
+                    { h -> amount * .88 * (5.2786 * absorb(h, .5, .25) + (14.0 / (0.0035 * 60.0) - 5.2786 / .25) * tail * absorb(h, .5, tail)) }
                 } else if (dose.name == "Estradiol" || isValerate) {
                     val theta = if (dose.route == AdministrationRoute.SUBLINGUAL) sublingualFraction(p.sublingualMinutes) else 0.0
                     val oralCurve = if (isValerate) { h: Double -> absorb(h, .05, clear) }
                     else conversionCurve(.32, ln(2.0) / 14.36, clear)
                     val mucosalCurve = if (theta == 0.0) null else if (isValerate) conversionCurve(1.8, .070, clear)
-                    else { h: Double -> absorb(h, 1.8, 1.2) }
+                    else { h: Double -> absorb(h, 1.8, 1.2 * p.estradiolClearanceMultiplier) }
                     val intakeCurve: (Double) -> Double = { h ->
                         val oral = oralCurve(h)
                         val mucosal = mucosalCurve?.invoke(h) ?: 0.0
@@ -170,7 +175,10 @@ internal class HrtModel(doses: List<HrtDose>, private val weight: Double, parame
 
 /** A transparent single-scale E2 calibration, using the median of measured/model ratios. */
 internal fun hrtCalibration(model: HrtModel, labs: List<HrtLab>): Double? {
-    val ratios = labs.asSequence().filter { it.channel == HrtChannel.Estradiol }.mapNotNull { lab ->
+    val ratios = labs.filter { it.channel == HrtChannel.Estradiol }.groupBy { it.time }.values.mapNotNull { samples ->
+        // Reimporting the same blood draw must not turn one observation into two.
+        val lab = samples.first()
+        if (samples.any { it.concentration() != lab.concentration() }) return@mapNotNull null
         val measured = lab.concentration() ?: return@mapNotNull null
         val estimate = model.concentration(lab.time, lab.channel)?.takeIf { it >= 1.0 } ?: return@mapNotNull null
         (measured / estimate).takeIf { it in 0.01..100.0 }

@@ -9,7 +9,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 internal const val HRT_MODEL_URL =
-    "https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/main/Algorithm%20Explanation.md"
+    "https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/97a19b6dbf7608493eb7c1f557555a2ed0b984bd/Algorithm%20Explanation.md"
 
 @Serializable
 internal enum class HrtChannel(val label: String, val units: String) {
@@ -49,6 +49,12 @@ internal data class HrtDose(
     }
 }
 
+internal fun injectionMassMg(volumeMl: Double?, strengthMgPerMl: Double?): Double? {
+    if (volumeMl == null || !volumeMl.isFinite() || volumeMl <= 0 ||
+        strengthMgPerMl == null || !strengthMgPerMl.isFinite() || strengthMgPerMl <= 0) return null
+    return java.math.BigDecimal.valueOf(volumeMl).multiply(java.math.BigDecimal.valueOf(strengthMgPerMl)).toDouble().takeIf { it.isFinite() && it > 0 }
+}
+
 @Serializable
 internal data class HrtLab(
     val id: String,
@@ -58,10 +64,18 @@ internal data class HrtLab(
     val time: Long,
 ) {
     fun concentration(): Double? {
+        val hormone = when (channel) {
+            HrtChannel.Estradiol -> LabHormone.Estradiol
+            HrtChannel.Testosterone -> LabHormone.Testosterone
+            HrtChannel.Cyproterone -> null
+        }
         val converted = when {
             units == channel.units -> amount
-            channel == HrtChannel.Estradiol && units == "pmol/L" -> amount / 3.671
-            channel == HrtChannel.Testosterone && units == "nmol/L" -> amount * 28.842
+            hormone != null -> {
+                val options = hormone.units
+                val from = options.firstOrNull { it.label == units } ?: return null
+                convertHormone(amount, from, options.first { it.label == channel.units }) ?: return null
+            }
             else -> return null
         }
         return converted.takeIf { it.isFinite() && it > 0.0 }

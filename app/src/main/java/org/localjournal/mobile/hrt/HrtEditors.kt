@@ -59,8 +59,12 @@ private fun EditDialog(
 private fun <T> PickOption(items: List<T>, selected: T?, label: String, name: @Composable (T) -> String, change: (T) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        OutlinedButton(onClick = { expanded = true }, enabled = items.isNotEmpty()) {
-            Text(if (selected == null) label else "$label · ${name(selected)}")
+        OutlinedButton(onClick = { expanded = true }, enabled = items.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.labelMedium)
+                Text(selected?.let { name(it) } ?: i18n("hrt_choose"), style = MaterialTheme.typography.titleMedium)
+            }
+            Text("▾")
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, modifier = Modifier.heightIn(max = 340.dp)) {
             items.forEach { item ->
@@ -79,7 +83,7 @@ private fun NumberInput(value: String, change: (String) -> Unit, key: String) {
 @Composable
 private fun TimestampField(time: Long, change: (Long) -> Unit, labelKey: String) {
     val context = LocalContext.current
-    OutlinedButton(onClick = {
+    OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = {
         val zone = ZoneId.systemDefault()
         val original = Instant.ofEpochMilli(time).atZone(zone)
         DatePickerDialog(context, { _, year, month, day ->
@@ -93,7 +97,7 @@ private fun TimestampField(time: Long, change: (Long) -> Unit, labelKey: String)
 private fun routes(substance: Substance?) = substance?.roas?.map { it.route }?.distinct().orEmpty()
 
 @Composable
-internal fun HrtDoseEditor(catalog: List<Substance>, busy: Boolean, close: () -> Unit, save: (HrtDose) -> Unit) {
+internal fun HrtDoseEditor(catalog: List<Substance>, busy: Boolean, close: () -> Unit, save: (HrtDose, String?) -> Unit) {
     var name by rememberSaveable { mutableStateOf<String?>(null) }
     var route by rememberSaveable { mutableStateOf<AdministrationRoute?>(null) }
     var amount by rememberSaveable { mutableStateOf("") }
@@ -102,27 +106,57 @@ internal fun HrtDoseEditor(catalog: List<Substance>, busy: Boolean, close: () ->
     var time by rememberSaveable { mutableLongStateOf(System.currentTimeMillis()) }
     val item = catalog.firstOrNull { it.name == name }
     val patchEnabled = route == AdministrationRoute.TRANSDERMAL && patch
-    val number = amount.positive()
+    val injected = route == AdministrationRoute.INTRAMUSCULAR || route == AdministrationRoute.SUBCUTANEOUS
+    var byVolume by rememberSaveable(name, route) { mutableStateOf(false) }
+    var volume by rememberSaveable(name, route) { mutableStateOf("") }
+    var strength by rememberSaveable(name, route) { mutableStateOf("") }
+    val volumeMode = injected && byVolume
+    val number = if (volumeMode) injectionMassMg(volume.positive(), strength.positive()) else amount.positive()
     val hours = wear.positive()?.takeIf { it <= 720 }
     val dose = if (item != null && route != null && number != null && (!patchEnabled || hours != null)) {
         HrtDose(item.name, checkNotNull(route), number, if (patchEnabled) "µg/day" else "mg", time,
             if (patchEnabled) time + (checkNotNull(hours) * 3_600_000).toLong() else null).takeIf { it.isValid }
     } else null
-    EditDialog(i18n("hrt_entry"), dose != null, busy, close, save = { dose?.let(save) }) {
+    EditDialog(i18n("hrt_entry"), dose != null, busy, close, save = {
+        dose?.let {
+            val note = if (volumeMode) "$volume mL × $strength mg/mL = ${java.math.BigDecimal.valueOf(it.amount).stripTrailingZeros().toPlainString()} mg" else null
+            save(it, note)
+        }
+    }) {
         PickOption(catalog, item, i18n("hrt_drug"), { it.displayName }) { choice ->
+            amount = ""; wear = ""
             name = choice.name
             route = routes(choice).singleOrNull()
             patch = false
         }
         PickOption(routes(item), route, i18n("hrt_route"),
-            { i18nOrDefault(administrationRouteKey(it), it.displayText) }) { route = it; patch = false }
+            { i18nOrDefault(administrationRouteKey(it), it.displayText) }) { route = it; patch = false; amount = ""; wear = "" }
         if (route == AdministrationRoute.TRANSDERMAL) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(i18n("hrt_patch"))
-                Switch(checked = patch, onCheckedChange = { patch = it })
+                Switch(checked = patch, onCheckedChange = { patch = it; amount = ""; wear = "" })
             }
         }
-        NumberInput(amount, { amount = it }, if (patchEnabled) "hrt_patch_rate" else "hrt_amount")
+        if (injected) {
+            Text(i18n("hrt_injection_input"), style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(!byVolume, { byVolume = false }, label = { Text(i18n("hrt_mass_mode")) })
+                FilterChip(byVolume, { byVolume = true }, label = { Text(i18n("hrt_volume_mode")) })
+            }
+        }
+        if (volumeMode) {
+            NumberInput(volume, { volume = it }, "hrt_volume_ml")
+            NumberInput(strength, { strength = it }, "hrt_strength_ml")
+        } else if (route != null) {
+            NumberInput(amount, { amount = it }, if (patchEnabled) "hrt_patch_rate" else "hrt_amount")
+        }
+        if (injected) {
+            number?.let {
+                Text("${i18n("hrt_mass_saved")} · ${java.math.BigDecimal.valueOf(it).stripTrailingZeros().toPlainString()} mg",
+                    style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            }
+            injectionModelNotice(name, route)?.let { Text(i18n(it), style = MaterialTheme.typography.bodyMedium) }
+        }
         if (patchEnabled) NumberInput(wear, { wear = it }, "hrt_patch_wear")
         TimestampField(time, { time = it }, "hrt_time")
     }
@@ -202,7 +236,7 @@ internal fun HrtLabEditor(old: HrtLab?, busy: Boolean, close: () -> Unit, save: 
     EditDialog(i18n("hrt_labs"), value != null, busy, close, save = {
         value?.let { save(HrtLab(old?.id ?: UUID.randomUUID().toString(), channel, it, units, time)) }
     }, remove = remove) {
-        PickOption(HrtChannel.entries, channel, i18n("hrt_analyte"), { it.label }) { channel = it; units = it.units }
+        PickOption(HrtChannel.entries, channel, i18n("hrt_analyte"), { it.label }) { if (channel != it) input = ""; channel = it; units = it.units }
         PickOption(alternatives, units, i18n("hrt_units"), { it }) { units = it }
         NumberInput(input, { input = it }, "hrt_lab_value")
         TimestampField(time, { time = it }, "hrt_time")

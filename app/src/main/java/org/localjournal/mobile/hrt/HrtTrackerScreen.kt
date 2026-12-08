@@ -22,7 +22,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.isaakhanimann.journal.ui.theme.JournalCover
+import com.isaakhanimann.journal.ui.utils.administrationRouteKey
+import com.isaakhanimann.journal.localization.i18nOrDefault
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -156,26 +157,21 @@ internal fun HrtTrackerScreen(
                 when (page) {
                     TrackerPage.Overview -> {
                         item {
-                            HrtCharts(doses, state, now, whatIf, onWhatIf = { editor = "whatIf" },
-                                clearWhatIf = { whatIf = null }, onWeight = { editor = "weight" })
+                            TrackerCard {
+                                Text(i18n("hrt_overview_title"), style = MaterialTheme.typography.titleLarge)
+                                Text(i18n("hrt_overview_note", mapOf("count" to journal.size.toString())))
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Button(onClick = { editor = "dose" }) {
+                                        Icon(Icons.Outlined.Add, null)
+                                        Text(i18n("hrt_entry"))
+                                    }
+                                    OutlinedButton(onClick = { selectedId = null; editor = "lab" }) { Text(i18n("hrt_add_lab")) }
+                                }
+                            }
                         }
                         item {
-                            JournalCover(accent = Color(0xFF713044)) {
-                                Text(i18n("hrt_overview_title"), style = MaterialTheme.typography.headlineMedium)
-                                Text(i18n("hrt_overview_note", mapOf("count" to journal.size.toString())))
-                                Button(
-                                    onClick = { editor = "dose" },
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFEDF0), contentColor = Color(0xFF40182A))
-                                ) {
-                                    Icon(Icons.Outlined.Add, null)
-                                    Spacer(Modifier.width(6.dp))
-                                    Text(i18n("hrt_entry"))
-                                }
-                                TextButton(
-                                    onClick = { page = TrackerPage.Converter },
-                                    colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFFFEDF0))
-                                ) { Text(i18n("lab_convert_title")) }
-                            }
+                            HrtCharts(doses, state, now, whatIf, onWhatIf = { editor = "whatIf" },
+                                clearWhatIf = { whatIf = null }, onWeight = { editor = "weight" })
                         }
                         if (due.isNotEmpty()) {
                             item {
@@ -194,26 +190,41 @@ internal fun HrtTrackerScreen(
                     }
                     TrackerPage.Log -> {
                         item {
-                            Button(onClick = { editor = "dose" }) { Text(i18n("hrt_entry")) }
-                            if (journal.isEmpty()) Text(i18n("hrt_no_records"))
+                            TrackerCard {
+                                Text(i18n("hrt_log"), style = MaterialTheme.typography.titleLarge)
+                                Button(onClick = { editor = "dose" }) { Text(i18n("hrt_entry")) }
+                                if (journal.isEmpty()) Text(i18n("hrt_no_records"))
+                            }
                         }
                         items(journal, key = { it.record.id }) { entry ->
                             val record = entry.record
                             val details = listOfNotNull(
-                                record.dose?.let { "${displayHrtNumber(it)} ${record.units.orEmpty()}" },
+                                entry.dose?.let { "${displayHrtNumber(it.amount)} ${it.units}" } ?: record.dose?.let { "${displayHrtNumber(it)} ${record.units.orEmpty()}" },
+                                i18nOrDefault(administrationRouteKey(record.administrationRoute), record.administrationRoute.displayText),
                                 hrtDate(record.time.toEpochMilli())
                             ).joinToString(" · ")
-                            OutlinedCard(onClick = { openIntake(record.id) }) {
+                            Card(onClick = { openIntake(record.id) }, shape = MaterialTheme.shapes.extraLarge,
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
                                 ListItem(
+                                    colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                                     headlineContent = { Text(viewModel.substances.getDisplayName(record.substanceName)) },
-                                    supportingContent = { Text(details) },
+                                    supportingContent = {
+                                        Column {
+                                            Text(details)
+                                            record.notes?.takeIf { it.isNotBlank() }?.let { Text(it) }
+                                            injectionModelNotice(record.substanceName, record.administrationRoute)?.let { Text(i18n(it)) }
+                                        }
+                                    },
                                 )
                             }
                         }
                     }
                     TrackerPage.Plans -> {
                         item {
-                            Button(onClick = { selectedId = null; editor = "plan" }) { Text(i18n("hrt_add_plan")) }
+                            TrackerCard {
+                                Text(i18n("hrt_plans"), style = MaterialTheme.typography.titleLarge)
+                                Button(onClick = { selectedId = null; editor = "plan" }) { Text(i18n("hrt_add_plan")) }
+                            }
                         }
                         if (today.isNotEmpty()) item { Text(i18n("hrt_today"), style = MaterialTheme.typography.titleLarge) }
                         items(today, key = { (plan, time) -> "${plan.id}:$time" }) { (plan, time) ->
@@ -251,8 +262,11 @@ internal fun HrtTrackerScreen(
                     }
                     TrackerPage.Labs -> {
                         item {
-                            Text(i18n("hrt_lab_note"), style = MaterialTheme.typography.bodyMedium)
-                            Button(onClick = { selectedId = null; editor = "lab" }) { Text(i18n("hrt_add_lab")) }
+                            TrackerCard {
+                                Text(i18n("hrt_labs"), style = MaterialTheme.typography.titleLarge)
+                                Text(i18n("hrt_lab_note"), style = MaterialTheme.typography.bodyMedium)
+                                Button(onClick = { selectedId = null; editor = "lab" }) { Text(i18n("hrt_add_lab")) }
+                            }
                         }
                         items(state.labs.sortedByDescending { it.time }, key = { it.id }) { lab ->
                             TrackerCard {
@@ -275,8 +289,11 @@ internal fun HrtTrackerScreen(
                     }
                     TrackerPage.Stock -> {
                         item {
-                            Text(i18n("hrt_stock_note"), style = MaterialTheme.typography.bodyMedium)
-                            Button(onClick = { selectedId = null; editor = "stock" }) { Text(i18n("hrt_add_stock")) }
+                            TrackerCard {
+                                Text(i18n("hrt_stock"), style = MaterialTheme.typography.titleLarge)
+                                Text(i18n("hrt_stock_note"), style = MaterialTheme.typography.bodyMedium)
+                                Button(onClick = { selectedId = null; editor = "stock" }) { Text(i18n("hrt_add_stock")) }
+                            }
                         }
                         items(state.stock, key = { it.id }) { stock ->
                             val remaining = remainingHrtStock(stock, doses, now)
@@ -326,8 +343,8 @@ internal fun HrtTrackerScreen(
 
     fun close() { if (!busy) editor = null }
     when (editor) {
-        "dose" -> HrtDoseEditor(viewModel.catalog, busy, ::close) { dose ->
-            update { if (viewModel.addDoses(listOf(dose)) != 0) savedLabel else duplicateLabel }
+        "dose" -> HrtDoseEditor(viewModel.catalog, busy, ::close) { dose, note ->
+            update { if (viewModel.addDoses(listOf(dose), note) != 0) savedLabel else duplicateLabel }
         }
         "weight" -> HrtWeightEditor(state.weightKg, busy, ::close) { weight ->
             update { viewModel.updateState { it.copy(weightKg = weight) }; savedLabel }
@@ -369,7 +386,8 @@ internal fun HrtTrackerScreen(
 }
 
 internal fun hasHrtPlanDose(plan: HrtPlan, time: Long, doses: List<HrtDose>): Boolean =
-    doses.any { it.name == plan.name && it.route == plan.route && it.massMg != null && kotlin.math.abs(time - it.time) < 30 * 60_000 }
+    doses.any { it.name == plan.name && it.route == plan.route &&
+        it.massMg?.let { mass -> kotlin.math.abs(mass - plan.amountMg) <= plan.amountMg * 1e-9 } == true && kotlin.math.abs(time - it.time) < 30 * 60_000 }
 
 internal fun hrtDate(value: Long): String = Instant.ofEpochMilli(value).getStringOfPattern("yyyy-MM-dd HH:mm")
 internal fun clockMinute(value: Int) = java.time.LocalTime.of(value / 60, value % 60).toString()
@@ -377,7 +395,7 @@ internal fun displayHrtNumber(value: Double) = java.text.DecimalFormat("0.##").f
 
 @Composable
 internal fun TrackerCard(content: @Composable ColumnScope.() -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+    Card(shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
     }
 }

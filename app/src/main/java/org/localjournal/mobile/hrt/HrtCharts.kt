@@ -77,7 +77,7 @@ internal fun HrtCharts(
         value = withContext(Dispatchers.Default) {
             val zone = ZoneId.systemDefault()
             fun List<HrtPlan>.events() = flatMap { plan ->
-                plan.occurrences(now + 1, to, zone).map { plan.dose(it) }
+                plan.occurrences(now + 1, to, zone).filterNot { hasHrtPlanDose(plan, it, doses) }.map { plan.dose(it) }
             }
             val actual = weight?.let { HrtModel(doses, it, state.parameters) }
             val planned = if (showFuture) state.plans.events() else emptyList()
@@ -182,6 +182,18 @@ internal fun HrtCharts(
             }
             Text(if (value != null || point?.trial != null) hrtDate(selectedTime) else " ",
                 style = MaterialTheme.typography.bodyMedium)
+            if (selectedLab == null && value != null) {
+                data?.calibration?.let {
+                    Text(i18n("hrt_calibration_factor", mapOf("factor" to displayHrtNumber(it))) +
+                        " · " + i18n("hrt_unscaled") + " ${displayHrtNumber(value / it)} ${channel.units}")
+                }
+            }
+            if (channel == HrtChannel.Estradiol) {
+                val notices = remember(doses, chartEnd) {
+                    doses.filter { it.time <= chartEnd }.mapNotNull { injectionModelNotice(it.name, it.route) }.distinct()
+                }
+                notices.forEach { Text(i18n(it), style = MaterialTheme.typography.bodyMedium) }
+            }
             val plotHeight = (170 * LocalDensity.current.fontScale.coerceIn(1f, 1.35f)).dp
             Box(Modifier.fillMaxWidth().heightIn(min = plotHeight + 46.dp).graphicsLayer { alpha = plotOpacity.value },
                 contentAlignment = Alignment.Center) {
@@ -221,11 +233,10 @@ internal fun HrtCharts(
                     TextButton(onClick = { showFuture = true; onWhatIf() }) { Text(i18n("hrt_what_if")) }
                     if (whatIf != null) TextButton(onClick = clearWhatIf) { Text(i18n("hrt_clear_trial")) }
                 }
-                data?.calibration?.let { Text(i18n("hrt_calibration_factor", mapOf("factor" to displayHrtNumber(it)))) }
                 if (data != null && weight != null && data.supported < doses.size)
                     Text(i18n("hrt_unmodeled", mapOf("count" to (doses.size - data.supported).toString())))
                 if (data != null && data.exposure > 0.0)
-                    Text("AUC · ${displayHrtNumber(data.exposure)} ${channel.units}·h")
+                    Text("${i18n("hrt_auc_label")} · ${displayHrtNumber(data.exposure)} ${channel.units}·h")
             }
         }
     }

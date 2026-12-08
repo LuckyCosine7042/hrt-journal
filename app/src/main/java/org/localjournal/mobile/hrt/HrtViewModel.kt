@@ -34,7 +34,7 @@ internal fun Ingestion.toHrtDose(amount: Double? = dose, unit: String? = units):
     else HrtDose(substanceName, administrationRoute, amount, unit, time.toEpochMilli(), endTime?.toEpochMilli())
         .takeIf { it.isValid }
 
-private fun HrtDose.toJournalIntake(): Ingestion = Ingestion(
+private fun HrtDose.toJournalIntake(note: String?): Ingestion = Ingestion(
     substanceName = name,
     time = Instant.ofEpochMilli(time),
     endTime = end?.let(Instant::ofEpochMilli),
@@ -44,7 +44,7 @@ private fun HrtDose.toJournalIntake(): Ingestion = Ingestion(
     experienceId = 0,
     isDoseAnEstimate = false,
     estimatedDoseStandardDeviation = null,
-    notes = null,
+    notes = note,
     consumerName = null,
     stomachFullness = null,
     customUnitId = null
@@ -55,7 +55,8 @@ internal fun hrtJournalEntries(
 ): List<HrtJournalEntry> = ingestions.mapNotNull { row ->
     val record = row.ingestion
     if (record.consumerName != null || record.substanceName !in names) null
-    else HrtJournalEntry(record, record.toHrtDose(row.pureDose, row.originalUnit))
+    else HrtJournalEntry(record, if (record.customUnitId != null && row.customUnit?.dose == null) null
+        else record.toHrtDose(row.pureDose, row.originalUnit))
 }
 
 @HiltViewModel
@@ -81,9 +82,9 @@ internal class HrtViewModel @Inject constructor(
         refreshReminders()
     }
 
-    suspend fun addDoses(doses: List<HrtDose>): Int = withContext(Dispatchers.IO) {
+    suspend fun addDoses(doses: List<HrtDose>, note: String? = null): Int = withContext(Dispatchers.IO) {
         require(doses.all { it.name in names && it.isValid })
-        val inserted = repository.insertLinkedHealthIntakes(doses.map { it.toJournalIntake() }, I18n.translate(context, "hrt_entry"))
+        val inserted = repository.insertLinkedHealthIntakes(doses.map { it.toJournalIntake(note) }, I18n.translate(context, "hrt_entry"))
         Reminders.refresh(context, MedicationRepository.open(context))
         inserted
     }
