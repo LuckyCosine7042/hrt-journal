@@ -82,7 +82,7 @@ fun CheckInteractionsScreen(
         isShowingAlert = viewModel.isShowingAlert,
         alertInteractionType = viewModel.alertInteractionType,
         alertMessages = viewModel.alertMessages,
-        getSubstanceDisplayName = viewModel.substanceRepo::getDisplayName,
+        getSubstanceDisplayName = viewModel.substanceRepo::interactionDisplayName,
         navigateToURL = navigateToURL
     )
 }
@@ -273,7 +273,7 @@ fun InteractionRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = text,
+                text = "${i18n(interactionType.labelKey)} · $text",
                 textAlign = TextAlign.Center,
                 color = Color.Black,
                 style = MaterialTheme.typography.titleMedium

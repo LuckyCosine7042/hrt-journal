@@ -726,7 +726,7 @@ fun OneExperienceScreen(
                     interactions.forEachIndexed { index, interaction ->
                         InteractionRow(
                             interaction = interaction,
-                            getSubstanceDisplayName = getSubstanceDisplayName
+                            getSubstanceDisplayName = viewModel.substanceRepo::interactionDisplayName
                         )
                         if (index < interactions.size - 1) {
                             HorizontalDivider()

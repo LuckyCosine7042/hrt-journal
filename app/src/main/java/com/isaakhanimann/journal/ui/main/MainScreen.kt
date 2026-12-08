@@ -102,18 +102,30 @@ fun MainScreen(viewModel: MainScreenViewModel = hiltViewModel()) {
     val isAccepted = viewModel.isAcceptedFlow.collectAsState().value
     val isAppLockEnabled = viewModel.isAppLockEnabledFlow.collectAsState().value
     val isUnlocked = viewModel.isUnlockedFlow.collectAsState().value
+    val context = LocalContext.current
+    val guidePrefs = remember(context) { context.getSharedPreferences("first_run_guide", 0) }
+    val showGuide = remember { mutableStateOf(guidePrefs.getBoolean("pending", false)) }
     val pendingIntent = rememberPendingNavigationIntent()
     if (isAccepted == null || isAppLockEnabled == null) {
         Box(modifier = Modifier.fillMaxSize())
     } else if (!isAccepted) {
-        AcceptConditionsScreen(onTapAccept = viewModel::accept)
+        AcceptConditionsScreen(onTapAccept = {
+            guidePrefs.edit().putBoolean("pending", true).apply()
+            showGuide.value = true
+            viewModel.accept()
+        })
     } else if (isAppLockEnabled && !isUnlocked) {
         AppLockScreen(onUnlocked = viewModel::markUnlocked)
     } else {
         MainScreenContent(viewModel, pendingIntent, rootTabTransitionsEnabled)
         LaunchedEffect(viewModel) { viewModel.checkStartupUpdate() }
         val newRelease by viewModel.startupRelease.collectAsState()
-        newRelease?.let { StartupUpdateDialog(it, viewModel::dismissStartupUpdate) }
+        if (showGuide.value) {
+            FeatureGuide {
+                guidePrefs.edit().putBoolean("pending", false).apply()
+                showGuide.value = false
+            }
+        } else newRelease?.let { StartupUpdateDialog(it, viewModel::dismissStartupUpdate) }
     }
 }
 

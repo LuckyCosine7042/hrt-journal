@@ -160,6 +160,10 @@ class SubstanceRepository @Inject constructor(
     fun getDisplayName(substanceName: String): String =
         getSubstance(substanceName)?.displayName ?: substanceName
 
+    fun interactionDisplayName(raw: String): String =
+        I18n.translateOrDefault(appContext, "interaction_term_" + raw.trim().lowercase(java.util.Locale.ROOT),
+            getDisplayName(raw))
+
     fun isSubstance(substanceName: String): Boolean = getSubstance(substanceName) != null
 
     fun isCategory(substanceName: String): Boolean = getCategory(substanceName) != null

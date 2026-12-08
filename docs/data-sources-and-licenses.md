@@ -60,6 +60,10 @@
 - **商标**：文中出现的商品名与商标归各自所有者。
 - **纠错与下架**：发现错误或权利问题请提 issue，我们会修正或移除相应内容。
 
+## 紧急情况须知
+
+安全页将呼救、陪伴和向急救人员提供用药时间整理为本地可读的简要说明。参考 [Oyama Journal 紧急情况页面](https://github.com/SmirnovaOyama/journal-mahiro-uk/blob/e9aaee9d0fa0108ef7cc72035ea01c5c9601df50/src/pages/Emergency.tsx) 与 [世界卫生组织阿片类药物过量资料](https://www.who.int/news-room/fact-sheets/detail/opioid-overdose)。应用不会自动发送位置或日志。
+
 ## 如何核对
 
 - `oyama_catalog.json` 对应 [Oyama Journal 数据快照](https://github.com/SmirnovaOyama/journal-mahiro-uk/tree/e9aaee9d0fa0108ef7cc72035ea01c5c9601df50/public/data)，继承其[数据来源说明](https://github.com/SmirnovaOyama/journal-mahiro-uk/blob/e9aaee9d0fa0108ef7cc72035ea01c5c9601df50/README.md#data)。收录时只取可追溯的身份数据、事实性别名与分类，药效时程使用直接从 PsychonautWiki API 核对的路由数据以及标明 FreeODwiki 来源的时程。曲线沿用本应用现有渲染。药效时程及其改编依上游 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 发布，Wikidata 身份数据为 CC0。每个条目附对应页面，时程附原资料链接。生成脚本是 `scripts/import_oyama_catalog.py`。

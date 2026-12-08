@@ -114,7 +114,7 @@ class CheckInteractionsViewModel @AssistedInject constructor(
                 I18nText(
                     i18nKey = "interaction_alert_dangerous_with_time",
                     params = mapOf(
-                        "name" to substanceRepo.getDisplayName(ingestion.substanceName),
+                        "name" to substanceRepo.interactionDisplayName(ingestion.substanceName),
                         "time" to
                             getTimeDifferenceText(fromInstant = ingestion.time, toInstant = now)
                     )
@@ -127,7 +127,7 @@ class CheckInteractionsViewModel @AssistedInject constructor(
             messages.add(
                 I18nText(
                     i18nKey = "interaction_alert_dangerous",
-                    params = mapOf("name" to substanceRepo.getDisplayName(extra))
+                    params = mapOf("name" to substanceRepo.interactionDisplayName(extra))
                 )
             )
         }
@@ -137,7 +137,7 @@ class CheckInteractionsViewModel @AssistedInject constructor(
                 I18nText(
                     i18nKey = "interaction_alert_unsafe_with_time",
                     params = mapOf(
-                        "name" to substanceRepo.getDisplayName(ingestion.substanceName),
+                        "name" to substanceRepo.interactionDisplayName(ingestion.substanceName),
                         "time" to
                             getTimeDifferenceText(fromInstant = ingestion.time, toInstant = now)
                     )
@@ -149,7 +149,7 @@ class CheckInteractionsViewModel @AssistedInject constructor(
             messages.add(
                 I18nText(
                     i18nKey = "interaction_alert_unsafe",
-                    params = mapOf("name" to substanceRepo.getDisplayName(extra))
+                    params = mapOf("name" to substanceRepo.interactionDisplayName(extra))
                 )
             )
         }
@@ -159,7 +159,7 @@ class CheckInteractionsViewModel @AssistedInject constructor(
                 I18nText(
                     i18nKey = "interaction_alert_uncertain_with_time",
                     params = mapOf(
-                        "name" to substanceRepo.getDisplayName(ingestion.substanceName),
+                        "name" to substanceRepo.interactionDisplayName(ingestion.substanceName),
                         "time" to
                             getTimeDifferenceText(fromInstant = ingestion.time, toInstant = now)
                     )
@@ -171,7 +171,7 @@ class CheckInteractionsViewModel @AssistedInject constructor(
             messages.add(
                 I18nText(
                     i18nKey = "interaction_alert_uncertain",
-                    params = mapOf("name" to substanceRepo.getDisplayName(extra))
+                    params = mapOf("name" to substanceRepo.interactionDisplayName(extra))
                 )
             )
         }

@@ -1,6 +1,10 @@
 package org.localjournal.mobile.hrt
 
 import com.isaakhanimann.journal.ui.theme.JournalField
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +26,7 @@ import com.isaakhanimann.journal.ui.utils.rememberOpenLink
 import java.text.DecimalFormat
 
 @Composable
-internal fun HormoneConverterCard() {
+internal fun HormoneConverterCard(labs: List<HrtLab>, now: Long) {
     var hormone by rememberSaveable { mutableStateOf(LabHormone.Estradiol) }
     var amount by rememberSaveable { mutableStateOf("") }
     var fromIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -91,18 +95,37 @@ internal fun HormoneConverterCard() {
         HorizontalDivider()
         Text(i18n("lab_reference_title"), style = MaterialTheme.typography.titleMedium)
         fun convertReference(value: Double) = requireNotNull(convertHormone(value, units.first(), to))
-        when (hormone) {
-            LabHormone.Estradiol -> {
-                Text(i18n("lab_e2_target", mapOf("range" to "${format.format(convertReference(100.0))}–${format.format(convertReference(200.0))} ${to.label}")))
-                Text(i18n("lab_e2_ranges"))
+        val referenceFormat = remember { DecimalFormat("0.##") }
+        fun referenceText(value: Double) = if (value > 0.0 && value < .01) format.format(value) else referenceFormat.format(value)
+        val channel = when (hormone) {
+            LabHormone.Estradiol -> HrtChannel.Estradiol
+            LabHormone.Testosterone -> HrtChannel.Testosterone
+            else -> null
+        }
+        if (channel == null) Text(i18n("lab_reference_local")) else {
+            val lab = remember(labs, channel, now) { latestHrtMeasurement(labs, channel, now) }
+            val measured = lab?.concentration()?.let(::convertReference)
+            val value = if (amount.isBlank()) measured else result
+            val label = if (amount.isBlank()) "lab_latest_comparison" else "lab_input_comparison"
+            val low = convertReference(if (channel == HrtChannel.Estradiol) 100.0 else 0.0)
+            val high = convertReference(if (channel == HrtChannel.Estradiol) 200.0 else 50.0)
+            val range = "${referenceText(low)}–${referenceText(high)} ${to.label}"
+            val limit = "<${referenceText(high)} ${to.label}"
+            Text(i18n(if (channel == HrtChannel.Estradiol) "lab_e2_target" else "lab_t_target",
+                mapOf("range" to range, "limit" to limit)), style = MaterialTheme.typography.titleMedium)
+            if (value != null) Text("${i18n(label)} · ${referenceText(value)} ${to.label}")
+            if (amount.isBlank() && lab != null) Text(i18n("lab_levels_sample", mapOf("date" to hrtDate(lab.time))))
+            ReferenceBand(low, high, value)
+            if (channel == HrtChannel.Estradiol) {
+                Text(i18n("lab_e2_phases"), style = MaterialTheme.typography.labelLarge)
+                Text("${i18n("lab_phase_follicular")}   ${referenceText(convertReference(30.0))}–${referenceText(convertReference(100.0))} ${to.label}")
+                Text("${i18n("lab_phase_luteal")}   ${referenceText(convertReference(70.0))}–${referenceText(convertReference(300.0))} ${to.label}")
             }
-            LabHormone.Testosterone -> Text(i18n("lab_t_target", mapOf("limit" to "<${format.format(convertReference(50.0))} ${to.label}")))
-            else -> Text(i18n("lab_reference_local"))
         }
         if (hormone == LabHormone.Prolactin) Text(i18n("lab_prl_factor"), style = MaterialTheme.typography.bodySmall)
         Text(i18n("lab_reference_note"), style = MaterialTheme.typography.bodySmall)
         TextButton(onClick = { openLink("https://mtf.wiki/zh-cn/converter") }) { Text("MtF.wiki") }
-        if (hormone == LabHormone.Testosterone) {
+        if (channel != null) {
             TextButton(onClick = { openLink("https://academic.oup.com/jcem/article/102/11/3869/4157558") }) {
                 Text(i18n("lab_reference_guideline"))
             }
@@ -144,13 +167,6 @@ internal fun HrtLevelSummary(
             val lab = remember(labs, channel, now) { latestHrtMeasurement(labs, channel, now) }
             val concentration = lab?.concentration()
             val isEstradiol = channel == HrtChannel.Estradiol
-            val comparison = when {
-                concentration == null -> null
-                isEstradiol && concentration < 100.0 -> "lab_levels_below"
-                isEstradiol && concentration <= 200.0 || !isEstradiol && concentration < 50.0 -> "lab_levels_within"
-                else -> "lab_levels_above"
-            }
-
             Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = colors.surfaceContainer) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(i18n("lab_hormone_${channel.label}"), style = MaterialTheme.typography.titleMedium)
@@ -164,12 +180,7 @@ internal fun HrtLevelSummary(
                     Text(i18n(if (isEstradiol) "lab_e2_target" else "lab_t_target", mapOf(
                         "range" to "100–200 ${channel.units}", "limit" to "<50 ${channel.units}"
                     )), style = MaterialTheme.typography.bodyMedium)
-                    if (comparison != null) {
-                        Text(i18n(comparison), style = MaterialTheme.typography.labelLarge, color = colors.primary)
-                    }
-                    if (isEstradiol) {
-                        Text(i18n("lab_e2_ranges"), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                    }
+                    ReferenceBand(if (isEstradiol) 100.0 else 0.0, if (isEstradiol) 200.0 else 50.0, concentration)
                 }
             }
         }
@@ -179,5 +190,40 @@ internal fun HrtLevelSummary(
         TextButton(onClick = { openLink("https://academic.oup.com/jcem/article/102/11/3869/4157558") }) {
             Text(i18n("lab_reference_guideline"))
         }
+    }
+}
+
+@Composable
+private fun ReferenceBand(low: Double, high: Double, value: Double?) {
+    val colors = MaterialTheme.colorScheme
+    Canvas(Modifier.fillMaxWidth().height(28.dp)) {
+        val inset = 8.dp.toPx()
+        val width = (size.width - 2 * inset).coerceAtLeast(0f)
+        fun x(v: Double) = inset + width * (v / (high * 1.5)).coerceIn(0.0, 1.0).toFloat()
+        val y = center.y
+        drawLine(colors.surfaceVariant, Offset(inset, y), Offset(inset + width, y), 8.dp.toPx(), StrokeCap.Round)
+        drawLine(colors.primary, Offset(x(low), y), Offset(x(high), y), 8.dp.toPx(), StrokeCap.Round)
+        value?.let {
+            drawCircle(colors.surface, 7.dp.toPx(), Offset(x(it), y))
+            drawCircle(colors.onSurface, 5.dp.toPx(), Offset(x(it), y))
+        }
+    }
+    val tickFormat = remember(low, high) { DecimalFormat(if (high < 1.0) "0.######" else "0.##") }
+    Box(Modifier.fillMaxWidth()) {
+        for (limit in listOf(low, high)) {
+            val fraction = (limit / (high * 1.5)).toFloat()
+            Text(tickFormat.format(limit), Modifier.align(androidx.compose.ui.BiasAlignment(2f * fraction - 1f, 0f)),
+                style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        }
+    }
+    Text(i18n(if (value == null) "lab_reference_empty" else "lab_reference_band"),
+        style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+    if (value != null) {
+        val comparison = when {
+            value < low -> "lab_levels_below"
+            value > high || (low == 0.0 && value == high) -> "lab_levels_above"
+            else -> "lab_levels_within"
+        }
+        Text(i18n(comparison), style = MaterialTheme.typography.labelLarge)
     }
 }

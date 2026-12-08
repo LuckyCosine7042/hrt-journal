@@ -269,7 +269,7 @@ internal fun HrtTrackerScreen(
                                 openConverter = { scope.launch { listState.scrollToItem(1) } },
                             )
                         }
-                        item { HormoneConverterCard() }
+                        item { HormoneConverterCard(state.labs, now) }
                     }
                     TrackerPage.Stock -> {
                         item {

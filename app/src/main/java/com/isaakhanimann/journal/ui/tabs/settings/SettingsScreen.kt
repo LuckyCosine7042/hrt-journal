@@ -506,7 +506,11 @@ fun SettingsScreen(
                 }
             }
 
+            val guideOpen = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+            if (guideOpen.value) com.isaakhanimann.journal.ui.main.FeatureGuide { guideOpen.value = false }
             CardWithTitle(title = i18n("settings_feedback"), innerPaddingHorizontal = 0.dp) {
+                SettingsButton(Icons.Outlined.QuestionAnswer, i18n("guide_title")) { guideOpen.value = true }
+                HorizontalDivider()
                 SettingsButton(
                     imageVector = Icons.Outlined.QuestionAnswer,
                     text = i18n("settings_faq")

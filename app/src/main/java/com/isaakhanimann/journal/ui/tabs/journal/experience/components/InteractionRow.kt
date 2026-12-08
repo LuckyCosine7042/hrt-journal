@@ -57,7 +57,7 @@ fun InteractionRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "${getSubstanceDisplayName(
+                text = "${i18n(interaction.interactionType.labelKey)} · ${getSubstanceDisplayName(
                     interaction.aName
                 )} + ${getSubstanceDisplayName(interaction.bName)}",
                 textAlign = TextAlign.Center,

@@ -163,7 +163,7 @@ fun InteractionRowSubstanceScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = text,
+                text = "${i18n(interactionType.labelKey)} · $text",
                 textAlign = TextAlign.Center,
                 color = Color.Black
             )

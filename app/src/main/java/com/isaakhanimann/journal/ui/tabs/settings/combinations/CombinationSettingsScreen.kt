@@ -105,11 +105,12 @@ fun CombinationSettingsScreen(substanceInteractions: List<SubstanceInteraction>)
                             // through the i18n layer (key: settings_interaction_option_<name>).
                             val key = "settings_interaction_option_" +
                                 substanceInteraction.name.lowercase().replace(' ', '_')
-                            Text(text = i18nOrDefault(key, substanceInteraction.name))
+                            val label = i18nOrDefault("interaction_term_" + substanceInteraction.name.lowercase(java.util.Locale.ROOT), i18nOrDefault(key, substanceInteraction.name))
+                            Text(text = label)
                             Switch(
                                 checked = substanceInteraction.isOn,
                                 onCheckedChange = { substanceInteraction.toggle() },
-                                modifier = Modifier.semantics { contentDescription = substanceInteraction.name }
+                                modifier = Modifier.semantics { contentDescription = label }
                             )
                         }
                     }

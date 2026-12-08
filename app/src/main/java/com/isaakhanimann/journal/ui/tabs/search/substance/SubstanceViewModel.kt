@@ -45,9 +45,6 @@ class SubstanceViewModel @AssistedInject constructor(
     val substanceName = route.substanceName
 
     val substanceWithCategories = substanceRepo.getSubstanceWithCategories(substanceName)!!
-    val interactionNameLookup = substanceRepo.getAllSubstances().associate { substance ->
-        substance.name to substance.displayName
-    }
 
     val customUnitsFlow = experienceRepo.getUnArchivedCustomUnitsFlow(substanceName).stateIn(
         initialValue = emptyList(),

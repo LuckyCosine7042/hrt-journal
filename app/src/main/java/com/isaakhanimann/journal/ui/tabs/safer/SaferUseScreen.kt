@@ -112,6 +112,17 @@ fun SaferUseScreen(
                 .padding(padding)
                 .padding(bottom = bottomBarOverlayDp())
         ) {
+            SectionWithTitle(title = i18n("safety_urgent")) {
+                SaferText(text = i18n("safety_call"))
+                SaferText(text = i18n("safety_wait"))
+                SaferText(text = i18n("safety_handoff"))
+                TextButton(onClick = { navigateToURL("https://github.com/SmirnovaOyama/journal-mahiro-uk/blob/e9aaee9d0fa0108ef7cc72035ea01c5c9601df50/src/pages/Emergency.tsx") }) {
+                    Text(i18n("safety_oyama_source"))
+                }
+                TextButton(onClick = { navigateToURL("https://www.who.int/news-room/fact-sheets/detail/opioid-overdose") }) {
+                    Text(i18n("safety_who_source"))
+                }
+            }
             SectionWithTitle(title = i18n("safer_research_title")) {
                 SaferText(text = i18n("safer_research_body"))
             }

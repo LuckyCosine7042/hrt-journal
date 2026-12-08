@@ -129,7 +129,6 @@ fun SubstanceScreen(
         navigateToURL = navigateToArticle,
         navigateToSubstanceScreen = navigateToSubstanceScreen,
         substanceWithCategories = viewModel.substanceWithCategories,
-        interactionNameLookup = viewModel.interactionNameLookup,
         customUnits = viewModel.customUnitsFlow.collectAsState().value,
         substanceRepo = viewModel.substanceRepo,
         reminderContent = reminderContent,
@@ -160,7 +159,6 @@ fun SubstanceScreen(
     navigateToCategoryScreen: (categoryName: String) -> Unit,
     navigateToSubstanceScreen: (substanceName: String) -> Unit,
     substanceWithCategories: SubstanceWithCategories,
-    interactionNameLookup: Map<String, String>,
     customUnits: List<CustomUnit>,
     substanceRepo: SubstanceRepository,
     reminderContent: (@Composable (String, Modifier) -> Unit)? = null,
@@ -723,9 +721,7 @@ fun SubstanceScreen(
                             interactions = substance.interactions,
                             substanceURL = substance.url,
                             navigateToURL = navigateToURL,
-                            displayNameForSubstance = { name ->
-                                interactionNameLookup[name] ?: name
-                            },
+                            displayNameForSubstance = substanceRepo::interactionDisplayName,
                             navigateToSubstance = navigateToSubstanceScreen,
                             isSubstance = substanceRepo::isSubstance
                         )
