@@ -81,4 +81,4 @@
 
 ## 主观体验资料的原文入口
 
-toyo198964-ops 提供 2.0.0 的主观体验资料包。当前应用从中整理 367 个物质对应的 5,010 个 Erowid 原文入口，按报告、问答与参考资料分组。索引只保存物质名称和公开链接使用的编号。报告正文、问答正文、翻译、剂量说明和个人资料由来源站点提供，未随本项目分发。相关作品权利依 [Erowid 版权说明](https://www.erowid.org/general/about/about_copyrights.shtml)。
+[Yakutori872](https://github.com/Yakutori872) 提供 2.0.0 的主观体验资料包。当前应用从中整理 367 个物质对应的 5,010 个 Erowid 原文入口，按报告、问答与参考资料分组。索引只保存物质名称和公开链接使用的编号。报告正文、问答正文、翻译、剂量说明和个人资料由来源站点提供，未随本项目分发。相关作品权利依 [Erowid 版权说明](https://www.erowid.org/general/about/about_copyrights.shtml)。
