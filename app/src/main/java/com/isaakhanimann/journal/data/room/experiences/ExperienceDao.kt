@@ -18,6 +18,7 @@
 
 package com.isaakhanimann.journal.data.room.experiences
 
+import com.isaakhanimann.journal.data.substances.AdministrationRoute
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
@@ -296,6 +297,12 @@ interface ExperienceDao {
 
     @Update(onConflict = OnConflictStrategy.REPLACE)
     suspend fun update(experience: Experience)
+
+    @Query("""
+        UPDATE Ingestion SET substanceName = :esterName
+        WHERE id = :id AND substanceName = 'Estradiol' AND administrationRoute = :route AND consumerName IS NULL
+    """)
+    suspend fun identifyEstradiolInjection(id: Int, route: AdministrationRoute, esterName: String): Int
 
     @Update(onConflict = OnConflictStrategy.REPLACE)
     suspend fun update(ingestion: Ingestion)

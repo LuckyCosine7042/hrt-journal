@@ -24,12 +24,23 @@ private val hormones = mapOf(
     "Cyproterone acetate" to Hormone(HrtChannel.Cyproterone, 1.0),
 )
 
+internal val modeledEstradiolEsters = hormones.filter { (_, hormone) ->
+    hormone.channel == HrtChannel.Estradiol && hormone.depot != null
+}.keys
+
+internal fun canIdentifyHrtInjection(name: String?, route: AdministrationRoute?): Boolean =
+    name == "Estradiol" && route == AdministrationRoute.INTRAMUSCULAR
+
 internal fun injectionModelNotice(name: String?, route: AdministrationRoute?): String? {
     if (route != AdministrationRoute.INTRAMUSCULAR && route != AdministrationRoute.SUBCUTANEOUS) return null
     if (name == "Estradiol") return "hrt_injection_form_missing"
     if (route == AdministrationRoute.SUBCUTANEOUS && hormones[name]?.channel == HrtChannel.Estradiol) return "hrt_sc_e2_note"
     return null
 }
+
+internal fun HrtDose.isRecentEstradiolInjection(now: Long): Boolean =
+    name in modeledEstradiolEsters && route == AdministrationRoute.INTRAMUSCULAR &&
+        massMg != null && time in (now - HRT_DAY_MS)..now
 
 private const val HOUR_MS = 3_600_000.0
 internal const val HRT_DAY_MS = 86_400_000L

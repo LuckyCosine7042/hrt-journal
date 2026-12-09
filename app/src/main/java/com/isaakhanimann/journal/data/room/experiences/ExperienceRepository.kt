@@ -18,6 +18,7 @@
 
 package com.isaakhanimann.journal.data.room.experiences
 
+import com.isaakhanimann.journal.data.substances.AdministrationRoute
 import com.isaakhanimann.journal.data.room.experiences.entities.CustomSubstance
 import com.isaakhanimann.journal.data.room.experiences.entities.CustomUnit
 import com.isaakhanimann.journal.data.room.experiences.entities.Experience
@@ -48,6 +49,12 @@ class ExperienceRepository @Inject constructor(private val experienceDao: Experi
     suspend fun insert(customUnit: CustomUnit) = experienceDao.insert(customUnit).also { JournalDataEvents.notifyJournalChanged() }.toInt()
     suspend fun insert(timedNote: TimedNote) = experienceDao.insert(timedNote).also { JournalDataEvents.notifyJournalChanged() }
     suspend fun update(experience: Experience) = experienceDao.update(experience).also { JournalDataEvents.notifyJournalChanged() }
+    suspend fun identifyEstradiolInjection(id: Int, esterName: String): Boolean {
+        val changed = experienceDao.identifyEstradiolInjection(id, AdministrationRoute.INTRAMUSCULAR, esterName) == 1
+        if (changed) JournalDataEvents.notifyJournalChanged()
+        return changed
+    }
+
     suspend fun update(ingestion: Ingestion) = experienceDao.update(ingestion).also { JournalDataEvents.notifyJournalChanged() }
     suspend fun update(rating: ShulginRating) = experienceDao.update(rating).also { JournalDataEvents.notifyJournalChanged() }
     suspend fun update(customUnit: CustomUnit) = experienceDao.update(customUnit).also { JournalDataEvents.notifyJournalChanged() }

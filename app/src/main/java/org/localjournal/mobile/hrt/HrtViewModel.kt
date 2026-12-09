@@ -73,6 +73,11 @@ internal class HrtViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val state = userPreferences.hrtStateFlow.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HrtState())
 
+    suspend fun identifyEstradiolInjection(id: Int, esterName: String) = withContext(Dispatchers.IO) {
+        require(esterName in names && esterName in modeledEstradiolEsters)
+        check(repository.identifyEstradiolInjection(id, esterName))
+    }
+
     suspend fun updateState(update: (HrtState) -> HrtState) {
         withContext(Dispatchers.IO) { userPreferences.updateHrtState(update) }
     }

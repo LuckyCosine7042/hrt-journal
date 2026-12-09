@@ -59,6 +59,18 @@ class HrtTrackingTest {
         }
     }
 
+    @Test fun onlyConfirmedRecentEstradiolInjectionsOpenTheProjectionByDefault() {
+        val legacy = e2.copy(name = "Estradiol")
+        assertTrue(canIdentifyHrtInjection(legacy.name, legacy.route))
+        assertFalse(canIdentifyHrtInjection(legacy.name, AdministrationRoute.SUBCUTANEOUS))
+        assertFalse(legacy.isRecentEstradiolInjection(time))
+        assertTrue(e2.isRecentEstradiolInjection(time))
+        assertTrue(e2.copy(units = "µg").isRecentEstradiolInjection(time))
+        assertFalse(e2.copy(units = "mL").isRecentEstradiolInjection(time))
+        assertFalse(e2.isRecentEstradiolInjection(time - 1))
+        assertFalse(e2.isRecentEstradiolInjection(time + HRT_DAY_MS + 1))
+    }
+
     @Test fun namedEstersMatchAnIndependentEvaluationOfThePublishedEquations() {
         val examples = listOf(Triple("Estradiol valerate", 54, 341.3665437),
             Triple("Estradiol cypionate", 92, 230.9111626), Triple("Estradiol benzoate", 25, 1316.8424174))

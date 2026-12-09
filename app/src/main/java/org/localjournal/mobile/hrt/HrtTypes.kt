@@ -8,6 +8,7 @@ import java.time.temporal.ChronoUnit
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
+internal const val HRT_IM_EVIDENCE_URL = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11669617/"
 internal const val HRT_MODEL_URL =
     "https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/97a19b6dbf7608493eb7c1f557555a2ed0b984bd/Algorithm%20Explanation.md"
 

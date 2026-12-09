@@ -137,6 +137,11 @@ internal fun HrtDoseEditor(catalog: List<Substance>, busy: Boolean, close: () ->
                 Switch(checked = patch, onCheckedChange = { patch = it; amount = ""; wear = "" })
             }
         }
+        if (canIdentifyHrtInjection(name, route)) {
+            Text(i18n("hrt_ester_identity_hint"), style = MaterialTheme.typography.bodyMedium)
+            PickOption(catalog.filter { it.name in modeledEstradiolEsters }, null,
+                i18n("hrt_confirm_ester"), { it.displayName }) { name = it.name }
+        }
         if (injected) {
             Text(i18n("hrt_injection_input"), style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -156,9 +161,24 @@ internal fun HrtDoseEditor(catalog: List<Substance>, busy: Boolean, close: () ->
                     style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             }
             injectionModelNotice(name, route)?.let { Text(i18n(it), style = MaterialTheme.typography.bodyMedium) }
+
         }
         if (patchEnabled) NumberInput(wear, { wear = it }, "hrt_patch_wear")
         TimestampField(time, { time = it }, "hrt_time")
+    }
+}
+
+@Composable
+internal fun HrtInjectionFormEditor(
+    catalog: List<Substance>, busy: Boolean, close: () -> Unit, save: (String) -> Unit
+) {
+    var name by rememberSaveable { mutableStateOf<String?>(null) }
+    val choices = catalog.filter { it.name in modeledEstradiolEsters }
+    EditDialog(i18n("hrt_confirm_ester"), name != null, busy, close, save = { name?.let(save) }) {
+        Text(i18n("hrt_ester_identity_hint"))
+        PickOption(choices, choices.firstOrNull { it.name == name }, i18n("hrt_drug"), { it.displayName }) {
+            name = it.name
+        }
     }
 }
 

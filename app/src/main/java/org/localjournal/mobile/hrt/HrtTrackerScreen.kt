@@ -67,6 +67,7 @@ internal fun HrtTrackerScreen(
     var page by rememberSaveable { mutableStateOf(TrackerPage.Overview) }
     var editor by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
+    var injectionId by rememberSaveable { mutableStateOf<Int?>(null) }
     var whatIf by remember { mutableStateOf<HrtPlan?>(null) }
     var busy by remember { mutableStateOf(false) }
     val listState = key(page) { rememberLazyListState() }
@@ -171,7 +172,8 @@ internal fun HrtTrackerScreen(
                         }
                         item {
                             HrtCharts(doses, state, now, whatIf, onWhatIf = { editor = "whatIf" },
-                                clearWhatIf = { whatIf = null }, onWeight = { editor = "weight" })
+                                clearWhatIf = { whatIf = null }, onWeight = { editor = "weight" },
+                                onIdentifyInjection = { page = TrackerPage.Log }, onReference = { openLink(HRT_IM_EVIDENCE_URL) })
                         }
                         if (due.isNotEmpty()) {
                             item {
@@ -213,6 +215,13 @@ internal fun HrtTrackerScreen(
                                             Text(details)
                                             record.notes?.takeIf { it.isNotBlank() }?.let { Text(it) }
                                             injectionModelNotice(record.substanceName, record.administrationRoute)?.let { Text(i18n(it)) }
+                                            if (canIdentifyHrtInjection(record.substanceName, record.administrationRoute)) {
+                                                TextButton(onClick = { injectionId = record.id; editor = "injectionForm" }) {
+                                                    Text(i18n("hrt_confirm_ester"))
+                                                }
+                                            } else if (entry.dose == null || (!entry.dose.patchRate && entry.dose.massMg == null)) {
+                                                Text(i18n("hrt_model_missing_mass"))
+                                            }
                                         }
                                     },
                                 )
@@ -345,6 +354,13 @@ internal fun HrtTrackerScreen(
     when (editor) {
         "dose" -> HrtDoseEditor(viewModel.catalog, busy, ::close) { dose, note ->
             update { if (viewModel.addDoses(listOf(dose), note) != 0) savedLabel else duplicateLabel }
+        }
+        "injectionForm" -> injectionId?.let { id ->
+            key(id) {
+                HrtInjectionFormEditor(viewModel.catalog, busy, ::close) { ester ->
+                    update { viewModel.identifyEstradiolInjection(id, ester); savedLabel }
+                }
+            }
         }
         "weight" -> HrtWeightEditor(state.weightKg, busy, ::close) { weight ->
             update { viewModel.updateState { it.copy(weightKg = weight) }; savedLabel }

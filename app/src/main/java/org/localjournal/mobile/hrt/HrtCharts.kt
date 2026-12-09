@@ -44,7 +44,7 @@ import kotlin.math.abs
 private data class TrendPoint(val time: Long, val baseline: Double?, val trial: Double?)
 private data class TrendWindow(
     val channel: HrtChannel, val from: Long, val to: Long, val now: Long,
-    val days: Int, val showsForecast: Boolean
+    val days: Int, val showsForecast: Boolean, val includesPlan: Boolean
 )
 
 private data class TrendResult(
@@ -59,20 +59,24 @@ private data class TrendResult(
 @Composable
 internal fun HrtCharts(
     doses: List<HrtDose>, state: HrtState, clock: Long, whatIf: HrtPlan?,
-    onWhatIf: () -> Unit, clearWhatIf: () -> Unit, onWeight: () -> Unit
+    onWhatIf: () -> Unit, clearWhatIf: () -> Unit, onWeight: () -> Unit,
+    onIdentifyInjection: () -> Unit, onReference: () -> Unit
 ) {
     var requestedChannel by rememberSaveable { mutableStateOf(HrtChannel.Estradiol) }
     var days by rememberSaveable { mutableIntStateOf(30) }
-    var showFuture by rememberSaveable { mutableStateOf(false) }
+    var forecastOverride by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    var includePlans by rememberSaveable { mutableStateOf(false) }
     val now = remember(clock, doses, state.labs) {
         val rounded = clock - clock % (5 * 60_000L)
         maxOf(rounded, doses.maxOfOrNull { if (it.time <= clock) it.time else rounded } ?: rounded,
             state.labs.maxOfOrNull { if (it.time <= clock) it.time else rounded } ?: rounded)
     }
     val weight = state.weightKg
+    val showFuture = forecastOverride ?: (weight != null && requestedChannel == HrtChannel.Estradiol &&
+        doses.any { it.isRecentEstradiolInjection(now) })
     val from = now - days * HRT_DAY_MS
     val to = now + if (showFuture) 14 * HRT_DAY_MS else 0L
-    val window = TrendWindow(requestedChannel, from, to, now, days, showFuture)
+    val window = TrendWindow(requestedChannel, from, to, now, days, showFuture, includePlans)
     val samples by produceState<TrendResult?>(null, window, doses, state, whatIf) {
         value = withContext(Dispatchers.Default) {
             val zone = ZoneId.systemDefault()
@@ -80,10 +84,11 @@ internal fun HrtCharts(
                 plan.occurrences(now + 1, to, zone).filterNot { hasHrtPlanDose(plan, it, doses) }.map { plan.dose(it) }
             }
             val actual = weight?.let { HrtModel(doses, it, state.parameters) }
-            val planned = if (showFuture) state.plans.events() else emptyList()
+            val activePlans = if (showFuture && includePlans) state.plans else emptyList()
+            val planned = activePlans.events()
             val base = if (planned.isEmpty() || weight == null) actual else HrtModel(doses + planned, weight, state.parameters)
             val alternate = if (!showFuture || whatIf == null || weight == null) null else HrtModel(
-                doses + (state.plans.filterNot { it.name == whatIf.name && it.route == whatIf.route } + whatIf).events(),
+                doses + (activePlans.filterNot { it.name == whatIf.name && it.route == whatIf.route } + whatIf).events(),
                 weight,
                 state.parameters
             )
@@ -95,7 +100,7 @@ internal fun HrtCharts(
             timeGrid += now
             // Add early sampling near dose times so short peaks remain visible on the month chart.
             val peakOffsets = longArrayOf(0, 900_000, 3_600_000, 7_200_000, 21_600_000)
-            doses.asSequence().filter { it.time in from..to }.forEach { dose ->
+            (doses + planned).asSequence().filter { it.time in from..to }.forEach { dose ->
                 for (offset in peakOffsets) {
                     val time = dose.time + offset
                     if (time <= to) timeGrid += time
@@ -164,7 +169,12 @@ internal fun HrtCharts(
     val selectedTime = selectedLab?.first ?: point?.time ?: target
     val selection = ((selectedTime - chartStart).toDouble() / (chartEnd - chartStart)).toFloat().coerceIn(0f, 1f)
     val value = selectedLab?.second ?: point?.baseline
-    val source = i18n(if (selectedLab != null) "trend_measured" else if (cursor < 0f) "hrt_now" else "hrt_estimate")
+    val source = i18n(when {
+        selectedLab != null -> "trend_measured"
+        selectedTime > chartNow -> "hrt_projected"
+        cursor < 0f -> "hrt_now"
+        else -> "hrt_estimate"
+    })
     val readout = value?.let { displayHrtNumber(it) } ?: "—"
     val selectionText = "$channelName · $source · $readout ${channel.units} · ${hrtDate(selectedTime)}"
     Surface(shape = MaterialTheme.shapes.extraLarge, color = palette.surfaceContainerLow) {
@@ -193,6 +203,18 @@ internal fun HrtCharts(
                     doses.filter { it.time <= chartEnd }.mapNotNull { injectionModelNotice(it.name, it.route) }.distinct()
                 }
                 notices.forEach { Text(i18n(it), style = MaterialTheme.typography.bodyMedium) }
+                if (doses.any { canIdentifyHrtInjection(it.name, it.route) && it.time <= chartEnd }) {
+                    TextButton(onClick = onIdentifyInjection) { Text(i18n("hrt_confirm_ester")) }
+                }
+            }
+            if (weight == null) {
+                Text(i18n("hrt_no_weight"), style = MaterialTheme.typography.bodyMedium)
+                TextButton(onClick = onWeight) { Text(i18n("hrt_weight")) }
+            }
+            FilterChip(showFuture, { forecastOverride = !showFuture }, label = { Text(i18n("hrt_forecast")) })
+            if (shownWindow.showsForecast) {
+                Text(i18n(if (shownWindow.includesPlan) "hrt_projected_plan" else "hrt_projected_recorded"),
+                    style = MaterialTheme.typography.bodySmall)
             }
             val plotHeight = (170 * LocalDensity.current.fontScale.coerceIn(1f, 1.35f)).dp
             Box(Modifier.fillMaxWidth().heightIn(min = plotHeight + 46.dp).graphicsLayer { alpha = plotOpacity.value },
@@ -218,10 +240,6 @@ internal fun HrtCharts(
                     Text("${i18n("hrt_estimate")}  ${displayHrtNumber(point.baseline)} ${channel.units}")
                 point?.trial?.let { Text("${i18n("hrt_what_if")}  ${displayHrtNumber(it)} ${channel.units}") }
             }
-            if (weight == null) {
-                Text(i18n("hrt_no_weight"), style = MaterialTheme.typography.bodyMedium)
-                TextButton(onClick = onWeight) { Text(i18n("hrt_weight")) }
-            }
             Text(i18n("hrt_model_notice"), style = MaterialTheme.typography.bodySmall)
             HorizontalDivider()
             TextButton(onClick = { details = !details }) {
@@ -229,12 +247,17 @@ internal fun HrtCharts(
             }
             if (details) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(showFuture, { showFuture = !showFuture }, label = { Text(i18n("hrt_forecast")) })
-                    TextButton(onClick = { showFuture = true; onWhatIf() }) { Text(i18n("hrt_what_if")) }
+                    if (showFuture) FilterChip(includePlans, { includePlans = !includePlans },
+                        label = { Text(i18n("hrt_include_plans")) })
+                    TextButton(onClick = { forecastOverride = true; onWhatIf() }) { Text(i18n("hrt_what_if")) }
                     if (whatIf != null) TextButton(onClick = clearWhatIf) { Text(i18n("hrt_clear_trial")) }
                 }
                 if (data != null && weight != null && data.supported < doses.size)
                     Text(i18n("hrt_unmodeled", mapOf("count" to (doses.size - data.supported).toString())))
+                if (channel == HrtChannel.Estradiol) {
+                    Text(i18n("hrt_im_evidence"), style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = onReference) { Text(i18n("hrt_im_reference")) }
+                }
                 if (data != null && data.exposure > 0.0)
                     Text("${i18n("hrt_auc_label")} · ${displayHrtNumber(data.exposure)} ${channel.units}·h")
             }
@@ -292,17 +315,18 @@ private fun TrendPlot(data: TrendResult, from: Long, to: Long, now: Long, cursor
                         val maxValue = marks.last()
                         fun x(time: Long) = ((time - from).toDouble() / (to - from) * size.width).toFloat()
                         fun y(level: Double) = lower - ((lower - upper) * (level / maxValue)).toFloat()
-                        fun curve(levelOf: (TrendPoint) -> Double?) = Path().apply {
+                        fun curve(points: List<TrendPoint>, levelOf: (TrendPoint) -> Double?) = Path().apply {
                             var continuing = false
-                            for (point in data.points) {
+                            for (point in points) {
                                 val level = levelOf(point)
                                 if (level == null) { continuing = false; continue }
                                 if (continuing) lineTo(x(point.time), y(level)) else moveTo(x(point.time), y(level))
                                 continuing = true
                             }
                         }
-                        val baseline = curve { it.baseline }
-                        val comparison = curve { it.trial }
+                        val baseline = curve(data.points.takeWhile { it.time <= now }) { it.baseline }
+                        val projected = curve(data.points.dropWhile { it.time < now }) { it.baseline }
+                        val comparison = curve(data.points) { it.trial }
                         val comparisonStroke = dottedStroke
                         val forecastFill = colors.primary.copy(alpha = .05f)
                         val measured = data.labs.map { (time, level) -> Offset(x(time), y(level)) }
@@ -318,6 +342,7 @@ private fun TrendPlot(data: TrendResult, from: Long, to: Long, now: Long, cursor
                                 drawLine(colors.outline, Offset(x(now), upper), Offset(x(now), lower), strokeWidth = 1.dp.toPx())
                             }
                             drawPath(baseline, colors.primary, style = stroke)
+                            drawPath(projected, colors.primary, style = dottedStroke)
                             drawPath(comparison, colors.secondary, style = comparisonStroke)
                             measured.forEach {
                                 drawCircle(colors.surface, 5.dp.toPx(), it)

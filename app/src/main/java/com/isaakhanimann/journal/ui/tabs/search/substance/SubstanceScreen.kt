@@ -311,6 +311,7 @@ fun SubstanceScreen(
                 }
             }
             SubstanceReferenceSection(substance.name, substance.supplementalReferences, navigateToURL)
+            ExperienceReportLinks(substance.name, navigateToURL)
             SectionWithTitle(title = i18n("substance_experience_title")) {
                 Column(
                     modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 12.dp),
