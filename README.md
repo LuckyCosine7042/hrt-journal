@@ -45,6 +45,7 @@ Debug APK 生成在 `app/build/outputs/apk/debug/app-debug.apk`，应用 ID 为 
 
 - [Yakutori872](https://github.com/Yakutori872) · 提供主观体验资料包，整理体验报告、问答及参考资料的索引。
 - [LuckyCosine7042](https://github.com/LuckyCosine7042) · 项目仓库。
+- **toyo** · 参与项目开发与维护。
 
 ## 上游与许可
 
