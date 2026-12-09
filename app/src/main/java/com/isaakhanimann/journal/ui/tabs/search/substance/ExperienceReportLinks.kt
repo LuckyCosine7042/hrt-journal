@@ -1,5 +1,6 @@
 package com.isaakhanimann.journal.ui.tabs.search.substance
 
+import android.net.Uri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -23,6 +24,7 @@ private data class ExperienceLinks(
     val reports: List<Int> = emptyList(),
     val ask: List<Int> = emptyList(),
     val refs: List<Int> = emptyList(),
+    val referenceSubject: String? = null,
 )
 
 private enum class ExperienceSource(val label: String, val path: String) {
@@ -49,14 +51,19 @@ internal fun ExperienceReportLinks(substanceName: String, openLink: (String) -> 
             key(substanceName) {
                 SourceLinks(ExperienceSource.Reports, sources.reports, openLink)
                 SourceLinks(ExperienceSource.Questions, sources.ask, openLink)
-                SourceLinks(ExperienceSource.References, sources.refs, openLink)
+                SourceLinks(ExperienceSource.References, sources.refs, openLink, sources.referenceSubject)
             }
         }
     }
 }
 
 @Composable
-private fun SourceLinks(source: ExperienceSource, ids: List<Int>, openLink: (String) -> Unit) {
+private fun SourceLinks(
+    source: ExperienceSource,
+    ids: List<Int>,
+    openLink: (String) -> Unit,
+    referenceSubject: String? = null,
+) {
     if (ids.isEmpty()) return
     var expanded by rememberSaveable { mutableStateOf(false) }
     val label = i18n(source.label)
@@ -64,7 +71,8 @@ private fun SourceLinks(source: ExperienceSource, ids: List<Int>, openLink: (Str
         Text("$label (${ids.size})  ${if (expanded) "▴" else "▾"}")
     }
     if (expanded) ids.forEach { id ->
-        TextButton(onClick = { openLink("https://www.erowid.org/${source.path}?ID=$id") }) {
+        val subjectParam = referenceSubject?.let { "&S=${Uri.encode(it)}" }.orEmpty()
+        TextButton(onClick = { openLink("https://www.erowid.org/${source.path}?ID=$id$subjectParam") }) {
             Text("Erowid · $label #$id")
         }
     }
